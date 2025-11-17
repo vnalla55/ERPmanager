@@ -1,0 +1,31 @@
+﻿@model IEnumerable<Rogue.Common.Models.PurchaseOrderBilledOutItemListViewModel>
+
+<h5 style="margin-bottom:10px">@ViewBag.PoName [@ViewBag.PoNo]</h5>
+<table class="table  table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">JobTicket #</th>
+            <th scope="col">Date Added</th>
+            <th scope="col">Customer Name</th>
+            <th scope="col">Lease</th>
+            <th scope="col">AFE</th>
+            @*<th scope="col">JobTicket Total</th>*@
+            <th scope="col">Billable Ticket Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                @*<td>@item.JobTicketNo</td>*@
+                <td><a asp-action="Views" target="_blank" asp-controller="JobTicket" asp-route-jobTicketId="@item.JobTicketId" asp-route-isListlocation="No">@item.JobTicketNo</a></td>
+                <td>@item.DateAdded</td>
+                <td>@item.CustomerName</td>
+                <td>@item.LeaseLocationName</td>
+                <td>@item.AFENumber</td>
+                @*<td>@item.TotalJobTicketAmount</td>*@
+                <td>@item.BillableTicketTotal</td>
+            </tr>
+        }
+    </tbody>
+</table>

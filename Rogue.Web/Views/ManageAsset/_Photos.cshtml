@@ -1,0 +1,40 @@
+﻿@model Rogue.Common.Models.AssetPhotosViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdatePhotos", "ManageAsset", FormMethod.Post, new { @id = "formPhotos", enctype = "multipart/form-data" }))
+{
+    <div class="row gutter-20">
+        <div class="col-sm-6">
+            <div class="form-group position-relative">
+                <label for="exampleInputEmail1">Upload file</label>
+                <div class="input-group">
+                    <input type="text" class="form-control">
+                    <label class="input-group-prepend">
+                        <span class="btn darkgraybg">
+                            Browse<input type="file" id="fUpload" name="files" multiple class="form-control" style="display: none;" />
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div id="documents" class="col-sm-12">
+            @for (int i = 0; i < Model.AssetPhotoInfos.Count; i++)
+            {
+                <div class="img-box mtp5">
+                    <a href="#" onClick="removeDiv(this,'@Model.AssetPhotoInfos[i].AssetPhotoId')" id="@Model.AssetPhotoInfos[i].AssetPhotoId" class="closeimg"><i class="fas fa-times"></i></a>
+                    <div class="file-img align-items-center d-table text-center w-100">
+                        <div class="d-table-cell align-middle"> <i class="far fa-file-pdf"></i> </div>
+                    </div>
+                    <div class="img-name" id=@Model.AssetPhotoInfos[i].FileName>@Model.AssetPhotoInfos[i].DisplayName</div>
+                </div>
+            }
+        </div>
+        <div class="col-md-12">
+            <div class="text-center">
+                <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+            </div>
+        </div>
+    </div>
+}

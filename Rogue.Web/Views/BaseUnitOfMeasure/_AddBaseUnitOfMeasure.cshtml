@@ -1,0 +1,30 @@
+﻿@model Rogue.Common.Models.BaseUnitOfMeasureViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "BaseUnitOfMeasure", FormMethod.Post, new { @id = "formBaseUnitOfMeasure" }))
+{
+    <div class="col-md-12 mb-3">
+        <span>@Model.BaseUnitName </span>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">Select Measure Type<samp class="text-danger">*</samp></label>
+        <div class="form-group">
+            @Html.HiddenFor(p => p.BaseUnitOfMeasureId)
+            @Html.DropDownListFor(m => m.MeasureTypeId, new SelectList(Model.ListOfUnitOfMeasureType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.MeasureTypeId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for=@Model.BaseUnitName>Base Unit Name <samp class="text-danger">*</samp></label>
+            @Html.TextBoxFor(p => p.BaseUnitName, "", new { @class = "form-control", @maxlength = "300" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

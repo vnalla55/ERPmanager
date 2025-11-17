@@ -1,0 +1,233 @@
+﻿@model Rogue.Common.Models.StateAgencyViewModel
+@{
+    ViewData["Title"] = "Solo Manager | State Agency";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                            <a href="@Url.Action("Index", "stateagency")" class="text-danger">State Agency Master</a>  &gt;
+
+                            State Agency</h1>
+                        <span>&nbsp;&nbsp; : @Model.TaxDepartmentName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="ml-1 roundbtn" href="@Url.Action("Index","StateAgency")" title="Back"><i class="fas fa-arrow-left"></i></a> </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "StateAgency", FormMethod.Post, new { @id = "formStateAgency" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-md-4">
+                                        <label for="exampleInputEmail1">Select State</label>
+                                        <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @Html.HiddenFor(p => p.StateAgencyId)
+                                            @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListOfState, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.TaxDepartmentName, "Tax Department Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.TaxDepartmentName, "", new { @class = "form-control", @maxlength = "250" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+
+                                    </div>
+                                </div>
+
+                                <div class="row mt-2">
+                                    <div class="col-md-3">
+                                        <div class="form-group position-relative">
+                                            <h1 class="font-size20 d-inline-block">Due Date Settings</h1>
+                                            <samp class="text-danger">*</samp>
+                                            <label for="DueDate" class="mt-2">Select Due Date of the next Month</label>
+                                            @*<div class="input-group" id="datetimepickerDueDate">
+                                                    <input type="text" value="@Model.DueDate" class="form-control" name="DueDate" id="DueDate">
+                                                    <div class="input-group-prepend">
+                                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                    </div>
+                                                </div>*@
+                                            <input type="number" asp-for="DueDate" id="DueDate" name="DueDate" min="1" max="31" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1">
+
+                                    </div>
+                                    <div class="col-md-8">
+                                        <h1 class="font-size20 d-inline-block">Preview</h1>
+                                        <br />
+                                        <button type="button" class="btn btn-primary btn-dark Quarterly" id="Quarterly">Quarterly</button>
+                                        <button type="button" class="btn btn-primary btn-dark Monthly" id="Monthly">Monthly</button>
+                                        <button type="button" class="btn btn-primary btn-dark Yearly" id="Yearly">Yearly</button>
+
+                                        <table id="Quarterlytbl" class="Quarterlytbl table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 33%;">Starting</th>
+                                                    <th style="width: 33%;">Ending</th>
+                                                    <th style="width: 33%;">Due Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>January</td>
+                                                    <td>March</td>
+                                                    <td><span class="prevDuedate April"></span>-Apr</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>April</td>
+                                                    <td>June</td>
+                                                    <td><span class="prevDuedate July"></span>-Jul</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>July</td>
+                                                    <td>September</td>
+                                                    <td><span class="prevDuedate October"></span>-Oct</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>October</td>
+                                                    <td>December</td>
+                                                    <td><span class="prevDuedate January"></span>-Jan</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                        <table id="Monthlytbl" class="Monthlytbl table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 33%;">Starting</th>
+                                                    <th style="width: 33%;">Ending</th>
+                                                    <th style="width: 33%;">Due Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>January</td>
+                                                    <td>January</td>
+                                                    <td><span class="prevDuedate February"></span>-Feb</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>February</td>
+                                                    <td>February</td>
+                                                    <td><span class="prevDuedate March"></span>-Mar</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>March</td>
+                                                    <td>March</td>
+                                                    <td><span class="prevDuedate April"></span>-Apr</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>April</td>
+                                                    <td>April</td>
+                                                    <td><span class="prevDuedate May"></span>-May</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>May</td>
+                                                    <td>May</td>
+                                                    <td><span class="prevDuedate June"></span>-Jun</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>June</td>
+                                                    <td>June</td>
+                                                    <td><span class="prevDuedate July"></span>-Jul</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>July</td>
+                                                    <td>July</td>
+                                                    <td><span class="prevDuedate August"></span>-Aug</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>August</td>
+                                                    <td>August</td>
+                                                    <td><span class="prevDuedate September"></span>-Sep</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>September</td>
+                                                    <td>September</td>
+                                                    <td><span class="prevDuedate October"></span>-Oct</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>October</td>
+                                                    <td>October</td>
+                                                    <td><span class="prevDuedate November"></span>-Nov</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>November</td>
+                                                    <td>November</td>
+                                                    <td><span class="prevDuedate December"></span>-Dec</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>December</td>
+                                                    <td>December</td>
+                                                    <td><span class="prevDuedate January"></span>-Jan</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                        <table id="Yearlytbl" class="Yearlytbl table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 33%;">Starting</th>
+                                                    <th style="width: 33%;">Ending</th>
+                                                    <th style="width: 33%;">Due Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>January</td>
+                                                    <td>December</td>
+                                                    <td><span class="prevDuedate January"></span>-Jan</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="text-right">
+                <button type="button" class="btn btn-primary btn-dark mt-4" onclick="location.href='/StateAgency/Index'">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger mt-4">Submit</button>
+            </div>
+        </div>
+    }
+
+
+</div>
+
+
+@section Scripts
+{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>*@
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/StateAgency.js")" asp-append-version="true"></script>
+
+}
+
+

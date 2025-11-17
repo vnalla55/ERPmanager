@@ -1,0 +1,658 @@
+﻿@model Rogue.Common.Models.QuickBookSoloToQBEnableViewModel
+@{
+    ViewData["Title"] = "Solo Manager | QuickBook";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10 mb-1">
+                <h1 class="font-size20 text-danger d-inline-block">QuickBook</h1>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "QuickBook", FormMethod.Post, new { @id = "formSettings", enctype = "multipart/form-data" }))
+    {
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Invoices from Solo Manager to QuickBooks?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbInvoiceEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbInvoiceEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbInvoiceEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbInvoiceEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Enable deletion of Invoices from Solo Manager?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.EnableDeletionOfInvoicesFromSolo == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.EnableDeletionOfInvoicesFromSolo, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.EnableDeletionOfInvoicesFromSolo == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.EnableDeletionOfInvoicesFromSolo, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Customer from Solo Manager to QuickBooks?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbCustomerEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbCustomerEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbCustomerEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbCustomerEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Invoice Payment from Solo Manager to QuickBooks?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbInvoicePaymentEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbInvoicePaymentEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbInvoicePaymentEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbInvoicePaymentEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync ItemCode from Solo Manager to QuickBooks?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbItemCodeEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbItemCodeEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbItemCodeEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbItemCodeEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Item Category from Solo Manager to QuickBooks?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbItemCategoryEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbItemCategoryEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbItemCategoryEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbItemCategoryEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is Sync Expense Solo To QuickBook ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbExpenseEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbExpenseEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbExpenseEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbExpenseEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is Sync Item Class Solo To QuickBook ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbItemClassEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbItemClassEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbItemClassEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbItemClassEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is Sync Payment Method Solo To QuickBook ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbPaymentMethodEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbPaymentMethodEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbPaymentMethodEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbPaymentMethodEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is Sync GLCode Solo To QuickBook ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbGLCodeEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbGLCodeEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbGLCodeEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbGLCodeEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is Sync Branch Location Solo To QuickBook ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbBranchLocationEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbBranchLocationEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbBranchLocationEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbBranchLocationEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is Sync User Solo To QuickBook ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbUserEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbUserEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbUserEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbUserEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is Sync Vendor Solo To QuickBook ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToQbBranchVendorEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbBranchVendorEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToQbBranchVendorEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToQbBranchVendorEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">QuickBooks Connection Status</label>
+                    <div class="clearfix">
+                        @if (Model.QuickBookIsConnected)
+                        {
+                            <span class="text-success">Connected</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger">Disconnected</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">QuickBook Refresh Token</label>
+                    <div class="clearfix">
+                        @Html.TextBoxFor(p => p.QuickBookAPIToken, "", new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Invoices from QuickBooks to  Solo Manager enable Via Webhook?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.QuickBookToSoloWebHookEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.QuickBookToSoloWebHookEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.QuickBookToSoloWebHookEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.QuickBookToSoloWebHookEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 mt-3 text-center">
+            <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/configuration/Index'">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Save</button>
+        </div>
+    }
+
+    <div class="col-sm-12 mt-3 text-center d-none">
+        <button id="btnCntQB" type="button" class="ml-2 btn btn-danger">Connect QuickBook</button>
+
+        <button id="btnUpdPmnt" type="button" class="ml-2 btn btn-danger">Connect Update QB PAyment</button>
+
+        <button id="btnSncQBInvAll" type="button" class="ml-2 btn btn-danger">Sync QuickBook Invoices ALL With US</button>
+        <button id="btnSncQBInv" type="button" class="ml-2 btn btn-danger">Sync QuickBook Invoices</button>
+        <button id="btnUpdSncQBInv" type="button" class="ml-2 btn btn-danger">Update Sync QuickBook Invoices</button>
+
+        <button id="btnSncQBInvAtt" type="button" class="ml-2 btn btn-danger">Sync QuickBook Invoices attachments</button>
+
+        <button id="btnSncQBProduct" type="button" class="ml-2 btn btn-danger">Sync QuickBook Items</button>
+        <button id="btnSncQBAccount" type="button" class="ml-2 btn btn-danger">Sync QuickBook Accounts</button>
+        <button id="btnSncQBCustomer" type="button" class="ml-2 btn btn-danger">Sync QuickBook Customers</button>
+
+        <button id="btnSncQBCustomerUpd" type="button" class="ml-2 btn btn-danger">Sync QuickBook Customers Update</button>
+        <button id="btnSncQBPayment" type="button" class="ml-2 btn btn-danger">Sync QuickBook Payments</button>
+        <button id="btnSncQBExpense" type="button" class="ml-2 btn btn-danger">Sync QuickBook Expense</button>
+        <button id="btnSncQBExpenseBill" type="button" class="ml-2 btn btn-danger">Sync QuickBook Expense Bill</button>
+        <button id="btnSncQBExpenseBillpay" type="button" class="ml-2 btn btn-danger">Sync QuickBook Expense Bill Payment</button>
+
+        <button id="btnSncQBVendor" type="button" class="ml-2 btn btn-danger">Sync QuickBook Vendor</button>
+
+        <button id="btnSncQBUser" type="button" class="ml-2 btn btn-danger">Sync QuickBook Users</button>
+
+        <button id="btnSncQBExpenseAttc" type="button" class="ml-2 btn btn-danger">Sync QuickBook Expense Attchments</button>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(document).on("submit", "#formSettings", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                form.ajaxSubmit({
+                    beforeSubmit: function () {
+                        if (!form.valid()) {
+                            return false;
+                        }
+                        else {
+                            return true;
+                        }
+                    },
+                    success: function (res) {
+                        if (res.Code == 200) {
+                            toastr.success(res.Message, "Success");
+                        }
+                        else if (res.Code == 400) {
+                            toastr.info(res.Message, "Validation");
+                        }
+                        else {
+                            toastr.error(res.Message, "Error");
+                        }
+                    },
+                    Errors: function () {
+                        toastr.error("Server get error response.", "Error");
+                    }
+                });
+                return false;
+            });
+
+            if ('@ViewBag.Message' != 'null' && '@ViewBag.Message' != '') {
+                toastr.success('@ViewBag.Message', "Success");
+            }
+
+            $(document).on("click", "#btnSncQBInvAll", function (e) {
+                var _url = '/QuickBook/SyncQuickBookInvoiceWithUsAll';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200 && response.Data != undefined) {
+                            //toastr.success("QuickBook connected successfully.", "Success");
+                            window.location.href = response.Data;
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBUser", function (e) {
+                var _url = '/QuickBook/SyncQuickBookUserUs';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200 && response.Data != undefined) {
+                            //toastr.success("QuickBook connected successfully.", "Success");
+                            window.location.href = response.Data;
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBExpenseAttc", function (e) {
+                var _url = '/QuickBook/SyncQuickBookExpenseAttachmentUs';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200 && response.Data != undefined) {
+                            //toastr.success("QuickBook connected successfully.", "Success");
+                            window.location.href = response.Data;
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnUpdPmnt", function (e) {
+                var _url = '/QuickBook/UpdatePaymentwithInvoice';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200 && response.Data != undefined) {
+                            //toastr.success("QuickBook connected successfully.", "Success");
+                            window.location.href = response.Data;
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBInvAtt", function (e) {
+                var _url = '/QuickBook/SyncQuickInvoiceAttachmentsWithUs';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200 && response.Data != undefined) {
+                            //toastr.success("QuickBook connected successfully.", "Success");
+                            window.location.href = response.Data;
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnCntQB", function (e) {
+                var _url = '/QuickBook/ConnectQB';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200 && response.Data != undefined) {
+                            //toastr.success("QuickBook connected successfully.", "Success");
+                            window.location.href = response.Data;
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBInv", function (e) {
+                var _url = '/QuickBook/SyncQuickBookInvoiceWithUs';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnUpdSncQBInv", function (e) {
+                var _url = '/QuickBook/UpdateSyncQuickBookInvoiceWithUs';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBProduct", function (e) {
+                var _url = '/QuickBook/SyncQuickBookProduct';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBAccount", function (e) {
+                var _url = '/QuickBook/SyncQuickBookAccount';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBCustomer", function (e) {
+                var _url = '/QuickBook/SyncQuickBookCustomer';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBCustomerUpd", function (e) {
+                var _url = '/QuickBook/UpdateSyncQuickBookCustomer';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBPayment", function (e) {
+                var _url = '/QuickBook/SyncQuickBookPayment';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBExpense", function (e) {
+                var _url = '/QuickBook/SyncQuickBookExpense';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBExpenseBill", function (e) {
+                var _url = '/QuickBook/SyncQuickExpenseBill';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBExpenseBillpay", function (e) {
+                var _url = '/QuickBook/SyncQuickBookExpenseBillPayment';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+
+            $(document).on("click", "#btnSncQBVendor", function (e) {
+                var _url = '/QuickBook/SyncQuickBookVendorUs';
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, "Success");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something Wring.", "Error");
+                    }
+                });
+            });
+        });
+    </script>
+}
+

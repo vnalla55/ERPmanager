@@ -1,0 +1,23 @@
+﻿@model Rogue.Common.Models.TaxMasterViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "Tax", FormMethod.Post, new { @id = "formTax" }))
+{
+    <div class="col-md-12 mb-3">
+        <span>@Model.TaxName </span>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.TaxId)
+            <label for=@Model.TaxName>Tax Name <samp class="text-danger">*</samp></label>
+            @Html.TextBoxFor(p => p.TaxName, "", new { @class = "form-control", @maxlength = "300" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

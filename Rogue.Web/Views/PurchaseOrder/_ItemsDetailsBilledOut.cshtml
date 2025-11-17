@@ -1,0 +1,76 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.PODetailViewModel
+@{
+    var itemcodevaldisp = Model.ItemCodeName;
+    if (!string.IsNullOrEmpty(Model.FullyQualifiedCategoryName))
+        itemcodevaldisp = itemcodevaldisp + "(" + Model.FullyQualifiedCategoryName + ")";
+
+}
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("PurchaseOrderDetailViewModels"))
+    {
+        <td width="23%">
+           @*  <div class="form-group item" id="dropdown-container">
+                @Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItemDescription, "id", "text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" })
+            </div> *@
+
+            <input type="text" value="@itemcodevaldisp" class="form-control" readonly />
+        </td>
+        <td width="4%">
+            @Html.CheckBox("IsBillable", new { @class = "form-control" })
+        </td>
+        <td width="4%">
+            @Html.CheckBox("IsRogueAsset", new { @class = "form-control" })
+        </td>
+        <td width="13%">
+            @Html.TextBoxFor(p => p.UOMName, "", new { @class = "form-control", @readonly = "readonly" })
+        </td>
+        <td width="7%">
+            @Html.TextBoxFor(p => p.Qty, "{0:0.00}", new { @type = "number", @step = "any", @class = "form-control text-right txtquantity", @onblur = "TotalCalculationWithTax(this)" })
+        </td>
+
+        <td width="25%">
+            @Html.TextBoxFor(p => p.GLCode, "", new { @class = "form-control GLCode", @readonly = "readonly" })
+        </td>
+       @*  <td width="6%">
+            @Html.TextBoxFor(p => p.ReceivedQty, "{0:0.00}", new { @class = "form-control text-right txtReceivedQty POItemPlaces", @type = "number", @step = "any" })
+        </td> *@
+       
+        <td width="10%">
+            @Html.TextBoxFor(p => p.UnitPrice, "{0:0.00}", new { @class = "form-control text-right txtUnitPrice", @onblur = "TotalCalculationWithTax(this)", @type = "number", @step = "any" })
+        </td>
+        <td width="3%" class="text-center isTaxApply">
+           
+            @Html.CheckBox("IsApplyTax", new { @class = "form-control IsApplyTax",@onchange="IsTaxApply()" })
+        </td>
+       
+        <td width="12%" class="text-right">@Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @readonly = "readonly", @class = "form-control text-right ttl", @type = "number", @step = "any" })</td>
+       
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "itemCodeId" })
+        @Html.HiddenFor(p => p.PurchaseOrderDetailId, new { @class = "PurchaseOrderDetailId" })
+        @Html.HiddenFor(p => p.Tax, new { @class = "tax" })
+        @Html.HiddenFor(p => p.CitySalesTax, new { @class = "CitySalesTax" })
+        @Html.HiddenFor(p => p.SalesTax, new { @class = "SalesTax" })
+        @Html.HiddenFor(p => p.TerpTax, new { @class = "TerpTax" })
+        @Html.HiddenFor(p => p.StateTax, new { @class = "StateTax" })
+        @Html.HiddenFor(p => p.AdditionalFees, new { @class = "AdditionalFees" })
+        @Html.HiddenFor(p => p.EnvironmentalFees, new { @class = "EnvironmentalFees" })
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId, new { @class = "UOMforCustomerAndVendorId" })
+    }
+</tr>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $(".POItemPlaces").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(2);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

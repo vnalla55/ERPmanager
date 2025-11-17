@@ -1,0 +1,725 @@
+﻿@model Rogue.Common.Models.InvoiceViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Invoice Print";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var location = TempData["location"];
+    var isApprovedTickets = TempData["isApprovedTickets"];
+
+}
+<head>
+    @*<link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css">*@
+    <link href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" rel="stylesheet" />
+    @*<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.bundle.min.js"></script>*@
+    <script src="@Url.Content("~/lib/bootstrap/dist/js/bootstrap.bundle.min.js")" asp-append-version="true"></script>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>*@
+    <script src="@Url.Content("~/lib/jquery/dist/jquery.min.js")" asp-append-version="true"></script>
+    <meta charset="utf-8">
+    <title></title>
+    <style>
+        body {
+        }
+
+        .padding {
+            padding: 2rem !important
+        }
+
+        .card {
+            margin-bottom: 30px;
+            border: none;
+            -webkit-box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22);
+            -moz-box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22);
+            box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22)
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e6e6f2
+        }
+
+        h3 {
+            font-size: 20px
+        }
+
+        h5 {
+            font-size: 15px;
+            line-height: 26px;
+            color: #3d405c;
+            margin: 0px 0px 15px 0px;
+            font-family: 'Circular Std Medium'
+        }
+
+        .img {
+            height: 150px;
+        }
+
+        .text-dark {
+            color: #3d405c !important
+        }
+    </style>
+</head>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Invoice Example</h1>
+                            <span>&nbsp;&nbsp; : @Model.InvoiceNo </span>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @if (Convert.ToString(location) == "JobTicketIndex")
+                            {
+                                <a class="ml-1 roundbtn" href="/jobticket?isListlocation=Yes&isApprovedTickets=-1#parentHorizontalTab3" title="Back"><i class="fas fa-arrow-left"></i></a>
+                            }
+                            else
+                            {
+                                <a class="ml-1 roundbtn" href="@Url.Action("InvoiceTracker", "JobTicket", new { location = location, isApprovedTickets = isApprovedTickets })" title="Back"><i class="fas fa-arrow-left"></i></a>
+                            }
+
+                            @*<a class="ml-1 roundbtn" href="@Url.Action("InvoiceTracker", "JobTicket", new { location = "JobTicket", isApprovedTickets = isApprovedTickets })"><i class="fas fa-arrow-left"></i></a>*@
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3 mt-xl-3 mb-2">
+            <div class="offset-xl-2 col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12 padding">
+                <div class="card">
+                    <div class="card-header p-4">
+
+                        <!-- <div class="float-right">
+
+                            INVOICE
+                        </div> -->
+                        <table style="border-collapse: collapse;width:100%">
+                            <tr>
+                                @* <th><img class="pt-2 d-inline-block img" src="~/images/logo.jpg"></th> *@
+                                <th><img class="pt-2 d-inline-block img logoUrl"></th>
+                                <td>
+                                    <b>@Model.CompanyViewModel.CompanyName</b><br>
+                                    @Model.CompanyViewModel.Address<br>
+                                    @Model.CompanyViewModel.PhoneNo<br>
+                                    @Model.CompanyViewModel.Website<br>
+                                    @Model.CompanyViewModel.Email<br>
+                                </td>
+                                <th style="font-size: 55px;"><b>INVOICE</b></th>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 col-md-8">
+                                <!-- <div class="col"> -->
+                                <table style="border: 2px solid black;">
+                                    <tbody>
+                                        <tr><th style="border: 2px solid black;">Bill To</th></tr>
+                                        <tr><td>@Model.CustomerViewModel.CustomerName</td></tr>
+                                        <tr><td>@Model.CustomerViewModel.Address</td></tr>
+                                        <tr><td>@Model.CustomerViewModel.City - @Model.CustomerViewModel.ZipCode</td></tr>
+                                        <tr><td>@Model.CustomerViewModel.State</td></tr>
+                                        <tr><td>@Model.CustomerViewModel.Country</td></tr>
+                                    </tbody>
+                                </table>
+                                <!-- </div> -->
+                            </div>
+                            <div class="col-6 col-md-4" style="float:left;">
+                                <!-- <div class="col"> -->
+                                <table style="border: 2px solid black;">
+                                    <tbody>
+                                        <tr><th style="border: 2px solid black;">INVOICE # </th><td style="border: 2px solid black;">@Model.InvoiceNo</td></tr>
+                                        <tr><th style="border: 2px solid black;">DATE</th><td style="border: 2px solid black;">@Model.InvoiceDate.ToString("MM/dd/yyyy")</td></tr>
+                                        <tr><th style="border: 2px solid black;">DUE DATE</th><td style="border: 2px solid black;">@Model.DueDate</td></tr>
+                                        <tr><th style="border: 2px solid black;">TERMS</th><td style="border: 2px solid black;">@Model.Terms</td></tr>
+                                    </tbody>
+                                </table>
+                                <!-- </div> -->
+                            </div>
+                        </div>
+                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                            <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                <tr>
+                                    <th style="border: 2px solid black;border-collapse: collapse;">ORDERED BY</th>
+                                    <th style="border: 2px solid black;border-collapse: collapse;">LEASE</th>
+                                    <th style="border: 2px solid black;border-collapse: collapse;">AFE/LOE/PO</th>
+                                </tr>
+                                <tr>
+                                    <td style="border: 2px solid black;border-collapse: collapse;">@Model.OrderedByName</td>
+                                    <td style="border: 2px solid black;border-collapse: collapse;">@Model.LeaseLocationName</td>
+                                    <td style="border: 2px solid black;border-collapse: collapse;">@Model.BillingTypeName</td>
+                                </tr>
+                            </table>
+                        </div>
+
+
+                        <div style="margin-top:50px;">
+                            <div class="table-responsive-sm">
+                                <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                    <tr>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">ITEM</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">DESCRIPTION</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">SERVICE DATE</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">Quantity</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">RATE</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">AMOUNT</th>
+                                    </tr>
+                                    @foreach (var item in Model.InvoiceDetailViewModels)
+                                    {
+                                        <tr>
+                                            <td style="border: 2px solid black;border-collapse: collapse;">@item.Item</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse;">@item.Description</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse;">@item.ServiceDate.Value.ToString("MM/dd/yyyy")</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:center;">@item.Qty</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:right;">@item.Rate</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:right;">@item.Amount</td>
+                                        </tr>
+                                    }
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-4 col-sm-5">
+                            </div>
+                            <div class="col-lg-4 col-sm-5 ml-auto">
+                                <table class="table table-clear">
+                                    <tbody>
+                                        <tr>
+                                            <td class="left">
+                                                <strong class="text-dark">SUB TOTAL</strong>
+                                            </td>
+                                            <td class="right">@Model.SubTotal</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="left">
+                                                <strong class="text-dark">TAX</strong>
+                                            </td>
+                                            <td class="right">@Model.TotalTax</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="left">
+                                                <strong class="text-dark">TOTAL</strong>
+                                            </td>
+                                            <td class="right">@Model.GrandTotal</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="left">
+                                                <strong class="text-dark">AMOUNT DUE</strong>
+                                            </td>
+                                            <td class="right">
+                                                <strong class="text-dark">$@Model.AmountDueTotal</strong>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--<div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="p-3 text-center">
+                        <img src="~/images/invoice.svg" alt="" class="img-fluid m-auto">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">-->
+            <!--<button type="submit" class="ml-2 btn btn-danger" onclick="location.href='#'">Update</button>-->
+            <!--</div>-->
+        </div>
+        @foreach (var item in Model.ViewJobTicketDetails)
+        {
+            <div class="row mt-3 mt-xl-3 mb-2">
+                <div class="offset-xl-2 col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12 padding">
+                    <div class="card">
+                        <div class="card-header p-4">
+                            <div class="row">
+                                <div class="col-12 col-md-12" style="text-align:center;">
+                                   @*  <img class="pt-2 d-inline-block img" src="~/images/logo.jpg"> *@
+                                    <img class="pt-2 d-inline-block img logoUrl">
+                                </div>
+                            </div>
+                            <div class="row mt-3" style="border:1px dashed black">
+                                <div class="col-6 col-md-6">
+                                    <label><b>Ticket #@item.JobTicketNo</b></label>
+                                </div>
+                                <div class="col-6 col-md-6" style="text-align:right">
+                                    <label><b>@item.CreatedDate.ToString("MMM dd,yyyy")</b></label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-header p-4">
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Customer</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.CustomerName</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>Ordered By</b></label>
+                                </div>
+                                <div class="col-3">
+                                    <label>@item.OrderedBy</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Supervisor</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.SupervisorName</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>Class</b></label>
+                                </div>
+                                <div class="col-3">
+                                    <label>@item.ClassName</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Lease</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.LeaseLocationName</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>AFE/Project #</b></label>
+                                </div>
+                                <div class="col-3">
+                                    <label>@item.AFENumber</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Yard Location</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.BranchLocation</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>Gen</b></label>
+                                </div>
+                                <div class="col-3">
+                                    <label>@item.Gen</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Billing Type</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.BillingType</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>Labor Total</b></label>
+                                </div>
+                                <div class="col-3">
+                                    <label>@item.LaborTotal</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Equipment Total</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.EquipmentTotal</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>Invoice Total</b></label>
+                                </div>
+                                <div class="col-3">
+                                    <label>@item.InvoiceTotal</label>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Fleet Total</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.FleetTotal</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>Haul Total</b></label>
+                                </div>
+                                <div class="col-3">
+                                    <label>@item.HaulTotal</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Service Total</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.ServiceTotal</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>Material Total</b></label>
+                                </div>
+                                <div class="col-3">
+                                    <label>@item.MaterialTotal</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-3">
+                                    <label><b>Per Diem Request Total</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.PerDiemRequestsTotal</label>
+                                </div>
+                                <div class="col-3">
+                                    <label><b>Invoice Number</b></label>
+                                </div>
+                                <div class="col-3 text-left">
+                                    <label>@item.InvoiceNumber</label>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            @if (item.ViewJobTicketLabours != null && item.ViewJobTicketLabours.Count > 0)
+                            {
+                                <div class="row">
+                                    <div class="col-12 col-md-12">
+                                        <!-- <div class="col"> -->
+                                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                                            <div class="row">
+                                                <div class="col-12 col-md-12">
+                                                    <label><b>Labor</b></label>
+                                                </div>
+                                            </div>
+                                            <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                                <tr>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;">Title</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;">Name</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;">Hours</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;">Rate</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;">Tax</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;">Total</th>
+                                                </tr>
+                                                @foreach (var itemLabor in item.ViewJobTicketLabours)
+                                                {
+                                                    <tr>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemLabor.EmployeeTitleName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemLabor.EmployeeName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:center;">@itemLabor.Hours</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemLabor.Rate</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemLabor.TaxAmount</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemLabor.TotalAmount</td>
+                                                    </tr>
+                                                }
+                                                <tr>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;" colspan="3"></td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;">Total</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.LaborTotalTax</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.LaborTotal</td>
+                                                </tr>
+
+                                            </table>
+                                        </div>
+                                        <!-- </div> -->
+                                    </div>
+
+                                </div>
+                            }
+                            @if (item.ViewJobTicketPerDiemRequests != null && item.ViewJobTicketPerDiemRequests.Count > 0)
+                            {
+                                <div class="row">
+                                    <div class="col-12 col-md-12">
+                                        <!-- <div class="col"> -->
+                                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                                            <div class="row">
+                                                <div class="col-12 col-md-12">
+                                                    <label><b>Per Diem Requests</b></label>
+                                                </div>
+                                            </div>
+                                            <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                                <tr>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Employee Name</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Date</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Per Diem Name</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Per Diem Rate</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Billable Rate</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">UOM</th>
+                                                </tr>
+                                                @foreach (var itemPerDiemRequest in item.ViewJobTicketPerDiemRequests)
+                                                {
+                                                    <tr>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemPerDiemRequest.EmployeeName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemPerDiemRequest.Date</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemPerDiemRequest.PerDiemName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemPerDiemRequest.PerDiemRate</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemPerDiemRequest.BillableRate</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemPerDiemRequest.UOMName</td>
+                                                    </tr>
+                                                }
+                                                <tr>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;" colspan="3"></td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">Total</td>
+                                                    @*<td style="border: 2px solid black;border-collapse: collapse;">@item.LaborTotalTax</td>*@
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.PerDiemRequestsTotal</td>
+                                                </tr>
+
+                                            </table>
+                                        </div>
+                                        <!-- </div> -->
+                                    </div>
+
+                                </div>
+                            }
+                            @if (item.ViewJobTicketEquipments != null && item.ViewJobTicketEquipments.Count > 0)
+                            {
+                                <div class="row">
+                                    <div class="col-12 col-md-12">
+                                        <!-- <div class="col"> -->
+                                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                                            <div class="row">
+                                                <div class="col-12 col-md-12">
+                                                    <label><b>Equipment</b></label>
+                                                </div>
+                                            </div>
+                                            <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                                <tr>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Name</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate Type</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Quantity</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Tax</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Total</th>
+                                                </tr>
+                                                @foreach (var itemLabor in item.ViewJobTicketEquipments)
+                                                {
+                                                    <tr>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemLabor.Name</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemLabor.RateTypeName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:center;">@itemLabor.Quantity</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemLabor.Rate</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemLabor.TaxAmount</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemLabor.TotalAmount</td>
+                                                    </tr>
+                                                }
+                                                <tr>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;" colspan="3"></td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">Total</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.EquipmentTotalTax</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.EquipmentTotal</td>
+                                                </tr>
+
+                                            </table>
+                                        </div>
+                                        <!-- </div> -->
+                                    </div>
+
+                                </div>
+                            }
+                            @if (item.ViewJobTicketFleets != null && item.ViewJobTicketFleets.Count > 0)
+                            {
+                                <div class="row">
+                                    <div class="col-12 col-md-12">
+                                        <!-- <div class="col"> -->
+                                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                                            <div class="row">
+                                                <div class="col-12 col-md-12">
+                                                    <label><b>Fleets</b></label>
+                                                </div>
+                                            </div>
+                                            <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                                <tr>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Name</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate Type</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Quantity</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Tax</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Total</th>
+                                                </tr>
+                                                @foreach (var itemFleet in item.ViewJobTicketFleets)
+                                                {
+                                                    <tr>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemFleet.Name</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemFleet.RateTypeName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:center;">@itemFleet.Quantity</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemFleet.Rate</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemFleet.TaxAmount</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemFleet.TotalAmount</td>
+                                                    </tr>
+                                                }
+                                                <tr>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;" colspan="3"></td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">Total</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.FleetTotalTax</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.FleetTotal</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <!-- </div> -->
+                                    </div>
+
+                                </div>
+                            }
+                            @if (item.ViewJobTicketHauls != null && item.ViewJobTicketHauls.Count > 0)
+                            {
+                                <div class="row">
+                                    <div class="col-12 col-md-12">
+                                        <!-- <div class="col"> -->
+                                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                                            <div class="row">
+                                                <div class="col-12 col-md-12">
+                                                    <label><b>Hauls</b></label>
+                                                </div>
+                                            </div>
+                                            <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                                <tr>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Name</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate Type</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Quantity</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Tax</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Total</th>
+                                                </tr>
+                                                @foreach (var itemHaul in item.ViewJobTicketHauls)
+                                                {
+                                                    <tr>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemHaul.Name</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemHaul.RateTypeName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:center">@itemHaul.Quantity</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemHaul.Rate</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemHaul.TaxAmount</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemHaul.TotalAmount</td>
+                                                    </tr>
+                                                }
+                                                <tr>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;" colspan="3"></td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">Total</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.HaulTotalTax</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.HaulTotal</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <!-- </div> -->
+                                    </div>
+
+                                </div>
+                            }
+                            @if (item.ViewJobTicketServicies != null && item.ViewJobTicketServicies.Count > 0)
+                            {
+                                <div class="row">
+                                    <div class="col-12 col-md-12">
+                                        <!-- <div class="col"> -->
+                                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                                            <div class="row">
+                                                <div class="col-12 col-md-12">
+                                                    <label><b>Servicies</b></label>
+                                                </div>
+                                            </div>
+                                            <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                                <tr>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Name</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate Type</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Quantity</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Tax</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Total</th>
+                                                </tr>
+                                                @foreach (var itemService in item.ViewJobTicketServicies)
+                                                {
+                                                    <tr>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemService.Name</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemService.RateTypeName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemService.Quantity</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemService.Rate</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemService.TaxAmount</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemService.TotalAmount</td>
+                                                    </tr>
+                                                }
+                                                <tr>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;" colspan="3"></td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;">Total</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.ServiceTotalTax</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.ServiceTotal</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <!-- </div> -->
+                                    </div>
+
+                                </div>
+                            }
+                            @if (item.ViewJobTicketMaterials != null && item.ViewJobTicketMaterials.Count > 0)
+                            {
+                                <div class="row">
+                                    <div class="col-12 col-md-12">
+                                        <!-- <div class="col"> -->
+                                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                                            <div class="row">
+                                                <div class="col-12 col-md-12">
+                                                    <label><b>Materials</b></label>
+                                                </div>
+                                            </div>
+                                            <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                                <tr>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Name</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate Type</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Quantity</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Rate</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Tax</th>
+                                                    <th style="border: 2px solid black;border-collapse: collapse;text-align:center;">Total</th>
+                                                </tr>
+                                                @foreach (var itemMaterial in item.ViewJobTicketMaterials)
+                                                {
+                                                    <tr>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemMaterial.Name</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;">@itemMaterial.RateTypeName</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:center;">@itemMaterial.Quantity</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemMaterial.Rate</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemMaterial.TaxAmount</td>
+                                                        <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@itemMaterial.TotalAmount</td>
+                                                    </tr>
+                                                }
+                                                <tr>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;" colspan="3"></td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;">Total</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.MaterialTotalTax</td>
+                                                    <td style="border: 2px solid black;border-collapse: collapse;text-align:right;">@item.MaterialTotal</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <!-- </div> -->
+                                    </div>
+
+                                </div>
+                            }
+                            <div class="row mt-3">
+                                <div class="col-12 col-md-12">
+                                    <label><b>Description</b></label>
+                                </div>
+                                <div class="col-12 col-md-12">
+                                    <label>@item.Description</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+</section>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        var logoUrl = localStorage.getItem("LogoImageUrl");
+        if (logoUrl) {
+            $(".logo-image").attr("src", logoUrl);
+            $(".logo-icon").attr("href", logoUrl);
+        }
+        else {
+            var defaultlogourl = "/images/NoImage103x52.png"
+            $(".logo-image").attr("src", defaultlogourl);
+            $(".logo-icon").attr("href", defaultlogourl);
+        }
+    });
+</script>

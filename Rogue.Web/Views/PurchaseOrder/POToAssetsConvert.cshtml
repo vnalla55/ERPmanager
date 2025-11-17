@@ -1,0 +1,638 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Convert POs To Assets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var location = TempData["IsListLocation"] != null ? TempData["IsListLocation"].ToString() : string.Empty;
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (location == "Assets")
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Assets")" class="text-danger">Assets</a>  &gt;
+                                <a href="@Url.Action("POToAssets", "PurchaseOrder",new { isListlocation="Assets"})" class="text-danger">POs To Assets</a>  &gt;
+                                Convert POs To Assets
+                            </h1>
+                        }
+                        else if (location == "purchases")
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                                <a href="@Url.Action("POToAssets", "PurchaseOrder",new { isListlocation="purchases"})" class="text-danger">POs To Assets</a>  &gt;
+                                Convert POs To Assets
+                            </h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                                <a href="@Url.Action("Index", "PurchaseOrder",new {isListlocation="Yes"})#parentHorizontalTab2" class="text-danger">Purchase Order</a> &gt;
+                                <a href="@Url.Action("POToAssets", "PurchaseOrder",new { isListlocation="No",purchaseId=@ViewBag.PurchaseOrederId})" class="text-danger">POs To Assets</a>  &gt;
+                                Convert POs To Assets
+                            </h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <input type="hidden" id="txtPurchaseOrderId" name="name" value="@ViewBag.PurchaseOrederId" />
+                        <input type="hidden" id="txtItemCodeId" name="name" value="@ViewBag.ItemCodeId" />
+                        <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" onclick="AssignAssets()">Assign Assets</button>
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                        @if (location == "Assets")
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("POToAssets", "PurchaseOrder",new { isListlocation="Assets"})" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else if (location == "purchases")
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("POToAssets", "PurchaseOrder", new { isListlocation = "purchases" })" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else 
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("POToAssets", "PurchaseOrder",new { isListlocation="No",purchaseId=@ViewBag.PurchaseOrederId})" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchPOtoAsseteConvert()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label for="exampleInputEmail1">Filter 1</label>
+                                    <input class="form-control" type="text">
+                                </div>
+                            </div>*@
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+
+        <div class="col-sm-3">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="poaccolumname" name="poaccolumname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option>@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option selected>#</option>
+                        <option selected>Cost</option>
+                        <option selected>Item Description</option>
+                        <option selected>Make</option>
+                        <option selected>Receive Date</option>
+                        <option selected>Warranty</option>
+                        <option selected>Year</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <a class="btn btn-primary btn-dark" onclick="POACgridSaveColumn()">Save</a>
+        </div>
+
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                @(Html.Kendo().Grid<Rogue.Common.Models.ConvertPOsItemsToAssetViewModel>()
+                                    .Name("POtoAsseteGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                        columns.Bound(c => c.PurchaseOrderDetailId).Hidden();
+                                        columns.Select().Width(31);
+                                        columns.Bound(c => c.SrNo).Width(150).Title("#");
+                                        columns.Bound(c => c.ItemDescription).Width(150).Title("Item Description");//.Filterable(f => f.UI("ConvertPOsToAssetsItemDescFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        columns.Bound(c => c.ReceiveDate).Width(150).Title("Receive Date").Filterable(false).ClientTemplate("#= ReceiveDate ? kendo.toString(kendo.parseDate(ReceiveDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.Cost).Width(150).Title("Cost");
+                                        columns.Bound(c => c.Year).Width(150).Title("Year");
+                                        columns.Bound(u => u.Make).Width(150).Title("Make");
+                                       @* columns.Bound(u => u.SerialNumber);*@
+                                        columns.Bound(u => u.Warranty).Width(150).Title("Warranty");
+                                    })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.PurchaseOrderId))
+                                .Read(read => read.Action("POToAssetsConvertList", "PurchaseOrder").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-common" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            @using (Html.BeginForm("SaveAssignAssets", "PurchaseOrder", FormMethod.Post, new { @id = "frmAssignAssete" }))
+            {
+                <div class="modal-body">
+
+                </div>
+                @*<div class="modal-footer">
+                        <div class="form-group buton">
+
+                        </div>
+                    </div>*@
+            }
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        var poId = document.getElementById('txtPurchaseOrderId').value;
+        var ItemId = document.getElementById('txtItemCodeId').value;
+        $(document).ready(function () {
+            $(document).on("submit", "#frmAssignAssete", function (e) {
+                var lastdiv = $(".MainDiv").last()
+                var divId = lastdiv.attr("id");
+                var AssetCategoryId = $("#" + divId).find(".AssetCategoryId").val()
+                if (AssetCategoryId == undefined || AssetCategoryId == '') {
+                    toastr.info('Asset Category not mapped. Please create Asset Category mapping to proceed.', "Validation");
+                    return false;
+                }
+
+                AssignAssetsValidation();
+                e.preventDefault();
+                var form = $(this);
+                form.ajaxSubmit({
+                    beforeSubmit: function () {
+                        if (!form.valid()) {
+                            return false;
+                        }
+                        else {
+                            return true;
+                        }
+                    },
+                    success: function (res) {
+                        if (res.Code == 200) {
+                            toastr.success(res.Message, "Success");
+                            /*$('#POtoAsseteGrid').data('kendoGrid').dataSource.read();*/
+                            $("#modal-common").modal('hide');
+                            window.location.href = "/PurchaseOrder/AssignAssetsList?purchaseId=" + poId + "&itemId=" + ItemId;
+                        } else {
+                            toastr.error(res.Message, "Error");
+                        }
+                    },
+                    Errors: function () {
+                        toastr.error("Server get error response.", "Error");
+                    }
+                });
+                return false;
+            });
+            //$('.IsAssetLocation').trigger('change');
+        });
+
+
+
+        //$(document).on("change", '.IsAssetLocation', function () {
+        //    if ($(".IsAssetLocation").prop("checked")) {
+        //        $(".AssetLocation").show();
+        //        $(".AssignTo").hide();
+        //        $(".AssignTo").val('');
+        //    }
+        //    else {
+        //        $(".AssetLocation").hide();
+        //        $(".AssignTo").show();
+        //        $(".AssignTo").val('');
+        //    }
+        //});
+
+        function LocationOrAssignTo(index) {
+            //var a = ".IsAssetLocation_" + index;
+            if ($(".IsAssetLocation_" + index).prop("checked")) {
+                $(".AssignTo_" + index).val('');
+                $(".AssetLocation_" + index).val('');
+                $(".AssetLocation_" + index).show();
+                $(".AssignTo_" + index).hide();
+            }
+            else {
+                $(".AssignTo_" + index).val('');
+                $(".AssetLocation_" + index).val('');
+                $(".AssetLocation_" + index).hide();
+                $(".AssignTo_" + index).show();
+            }
+        };
+
+        $(function () {
+            $("body").delegate('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        $(function () {
+            $("body").delegate('#datetimepicker1, #datetimepicker2, #datetimepicker3', "focusin", function () {
+                $(this).datetimepicker({
+                    format: 'MM/DD/YYYY'
+                });
+            });
+        });
+
+        function ReadParamTransport() {
+            var SearchText = document.getElementById('SearchText').value;
+
+            var PurchaseOrderId = document.getElementById('txtPurchaseOrderId').value;
+            if (PurchaseOrderId == "" || PurchaseOrderId == undefined) {
+                PurchaseOrderId = poId;
+            }
+            var ItemCodeId = document.getElementById('txtItemCodeId').value;
+            if (ItemCodeId == "" || ItemCodeId == undefined) {
+                ItemCodeId = ItemId;
+            }
+            return {
+                SearchText: SearchText,
+                purchaseOrderId: PurchaseOrderId,
+                itemCodeId: ItemCodeId
+                //"__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+
+        }
+
+        function AssignAssetsValidation() {
+
+            $("#frmAssignAssete").validate({
+                rules: {
+                    //Make: { required: true,maxlength:150 },
+                    //SerialNoOrVin: { required: true, maxlength: 200 },
+                    //Model: { required: true, maxlength: 150 },
+                    //Warranty: { required: true, maxlength: 250 },
+                    //Cost: { required: true },
+                    //BillableAsset: { required: true },
+                    ////AssetClassId: { required: true },
+                    //AssignTo: { required: true },
+                    //PlacedInServiceDate: { required: true }
+                },
+                highlight: function (element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function (element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+
+            jQuery.validator.addClassRules("Cost", {
+                required: true,
+                min: 1
+            });
+
+            jQuery.validator.addClassRules("BillableAsset", {
+                required: true,
+            });
+
+            jQuery.validator.addClassRules("VAssignTo", {
+                required: true,
+            });
+            jQuery.validator.addClassRules("VAssetLocation", {
+                required: true,
+            });
+            //jQuery.validator.addClassRules("AssetCategoryId", {
+            //    required: true,
+            //    AssetCategoryId: true
+            //});
+            //AssetCategoryId
+        }
+
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+
+            $(document).on("change", "#poaccolumname", function (e) {
+                var grid = $("#POtoAsseteGrid").data("kendoGrid");
+                var ColumnName = $("#poaccolumname").val();
+                if (findValueInArray("#", ColumnName)) {
+                    grid.showColumn("SrNo");
+                }
+                else {
+                    grid.hideColumn("SrNo");
+                }
+                if (findValueInArray("Item Description", ColumnName)) {
+                    grid.showColumn("ItemDescription");
+                }
+                else {
+                    grid.hideColumn("ItemDescription");
+                }
+                if (findValueInArray("Receive Date", ColumnName)) {
+                    grid.showColumn("ReceiveDate");
+                }
+                else {
+                    grid.hideColumn("ReceiveDate");
+                }
+                if (findValueInArray("Make", ColumnName)) {
+                    grid.showColumn("Make");
+                }
+                else {
+                    grid.hideColumn("Make");
+                }
+                if (findValueInArray("Cost", ColumnName)) {
+                    grid.showColumn("Cost");
+                }
+                else {
+                    grid.hideColumn("Cost");
+                }
+                if (findValueInArray("Year", ColumnName)) {
+                    grid.showColumn("Year");
+                }
+                else {
+                    grid.hideColumn("Year");
+                }
+                if (findValueInArray("Warranty", ColumnName)) {
+                    grid.showColumn("Warranty");
+                }
+                else {
+                    grid.hideColumn("Warranty");
+                }
+            });
+
+            POACgridLoadHideColumn();
+        });
+
+        $(document).on("click", ".btnBack", function () {
+            $("#modal-common").modal('hide');
+        });
+
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        function SearchPOtoAsseteConvert() {
+            if (document.getElementById('SearchText').value != null && document.getElementById('SearchText').value.trim() != '') {
+                $("#POtoAsseteGrid").data("kendoGrid").dataSource.page(1);
+            }
+        }
+
+        $("#SearchText").keypress(function (event) {
+            if (event.which == 13) {
+                SearchPOtoAsseteConvert();
+            }
+        });
+
+        function ClearSearch() {
+            $("#SearchText").val('');
+            ClearAllFilters("POtoAsseteGrid");
+        }
+
+        function ClearAllFilters(gridName) {
+            if ($("form.k-filter-menu button[type='reset']").length > 0) {
+                $("form.k-filter-menu button[type='reset']").trigger("click");
+            } else if (gridName != undefined && gridName != null && gridName != '') {
+                //$("#" + gridName).data("kendoGrid").dataSource.read();
+                if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+                    $("#" + gridName).data("kendoGrid").dataSource.page(1);
+                } else {
+                    $("#" + gridName).data("kendoGrid").dataSource.read();
+                }
+            }
+        }
+
+        function AssignAssets() {
+            var PurchaseOrderId;
+            var ItenCodeId;
+            var TotalRec = 0;
+            var idArr = [];
+
+            var Request = new Object();
+
+            var grid = $("#POtoAsseteGrid").data("kendoGrid");
+
+            grid.tbody.find("input:checked").closest("tr").each(function (index) {
+                var row = $(this);
+                var grid = row.closest(".k-grid").data("kendoGrid");
+                var dataItem = grid.dataItem(row);
+                Request.PurchaseOrderId = dataItem.PurchaseOrderId;
+                Request.ItenCodeId = dataItem.ItemCodeId;
+                Request.PurchaseOrderDetailId = dataItem.PurchaseOrderDetailId;
+                idArr.push(dataItem.id);
+            });
+            TotalRec = idArr.length;
+            Request.ItemCount = idArr.length;
+            var _url = "/PurchaseOrder/AssignAssets"
+            if (TotalRec > 0) {
+                $.ajax({
+                    url: _url,
+                    type: 'POST',
+                    data: { request: Request },
+                    success: function (data) {
+                        $('#modal-common div').removeClass('modal-lg');
+                        $('#modal-common div').addClass('modal-xl');
+                        $("#modal-common .modal-body").html(data);
+                        $("#modal-common .modal-title").html("Assign Assets");
+                        $("#modal-common").modal('show');
+                        $('#modal-common .modal-body #datetimepicker1, #datetimepicker2').datetimepicker({
+                            format: 'MM/DD/YYYY'
+                        });
+
+                        $("#modal-common .modal-body .MainDiv").hide();
+                        $("#modal-common .modal-body #div_1").show();
+                    },
+                    error: function (jqXHR) {
+                    },
+                    complete: function (jqXHR, status) {
+                    }
+                });
+            }
+            else {
+                toastr.info("Please select at least one item.", "Validation")
+            }
+        }
+
+        function Previous(id) {
+            $("#modal-common .modal-body .MainDiv").hide();
+            $("#modal-common .modal-body #" + id).show();
+        }
+
+        function Next(prevId, id) {
+            var AssetCategoryId = $('#modal-common .modal-body #' + prevId + ' .AssetCategoryId').val();
+            if (AssetCategoryId == undefined || AssetCategoryId == '') {
+                toastr.info('Asset Category not mapped. Please create Asset Category mapping to proceed.', "Validation");
+                return false;
+            }
+            AssignAssetsValidation();
+            var form = $('#frmAssignAssete');
+            if (!form.valid()) {
+                return false;
+            }
+            else {
+                $("#modal-common .modal-body #" + prevId).hide();
+                $("#modal-common .modal-body #" + id).show();
+            }
+        }
+
+        $("#poaccolumname").selectpicker({
+            liveSearch: true
+        });
+
+        //function findValueInArray(value, arr) {
+        //    for (var i = 0; i < arr.length; i++) {
+        //        var name = arr[i];
+        //        if (name == value) {
+        //            return true;
+        //        }
+        //    }
+        //    return false;
+        //}
+
+        function POACgridSaveColumn() {
+            var grid = $("#POtoAsseteGrid").data("kendoGrid");
+            var columns = grid.columns;
+
+            var arr = new Array();
+
+            for (var i = 0; i < columns.length; ++i) {
+                var data = {};
+                if (columns[i].hidden) {
+                    data.ColumnName = columns[i].field;
+                    data.DisplayName = columns[i].title;
+                    data.IsVisible = false;
+                    if (data.ColumnName != 'PurchaseOrderId' && data.ColumnName != "PurchaseOrderDetailId") {
+                        arr.push(data);
+                    }
+                } else {
+                    data.ColumnName = columns[i].field;
+                    data.DisplayName = columns[i].title;
+                    data.IsVisible = true;
+                    if (data.ColumnName != 'PurchaseOrderId' && data.ColumnName != "PurchaseOrderDetailId") {
+                        arr.push(data);
+                    }
+                }
+            }
+            if (arr.length > 0) {
+                var _url = '/PurchaseOrder/SavePOToAssetsConvertListGridColumnDynamic';
+                $.ajax({
+                    url: _url,
+                    type: "POST",
+                    data: { columnList: arr },
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success("Grid Column save sucessfully.", "Success");
+                        } else {
+                            toastr.error("some error accured.", "Error");
+                        }
+                    },
+                    error: function () {
+                    }
+                });
+            } else {
+                toastr.info("Please select Setup Columns.", "Info");
+            }
+        }
+
+        function POACgridLoadHideColumn() {
+            var _url = '/PurchaseOrder/GetGridColumnDynamic';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                data: { gridName: "POToAssetsConvert" },
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response, Status, xhr) {
+                    if (response.Code == 200 && response.Data != null) {
+                        response.Data.forEach(function (item) {
+                            var grid = $("#POtoAsseteGrid").data("kendoGrid");
+                            if (grid != undefined) {
+                                var ColumnName = item.ColumnName;
+                                if (item.IsVisible) {
+                                    grid.showColumn(ColumnName);
+                                } else {
+                                    grid.hideColumn(ColumnName);
+                                }
+                            }
+                        });
+                    }
+                },
+                error: function () {
+                }
+            });
+        }
+
+
+        function ConvertPOsToAssetsItemDescFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/ConvertPOsToAssetsItemDescFilter?itemCodeId=" + $('#txtItemCodeId').val() + "&purchaseOrderId=" + $('#txtPurchaseOrderId').val()
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+    </script>
+}
+

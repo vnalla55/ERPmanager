@@ -1,0 +1,114 @@
+﻿@model Rogue.Common.Models.EquipmentGLCodeViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "EquipmentGLCode", FormMethod.Post, new { @id = "formEquipmentGLCode" }))
+{
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.HiddenFor(p => p.EquipmentGLCodeId)
+                    @Html.LabelFor(p => p.GLCode, "GL Code")
+                    <samp class="text-danger">*</samp>
+                    @Html.TextBoxFor(p => p.GLCode, "", new { @class = "form-control", @maxlength = "100" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.GLName, "GL Name")
+                    <samp class="text-danger">*</samp>
+                    @Html.TextBoxFor(p => p.GLName, "", new { @class = "form-control", @maxlength = "250" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">AccountType/SubType</label>
+                    <samp class="text-danger">*</samp>
+                    @Html.DropDownListFor(m => m.AccountId, new SelectList(Model.ListOfAccountType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(a => a.AccountId, "", new { @style = "color:red" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Detail Type</label>
+                    <samp class="text-danger">*</samp>
+                    @Html.DropDownListFor(m => m.AccountDetailTypeId, new SelectList(Model.ListOfAccountDetailType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(a => a.AccountDetailTypeId, "", new { @style = "color:red" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is billable</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark active">
+                                @Html.RadioButtonFor(model => model.IsBillable, true) Yes
+                            </label>
+                            <label class="btn  btn-outline-dark">
+                                @Html.RadioButtonFor(model => model.IsBillable, false) No
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Equipment Release Option?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark active">
+                                @Html.RadioButtonFor(model => model.IsReleaseOption, true) Yes
+                            </label>
+                            <label class="btn  btn-outline-dark">
+                                @Html.RadioButtonFor(model => model.IsReleaseOption, false) No
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Rental Tracking? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark active">
+                                @Html.RadioButtonFor(model => model.IsRentalTracking, true) Yes
+                            </label>
+                            <label class="btn  btn-outline-dark">
+                                @Html.RadioButtonFor(model => model.IsRentalTracking, false) No
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Is Truck Code?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark active">
+                                @Html.RadioButtonFor(model => model.IsTruckCode, true) Yes
+                            </label>
+                            <label class="btn  btn-outline-dark">
+                                @Html.RadioButtonFor(model => model.IsTruckCode, false) No
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-12">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Description / Note</label>
+                    @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+        <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+    </div>
+}
+

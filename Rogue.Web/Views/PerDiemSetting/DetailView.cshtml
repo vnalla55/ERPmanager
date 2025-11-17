@@ -1,0 +1,108 @@
+﻿@model Rogue.Common.Models.PerDiemSettingViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Per Diem Setting";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            <a href="@Url.Action("Index", "PerDiemSetting")" class="text-danger">Per Diem Setting</a>  &gt;
+                            View Per Diem Setting
+                            </h1>
+                        <span>&nbsp;&nbsp; : @Model.Name </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index", "PerDiemSetting")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("", "", FormMethod.Post, new { @id = "formViewPerDiemSetting" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.LabelFor(p => p.Name)
+                                            @Html.TextBoxFor(p => p.Name, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Billable)
+                                            @Html.DropDownListFor(m => m.Billable, new SelectList(Model.ListOfBillable, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.PayDiemRate, "Pay Diem Rate")
+                                            @Html.TextBoxFor(p => p.PayDiemRate, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Customer</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.BillableRate, "Billable Rate")
+                                            @Html.TextBoxFor(p => p.BillableRate, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">UOM</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.UOMId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/PerDiemSetting/Index'">Cancel</button>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var f = document.forms['formViewPerDiemSetting'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+        });
+    </script>
+}
+
+

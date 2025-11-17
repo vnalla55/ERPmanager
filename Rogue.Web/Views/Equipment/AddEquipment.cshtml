@@ -1,0 +1,231 @@
+﻿@{
+    ViewData["Title"] = "Add Equipment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <h1 class="font-size20 text-danger d-inline-block">Add Equipment</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","Equipment")"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mt-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-12 font-size18 dark-black">Equipment Details</div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="row gutter-20">
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Equipment Name</label>
+                                        <input class="form-control" type="text" value="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Printer Override Name</label>
+                                        <input class="form-control" type="text" value="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">PO Number</label>
+                                        <input class="form-control" type="text" value="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">PO Request Date</label>
+                                        <div class="input-group" id="datetimepicker1">
+                                            <input type="text" class="form-control" id="inlineFormInputGroup">
+                                            <div class="input-group-prepend">
+                                                <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Cost</label>
+                                        <input class="form-control" type="text" placeholder="$">
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Payment Method</label>
+                                        <select class="form-control">
+                                            <option selected="" value="Select">Select</option>
+                                            <option value="Charge Account">Charge Account</option>
+                                            <option value="Company Card">Company Card</option>
+                                            <option value="Company Check">Company Check</option>
+                                            <option value="Reimbursement">Reimbursement</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Rate</label>
+                                        <input class="form-control" type="text" placeholder="$">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Select Vendor</label>
+                                        <select class="form-control">
+                                            <option selected="" value="Select">Select</option>
+                                            <option value="AirBNB">AirBNB</option>
+                                            <option value="ACE">ACE</option>
+                                            <option value="Zoho">Zoho</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Select Customer Account</label>
+                                        <select class="form-control">
+                                            <option selected="" value="Select">Select</option>
+                                            <option value="Bob">Bob</option>
+                                            <option value="Carlos">Carlos</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Foreman / Pusher</label>
+                                        <input class="form-control" type="text" placeholder="$">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Location / Unit</label>
+                                        <input class="form-control" type="text" placeholder="$">
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Select Supervisor</label>
+                                        <select class="form-control">
+                                            <option selected="" value="Select Supervisor">Select Supervisor</option>
+                                            <option value="Stephen">Stephen</option>
+                                            <option value="Bob">Bob</option>
+                                            <option value="Alex">Alex</option>
+                                            <option value="Albert">Albert</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+
+
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Billable</label>
+                                        <select class="form-control">
+                                            <option selected="" value="Select">Select</option>
+                                            <option value="New Construction">Yes</option>
+                                            <option value="Services">No</option>
+                                            <option value="Services">Bid - Billable</option>
+                                            <option value="Services">Bid - Non Billable</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-12">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Note</label>
+                                        <textarea class="form-control" rows="4"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">PO Type</label>
+                                        <select class="form-control">
+                                            <option selected="" value="Select Supervisor">Select PO Type</option>
+                                            <option value="">1 TIme PO</option>
+                                            <option value="">Recurring PO</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">GL Code</label>
+                                        <select class="form-control">
+                                            <option selected="" value="Select">Select GL Code</option>
+                                            <option value="New Construction">001-R</option>
+                                            <option value="Services">002-R</option>
+                                            <option value="Services">003-R</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Global Access?</label>
+                                        <div class="clearfix">
+                                            <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                <label class="btn btn-outline-dark active">
+                                                    <input type="radio" name="options" id="option1" checked> Yes
+                                                </label>
+                                                <label class="btn  btn-outline-dark">
+                                                    <input type="radio" name="options" id="option2"> No
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 mt-3 text-right">
+            <button type="submit" class="btn btn-primary btn-dark" onclick="location.href='/Equipment/Index'">Back</button>
+            <button type="submit" class="ml-2 btn btn-danger" onclick="location.href='/Equipment/Index'">Add</button>
+        </div>
+    </div>
+</div>
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".chosen-select").chosen({
+                no_results_text: "Oops, nothing found!"
+            });
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            })
+        });
+
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+    </script>
+}
+

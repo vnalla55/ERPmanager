@@ -1,0 +1,15 @@
+﻿@model Rogue.Common.Models.PurchaseOrderDocumentsViewModel
+@using HtmlHelpers.BeginCollectionItemCore
+
+@using (Html.BeginCollectionItem("PurchaseOrderDocumentsViewModels"))
+{
+<div class="img-box mtp5">
+    <a href="#" onClick="removeDiv(this,@Model.DocumentId)" id="@Model.DocumentId" class="closeimg"><i class="fas fa-times"></i></a>
+    <div class="file-img align-items-center d-table text-center w-100">
+        <div class="d-table-cell align-middle"> <i class="far fa-file-pdf"></i> </div>
+    </div>
+    <div class="img-name" id=@Model.FileName>@Model.FileName</div>
+    @Html.HiddenFor(p => p.DocumentId)
+    @Html.HiddenFor(p => p.FileName)
+</div>
+}

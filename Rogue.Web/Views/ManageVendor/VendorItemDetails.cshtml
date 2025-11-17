@@ -1,0 +1,150 @@
+﻿@using Kendo.Mvc.UI;
+@model Rogue.Common.Models.BasicVendorInfoViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Vendor Price Sheet";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Vendor Price Sheet</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="ml-1 roundbtn" href="/ManageVendor/Index" title="Back"><i class="fas fa-arrow-left"></i></a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3 address">
+                    <div class="row">
+                        <div class="col-sm-3 col-lg-3  col-xl-3">
+                            <h5 class="mb-2 d-block">@Model.VendorName</h5>
+                        </div>
+                        <div class="col-sm-3 col-lg-3  col-xl-3 text-left">
+                        </div>
+
+                        <div class="col-sm-6 col-lg-6 col-xl-6">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7">
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-2"> <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a><a class="ml-1 roundbtn AddUOM" href="#" title="Add New"><i class="fas fa-plus"></i></a> </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+            <div class="row mt-3">
+                <div class="col-sm-12">
+                    <div class="bg-white boxshadow p-3">
+                        <div class="row gutter-20 align-items-end">
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label for="exampleInputEmail1" class="">Search</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="SearchTextVID" placeholder="Search...">
+                                        <div class="input-group-prepend"> <a href="#" onclick="SearchVendorItemDetail()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-sm-0 mb-0">
+                                    @Html.HiddenFor(p => p.Id)
+                                    <button type="button" onclick="ClearSearchVendorItemDetail()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3 mt-xl-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-style text-nowrap mbp0">
+                            <tr>
+                                <td>
+                                    @(Html.Kendo().Grid<Rogue.Common.Models.NewVendorItemDetailsViewModel>
+                                    ()
+                                    .Name("VendorItemUOMGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.PriceCostInfoId).Hidden();
+                                        columns.Bound(c => c.ItemCodeName).Title("Item Code");
+                                        columns.Bound(c => c.ItemDescription).Title("Item Description");
+                                        columns.Bound(c => c.ItemCategoryName).Title("Item Category");
+                                        columns.Bound(c => c.ItemClassName).Title("Item Class");
+                                        columns.Bound(c => c.UnitOfMeasureName).Title("Unit of Measure");
+                                        columns.Bound(c => c.Price).Title("Price ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @class = "text-right" });
+                                        columns.Bound(c => c.ApprovedStatus).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= ApprovedBy #' class='ml-1' data-original-title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                            columns.Bound(u => u.PriceCostInfoId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon cursor-pointer' onclick='EditPriceCost(\"${ PriceCostInfoId }\")' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "#if(ApprovedStatus==1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onClick='VendorItemUOMDetailApprove(\"${ PriceCostInfoId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onClick='VendorItemUOMDetailReject(\"${ PriceCostInfoId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "<span title='Delete' class='grid-icon text-danger cursor-pointer' onclick='deleteVendorItemUOMDetailRecord(\"${ PriceCostInfoId }\");'><i class='fas fa-trash-alt'></i></span>" + "##").Filterable(false).Sortable(false);
+                                    })
+                                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                    .Sortable()
+                                    .Pageable(pageable =>
+                                    {
+                                        pageable.Refresh(true);
+                                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                    })
+                                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                    .Contains("Contains")
+                                    .DoesNotContain("Does Not Contain")
+                                    .StartsWith("Starts With")
+                                    .EndsWith("Ends With")
+                                    .IsEqualTo("Is Equal To")
+                                    .IsNotEqualTo("Is Not Equal To")
+                                    )))
+                                    .DataSource(dataSource => dataSource.Ajax()
+                                    .Model(model => model.Id(p => p.PriceCostInfoId))
+                                        .Read(read => read.Action("GetVendorItemUOMs", "ManageVendor").Data("ReadParamTransportPriceSheet"))
+                                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                    .ServerOperation(true)
+                                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                    )
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="modal fade" id="AddUOMPopUp" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <input type="hidden" id="UniqueId">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/vendorItemDetail.js")" asp-append-version="true"></script>
+}
+
+
+

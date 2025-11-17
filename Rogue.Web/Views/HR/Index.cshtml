@@ -1,0 +1,261 @@
+﻿@{
+    ViewBag.Title = "Solo Manager | HR";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isEmployee = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "employee" && m.ParentMenuName == "HR" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isEmployeeCertificate = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "employeecertificate" && m.ParentMenuName == "HR" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+    bool isBranchLocation = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "branchlocation" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+    bool isdepartment = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "department" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isPerDiemSetting = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "perdiemsetting" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isPaySchedule = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "payschedule" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+    bool isPerDiemRequestList = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "perdiemrequest" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isCompanyProfile = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "companyprofile" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+    bool isEmployeeList = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "employeeuser" && m.ParentMenuName == "HR" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isDriverList = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "driveruser" && m.ParentMenuName == "HR" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isClockInClockOut = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "clockinclockout" && m.ParentMenuName == "HR" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isTimeOffRequest = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timeoffrequest" && m.ParentMenuName == "HR" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+    bool isMileageSetting = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "mileagesetting" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isMileageRequestList = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "mileagerequest" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+    bool isTimeSheetReport = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timesheetreport" && m.ParentMenuName == "HR" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+}
+
+<section class="content-topspace">
+    <div class="container-fluid">
+
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">HR</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @*<a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>*@
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","Dashboard")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+        <div class="row gutter-20">
+            <div class="col-sm-12 mt-3">
+                @if (isTimeSheetReport)
+                {
+                    <a href="@Url.Action("Index", "TimeSheetReport")" class="boxshadow p-2 borderbox font-size14">
+                        <i class="fas fa-stream"></i> <span>Time sheet for payroll</span>
+                    </a>
+                }
+                @if (isEmployeeList)
+                {
+                    <a href="@Url.Action("Index", "Employee")" class="boxshadow p-2 borderbox font-size14">
+                        <i class="fas fa-user-tie"></i> <span>Employees</span>
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="row mt-3 mt-xl-3 mb-2 gutter-20">
+            <div class="col-sm-12 mb-4">
+                <div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Timesheets </div>
+                            <ul class="linklist">
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timesheet" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="#">Timesheet</a></li>
+                                }
+                                @if (isTimeSheetReport)
+                                {
+                                    <li><a href="@Url.Action("Index", "TimeSheetReport")">Timesheet Report</a></li>
+                                }
+                                @*TODO*@
+                                @*THIS IS NOT INCUDED INTO TICKETS*@
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "employeeonboarding" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "employeeonboarding")">Employee Onboarding</a></li>
+
+                                }
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Requests </div>
+                            <ul class="linklist">
+                                @if (isTimeOffRequest)
+                                {
+                                    <li><a href="@Url.Action("Index", "TimeOffRequest")">Time Off Request</a></li>
+                                }
+                                @if (isClockInClockOut)
+                                {
+                                    <li><a href="@Url.Action("Index", "ClockInClockOut")">Clock-in Clock out Request</a></li>
+                                }
+                                @if (isPerDiemRequestList)
+                                {
+                                    <li><a href="@Url.Action("Index", "PerDiemRequest")">Per Diem Request List</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "mileagerequest" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddMileageRequest", "MileageRequest",new { isListlocation="Yes" })">Add Mileage Request</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "manageemployees" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href=@Url.Action("AddEmployeesTitle","ManageEmployees",new {isListlocation="Yes"})>Add Employee Title</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "employee" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href=@Url.Action("Add","Employee",new {isListlocation="Yes"})>Add Employee</a></li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Lists </div>
+                            <ul class="linklist">
+                                @* @if (isEmployee)
+                                {
+                                <li><a href="#">Employee List</a></li>
+                                } *@
+                                @if (isDriverList)
+                                {
+                                    <li><a href="@Url.Action("Index", "DriverUser")">Driver List</a></li>
+                                }
+                                @if (isEmployeeCertificate)
+                                {
+                                    <li><a href="@Url.Action("Index", "EmployeeCertificate")">Certificate List</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timeofabsense" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="#">Time Of absense</a></li>
+                                }
+                                @*@if (isEmployeeList)
+                                {
+                                    <li><a href="@Url.Action("Index", "EmployeeUser")">Employee List</a></li>
+                                }*@
+                                @if (isClockInClockOut)
+                                {
+                                    <li><a href="@Url.Action("Index", "ClockInClockOut")">Clock In/Clock Out List</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "manageemployees" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "ManageEmployees")">Employees Titles</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "employee" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "Employee")">Employees</a></li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Company Profile </div>
+                            <ul class="linklist">
+                                @if (isCompanyProfile)
+                                {
+                                    <li><a href="@Url.Action("Index", "CompanyProfile")">Company Profile</a></li>
+                                }
+                                @if (isBranchLocation)
+                                {
+                                    <li><a href="@Url.Action("Index", "BranchLocation")">Branches</a></li>
+                                }
+                                @if (isdepartment)
+                                {
+                                    <li><a href="@Url.Action("Index", "Department")">Departments</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "onboardingtemplate" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "OnboardingTemplate")">Onboarding Templates</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "performancereview" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="javascript:void(0)" id="btnPerformanceReview">Add Performance review</a></li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Payroll Settings </div>
+                            <ul class="linklist">
+                                @if (isPaySchedule)
+                                {
+                                    <li><a href="/PaySchedule/Index">Employee Pay Schedule Settings</a></li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Per Diem </div>
+                            <ul class="linklist">
+                                @if (isPerDiemSetting)
+                                {
+                                    <li><a href="/PerDiemSetting/Index">Per Diem Setting</a></li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Mileage Management </div>
+                            <ul class="linklist">
+                                @if (isMileageSetting)
+                                {
+                                    <li><a href="/MileageSetting/Index">Mileage Setting</a></li>
+                                }
+                                @if (isMileageRequestList)
+                                {
+                                    <li><a href="@Url.Action("Index", "MileageRequest",new { isListlocation="Yes" })">Mileage Request List</a></li>
+                                }
+                            </ul>
+                        </div>
+
+
+                        @*<div class="col mt-3 mb-3">
+                        <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Heading 1 </div>
+                        <ul class="linklist">
+                        <li><a href="#">Time sheet for payroll</a></li>
+                        <li><a href="@Url.Action("AddEmployeesTitle", "ManageEmployees")">Employees & Contract Employees</a></li>
+                        <li><a href="#">Onboarding</a></li>
+                        <li><a href="#">certifications list</a></li>
+                        <li><a href="#">Driver Requests</a></li>
+                        <li><a href="#">Drivers list</a></li>
+                        <li><a href="@Url.Action("Index", "Report")">Reports</a></li>
+                        </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                        <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Heading 2 </div>
+                        <ul class="linklist">
+                        <li><a href="#">absence</a></li>
+                        <li><a href="#">Time off</a></li>
+                        <li><a href="#">Time off request</a></li>
+                        </ul>
+                        </div>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="addPerformanceReview" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Performance Review</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/PerformanceReview.js")" asp-append-version="true"></script>
+}

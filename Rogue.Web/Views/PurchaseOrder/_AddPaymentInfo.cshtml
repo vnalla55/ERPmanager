@@ -1,0 +1,90 @@
+﻿@model Rogue.Common.Models.POInvoicePaymentInfoViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdatePaymentInfo", "PurchaseOrder", FormMethod.Post, new { @id = "formPOInvoicePaymentInfo" }))
+{
+    @*<div class="col-md-12 mb-3">
+            <span>@Model.AccountDetailTypeName </span>
+        </div>*@
+    @Html.HiddenFor(p => p.PaymentInfoId)
+    @Html.HiddenFor(p => p.InvoiceDetailId)
+    @Html.HiddenFor(p => p.PurchaseOrderId)
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">Payment Type</label>
+        <samp class="text-danger">*</samp>
+        <div class="form-group">
+            @Html.DropDownListFor(p => p.PaymentMethodId, new SelectList(Model.ListOfPaymentType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(p => p.PaymentMethodId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.PaymentInfoId)
+            @Html.LabelFor(p => p.PaymentDate, "Payment Date")
+            <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepickerPaymentDate">
+                <input type="text" value="@Model.PaymentDate" class="form-control" name="PaymentDate" id="PaymentDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.DueDate, "Due Date")
+            <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepickerDueDate">
+                <input type="text" value="@Model.DueDate" class="form-control" name="DueDate" id="DueDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        @Html.LabelFor(p => p.ConfirmationNo, "Confirmation Number")
+        <samp class="text-danger">*</samp>
+        @Html.TextBoxFor(p => p.ConfirmationNo, "", new { @class = "form-control" })
+    </div>
+    <div class="col-md-12">
+        @Html.LabelFor(p => p.Amount, "Amount")
+        <samp class="text-danger">*</samp>
+        @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control DecimalsFixed", @Type = "number", @step = "any" })
+    </div>
+    <div class="col-md-12">
+        @Html.LabelFor(p => p.ReferenceNumber, "Reference Number")
+        <samp class="text-danger">*</samp>
+        @Html.TextBoxFor(p => p.ReferenceNumber, "", new { @class = "form-control" })
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}
+<script>
+    //$(document).ready(function () {
+    $(".DecimalsFixed").on('blur', function () {
+        var currentObj = $(this);
+        var currentVal = currentObj.val();
+        if (!isNaN(currentVal)) {
+            var updatedVal = parseFloat(currentVal).toFixed(2);
+            currentObj.val(updatedVal);
+        }
+        else {
+            currentObj.val("");
+        }
+    });
+    //});
+    $('#datetimepickerDueDate').datetimepicker({
+        useCurrent: false,
+        format: 'MM/DD/YYYY'
+    });
+    $('#datetimepickerPaymentDate').datetimepicker({
+        useCurrent: false,
+        format: 'MM/DD/YYYY'
+    });
+</script>

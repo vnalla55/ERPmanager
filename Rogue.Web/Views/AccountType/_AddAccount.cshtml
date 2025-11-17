@@ -1,0 +1,44 @@
+﻿@model Rogue.Common.Models.AccountTypeViewModel
+@{
+    Layout = null;
+    var ClassName = Model.IsSubType ? "" : "d-none";
+}
+@using (Html.BeginForm("SaveOrUpdate", "AccountType", FormMethod.Post, new { @id = "formAccountType" }))
+{
+<div class="col-md-12 mb-3">
+    <span>@Model.AccountTypeName </span>
+</div>
+<div class="col-md-12">
+    <div class="form-group position-relative">
+        @Html.HiddenFor(p => p.AccountTypeId)
+        @Html.LabelFor(p => p.AccountTypeName, "Account Type")
+        <samp class="text-danger">*</samp>
+        @Html.TextBoxFor(p => p.AccountTypeName, "", new { @class = "form-control", @maxlength = "250" })
+    </div>
+</div>
+    <div class="col-md-12">
+        @*<label for="exampleInputEmail1">Income / Expense Type</label>*@
+        <label for="exampleInputEmail1">GL Type</label>
+        <div class="form-group">
+            @Html.DropDownListFor(p => p.IncomeTypeOrExpenseId, new SelectList(ViewBag.IncomeExpenseList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(p => p.IncomeTypeOrExpenseId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        @Html.CheckBoxFor(p => p.IsSubType)
+        <label for="IsSubType">Is Sub Type</label>
+    </div>
+    <div class="col-md-12 parentAccount @ClassName">
+        <label for="exampleInputEmail1">Parent Account Type</label>
+        <div class="form-group">
+            @Html.DropDownListFor(p => p.ParentAccountTypeId, new SelectList(Model.ListOfParentAccountType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(p => p.ParentAccountTypeId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+    }

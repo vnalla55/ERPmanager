@@ -1,0 +1,1926 @@
+@{
+    ViewData["Title"] = "Ticket Category Mapping";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Force full width for this page */
+    .content-topspace { width: 100% !important; max-width: none !important; }
+    .container-fluid { max-width: none !important; width: 100% !important; }
+
+    /* Responsive breakpoints */
+    @@media (max-width: 768px) {
+        .stat-card h2 { font-size: 1.5rem; }
+        .stat-card h5 { font-size: 0.75rem; }
+        #tcmGrid { font-size: 0.875rem; }
+        .k-grid-toolbar { flex-wrap: wrap; }
+        .k-grid-toolbar .k-button { margin-bottom: 5px; }
+    }
+
+    @@media (max-width: 576px) {
+        .nav-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; }
+        .nav-pills > li { flex: 0 0 auto; }
+    }
+
+    /* Statistics cards styling */
+    .stat-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,.06);
+    }
+    .stat-card:hover { box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+
+    .stat-card h5 {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+    }
+
+    .stat-card h2 {
+        margin: 0;
+        font-size: 1.875rem;
+        font-weight: 700;
+    }
+
+    /* Kendo Grid 2023.3.1114 compatibility fixes */
+    #tcmGrid {
+        width: 100% !important;
+    }
+
+    #tcmGrid .k-grid {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    #tcmGrid .k-grid-toolbar {
+        background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+        border-bottom: 1px solid #dee2e6;
+        padding: 10px;
+    }
+
+    #tcmGrid .k-grid-header {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    #tcmGrid .k-grid-header th {
+        padding: 12px 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        color: #495057;
+        border-right: 1px solid #e9ecef;
+    }
+
+    #tcmGrid .k-grid-header th:last-child {
+        border-right: none;
+    }
+
+    #tcmGrid .k-grid-content {
+        min-height: 400px;
+    }
+
+    #tcmGrid .k-grid-content td {
+        padding: 10px 8px;
+        vertical-align: middle;
+        border-bottom: 1px solid #eee;
+    }
+
+    #tcmGrid .k-master-row:hover {
+        background-color: #f8f9fa;
+        transition: background-color 0.2s ease;
+    }
+
+    #tcmGrid .k-grid-pager {
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+
+    /* Grid scrollbar styling */
+    #tcmGrid .k-grid-content::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    #tcmGrid .k-grid-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    #tcmGrid .k-grid-content::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+
+    #tcmGrid .k-grid-content::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    /* Tab navigation styling */
+    .filter-pills .nav-link {
+        background-color: #f1f3f5;
+        color: #495057;
+        border: 1px solid #e5e7eb;
+        border-radius: 999px;
+        padding: 8px 16px;
+        margin-right: 18px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 6px rgba(0,0,0,.06);
+        transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .filter-pills .nav-link.active,
+    .filter-pills .nav-link:focus.active {
+        background: #007bff;
+        color: #fff;
+        border-color: #007bff;
+    }
+    .filter-pills .nav-link:hover { box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+
+    /* Badge styling */
+    .count-badge {
+        background-color: #6c757d;
+        color: #fff;
+        border-radius: 999px;
+        padding: 2px 8px;
+        font-size: 11px;
+        margin-left: 10px;
+        font-weight: 700;
+        display: inline-block;
+        min-width: 24px;
+        text-align: center;
+        line-height: 1.2;
+    }
+
+    .count-badge.warning {
+        background-color: #ffc107;
+        color: #212529;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @@keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    /* Action buttons */
+    .action-btn {
+        padding: 5px 10px;
+        margin: 0 3px;
+        border: none;
+        border-radius: 4px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .action-btn:active {
+        transform: translateY(0);
+    }
+
+    .btn-assign {
+        background: linear-gradient(135deg, #28a745, #20c947);
+        color: white;
+    }
+
+    .btn-assign:hover {
+        background: linear-gradient(135deg, #20c947, #28a745);
+    }
+
+    .btn-unassign {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+
+    .btn-unassign:hover {
+        background: linear-gradient(135deg, #c82333, #dc3545);
+    }
+
+    /* Category badges */
+    .category-badge {
+        padding: 5px 10px;
+        border-radius: 14px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-block;
+        transition: all 0.2s ease;
+    }
+
+    .category-assigned {
+        background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+
+    .category-unassigned {
+        background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+
+    .category-badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Loading animation */
+    .k-loading-mask {
+        background-color: rgba(255, 255, 255, 0.9);
+    }
+
+    .k-loading-image {
+        background-image: none;
+    }
+
+    .k-loading-image::before {
+        content: "";
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #007bff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Improve form controls */
+    .k-textbox, .k-dropdown, .k-combobox {
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    .k-textbox:focus, .k-dropdown:focus, .k-combobox:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    /* Notification styling */
+    .k-notification {
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border: none;
+        padding: 15px;
+    }
+
+    /* Kendo Window title bar polish (close X offset) */
+    .k-window-titlebar { padding-right: 12px; padding-top: 12px; }
+    .k-window-titlebar .k-window-actions { margin-right: 12px; }
+    .k-window-titlebar .k-window-actions .k-window-action { width: 32px; height: 32px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; }
+    .k-window-titlebar .k-window-actions .k-icon { font-size: 18px; }
+
+    .k-notification-success {
+        background: linear-gradient(135deg, #28a745, #20c947);
+        color: white;
+    }
+
+    .k-notification-error {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+
+    .k-notification-warning {
+        background: linear-gradient(135deg, #ffc107, #ffb700);
+        color: #212529;
+    }
+
+    .k-notification-info {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+    }
+
+    /* Utility shadows */
+    .u-shadow { box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    .u-shadow-hover:hover { box-shadow: 0 4px 10px rgba(0,0,0,.12) !important; }
+    .u-shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+    /* Expand icon styling */
+    .expand-icon {
+        transition: transform 0.2s ease;
+        display: none !important; /* hide chevron icons in Option C */
+    }
+
+    .expand-icon:hover {
+        color: #495057 !important;
+        transform: scale(1.2);
+    }
+
+    /* Ensure proper row expansion styling */
+    .k-master-row.k-state-expanded .expand-icon {
+        transform: rotate(90deg);
+    }
+
+    /* Detail row styling */
+    .k-detail-row .k-detail-cell {
+        background-color: #f8f9fa;
+        padding: 20px !important;
+    }
+
+    /* Ensure checkbox alignment */
+    .item-checkbox {
+        vertical-align: middle;
+        cursor: pointer;
+    }
+
+    /* Fix column header alignment */
+    #tcmGrid .k-grid-header th:first-child {
+        padding-left: 12px;
+    }
+
+    #tcmGrid .k-grid-content td:first-child {
+        padding-left: 12px;
+    }
+
+    /* Ensure proper item name styling */
+    .item-name {
+        cursor: pointer;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .item-name:hover {
+        color: #0056b3 !important;
+        text-decoration: underline;
+    }
+
+    /* Search input polish */
+    #searchInput.form-control { border-top-right-radius: .375rem; border-bottom-right-radius: .375rem; }
+    .input-group .input-group-prepend .input-group-text { border-top-left-radius: .375rem; border-bottom-left-radius: .375rem; }
+    .rounded-input-group { border: 1px solid #ced4da; border-radius: .375rem; overflow: hidden; }
+
+    /* Override default Kendo hierarchy cell styling that creates black dots */
+    #tcmGrid .k-grid .k-hierarchy-cell .k-icon {
+        background: none !important;
+        border: none !important;
+        width: auto !important;
+        height: auto !important;
+        border-radius: 0 !important;
+    }
+
+    /* Ensure expand icons use Font Awesome chevrons instead of Kendo defaults */
+    #tcmGrid .k-grid .k-hierarchy-cell .k-icon:before {
+        content: none !important;
+    }
+
+    /* Style the Font Awesome expand icons properly */
+    #tcmGrid .expand-icon {
+        background: none !important;
+        border: none !important;
+        color: #6c757d !important;
+        font-size: 12px !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+    }
+
+    /* Ensure proper hover and state styling for expand icons */
+    #tcmGrid .expand-icon:hover {
+        color: #495057 !important;
+        transform: scale(1.2);
+        background: none !important;
+    }
+
+    /* Ensure expanded state chevron styling */
+    #tcmGrid .k-state-expanded .expand-icon {
+        transform: none !important;
+    }
+
+    #tcmGrid .k-state-expanded .expand-icon:hover {
+        transform: scale(1.2) !important;
+    }
+
+    /* Remove any default Kendo icon backgrounds in hierarchy cells */
+    #tcmGrid .k-hierarchy-cell {
+        background: none !important;
+    }
+
+    #tcmGrid .k-hierarchy-cell .k-icon.k-i-expand,
+    #tcmGrid .k-hierarchy-cell .k-icon.k-i-collapse {
+        display: none !important;
+    }
+
+    /* Remove black dots from column menu icons */
+    .k-column-menu .k-icon,
+    .k-header-column-menu .k-icon {
+        background: transparent !important;
+        border-radius: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        color: #666 !important;
+    }
+
+    /* Ensure Kendo font icons render */
+    .k-icon:before {
+        font-family: "WebComponentsIcons" !important;
+    }
+</style>
+
+<div class="container-fluid" style="padding: 0 15px;">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header Panel -->
+            <div class="card mb-4">
+                <div class="card-header bg-light" style="padding: 20px;">
+                    <h1 class="h3" style="margin-bottom: 10px;">
+                        <a href="@Url.Action("Index","Receivables")" class="text-primary">Receivables</a>
+                        <i class="fa fa-chevron-right" style="margin: 0 10px; color: #6c757d;"></i>
+                        Ticket Category Mapping
+                    </h1>
+                    <p class="text-muted" style="margin-bottom: 20px;">Assign item codes to the correct job ticket category.</p>
+
+                    <!-- Statistics Cards -->
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card">
+                                <h5>Total Items</h5>
+                                <h2 id="statTotal">0</h2>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card">
+                                <h5>Assigned</h5>
+                                <h2 id="statAssigned" style="color: #28a745;">0</h2>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card">
+                                <h5>Unassigned</h5>
+                                <h2 id="statUnassigned" style="color: #ffc107;">0</h2>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card">
+                                <h5>Active Customers</h5>
+                                <h2 id="statCustomers" style="color: #17a2b8;">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Panel -->
+            <div class="card">
+                <div class="card-body" style="padding: 20px;">
+                    <!-- Filter Tabs -->
+                    <ul id="tcmTabs" class="nav nav-pills filter-pills" style="margin-bottom: 20px;">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link active" data-filter="all">All Items</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-filter="unassigned">
+                                Unassigned
+                                <span class="count-badge warning" id="unassignedCount">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-filter="fleet">
+                                Fleet
+                                <span class="count-badge" id="fleetCount">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-filter="equipment">
+                                Equipment
+                                <span class="count-badge" id="equipmentCount">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-filter="haul">
+                                Haul
+                                <span class="count-badge" id="haulCount">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-filter="service">
+                                Service
+                                <span class="count-badge" id="serviceCount">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-filter="material">
+                                Material
+                                <span class="count-badge" id="materialCount">0</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Search and Controls -->
+                    <div class="row" style="margin-bottom: 20px;">
+                        <div class="col-md-6">
+                            <div class="input-group rounded-input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fa fa-search"></i></span>
+                                </div>
+                                <input type="search" id="searchInput" class="form-control" placeholder="Search Items, Item Description, Customers">
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-md-right">
+                            <button class="btn btn-outline-secondary btn-sm mr-2 u-shadow" id="refreshBtn">
+                                <i class="fa fa-sync"></i> Refresh
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm u-shadow" id="exportBtn">
+                                <i class="fa fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bulk Action Bar (hidden by default) -->
+                    <div id="bulkActionBar" class="alert alert-info" style="display: none; margin-bottom: 20px;">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <i class="fa fa-check-square"></i>
+                                <strong id="selectedCount">0</strong> items selected.
+                                <a href="#" id="clearSelection" style="margin-left: 15px;">Clear selection</a>
+                            </div>
+                            <div class="col-md-4 text-md-right">
+                                <button class="btn btn-sm btn-warning" id="bulkUnassign">
+                                    <i class="fa fa-unlink"></i> Unassign
+                                </button>
+                                <button class="btn btn-sm btn-primary" id="bulkAssign" style="margin-left: 5px;">
+                                    <i class="fa fa-tags"></i> Assign Category
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kendo Grid -->
+                    <div id="tcmGrid"></div>
+
+                    <!-- Debug section - remove after testing -->
+                    <div style="margin-top: 20px; padding: 10px; background: #f0f0f0; border: 1px solid #ccc; display: none;" id="debugInfo">
+                        <h4>Debug Information</h4>
+                        <div id="debugContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assignment Modal (Bootstrap) -->
+<div class="modal fade" id="assignCategoryModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa fa-tags"></i> Assign Category</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Job Ticket Category</label>
+                    <select id="categoryDropdown" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label>Selected items</label>
+                    <div id="selectedItemsList" style="max-height: 200px; overflow-y: auto;" class="border p-2 bg-light"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveAssignCategory"><i class="fa fa-check"></i> Save</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+<!-- Notification container -->
+<div id="notification"></div>
+
+<script>
+// Check for required dependencies
+if (typeof jQuery === 'undefined') {
+    console.error('jQuery is not loaded!');
+}
+if (typeof kendo === 'undefined') {
+    console.error('Kendo UI is not loaded!');
+}
+
+$(document).ready(function() {
+    console.log("Document ready - Starting V2 initialization");
+    console.log("jQuery version:", $.fn.jquery);
+    console.log("Kendo UI version:", kendo ? kendo.version : "Not loaded");
+
+    // Global variables
+    let selectedItems = new Set();
+    let currentFilter = 'all';
+    let currentSearch = '';
+    let grid;
+    let notification;
+
+    // Initialize notification
+    notification = $("#notification").kendoNotification({
+        position: {
+            pinned: true,
+            top: 30,
+            right: 30
+        },
+        autoHideAfter: 3000,
+        stacking: "down"
+    }).data("kendoNotification");
+
+    // Initialize the grid
+    function initializeGrid() {
+        grid = $("#tcmGrid").kendoGrid({
+            toolbar: [],
+            excel: {
+                fileName: "TicketCategoryMapping_" + kendo.toString(new Date(), "yyyyMMdd_HHmmss") + ".xlsx",
+                allPages: true,
+                filterable: true
+            },
+            csv: {
+                fileName: "TicketCategoryMapping_" + kendo.toString(new Date(), "yyyyMMdd_HHmmss") + ".csv",
+                allPages: true
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "/TicketCategoryMapping/Items",
+                        dataType: "json",
+                        type: "GET",
+                        cache: false
+                    },
+                    parameterMap: function(options, operation) {
+                        if (operation === "read") {
+                            return {
+                                page: options.page || 1,
+                                pageSize: options.pageSize || 50,
+                                search: currentSearch || '',
+                                filter: currentFilter || 'all',
+                                sortField: (options.sort && options.sort.length > 0) ? options.sort[0].field : 'ItemName',
+                                sortDir: (options.sort && options.sort.length > 0) ? options.sort[0].dir : 'asc',
+                                _: new Date().getTime()
+                            };
+                        }
+                    }
+                },
+                schema: {
+                    data: function(response) {
+                        console.log("Grid API response:", response);
+                        var arr = [];
+                        if (response && response.Data !== undefined) {
+                            arr = response.Data || [];
+                        } else if (Array.isArray(response)) {
+                            arr = response;
+                        } else {
+                            console.warn("No data found in response, returning empty array");
+                            arr = [];
+                        }
+                        // Compute CustomersFlat for client-side filtering/export convenience
+                        try {
+                            arr.forEach(function(it){
+                                var preview = (it && it.CustomersPreview) ? it.CustomersPreview : [];
+                                var altArr  = (it && it.Customers) ? it.Customers : [];
+                                var disp    = (it && it.CustomersDisplay) ? it.CustomersDisplay : '';
+                                var flat = '';
+                                if (Array.isArray(preview) && preview.length) flat += preview.join(', ');
+                                if (Array.isArray(altArr) && altArr.length) flat += (flat? ', ': '') + altArr.join(', ');
+                                if (disp) flat += (flat? ', ': '') + disp;
+                                it.CustomersFlat = flat;
+                            });
+                        } catch(ex) { /* safe */ }
+                        return arr;
+                    },
+                    total: function(response) {
+                        console.log("Total calculation for:", response);
+                        if (response && response.Total !== undefined) {
+                            console.log("Using Total from response:", response.Total);
+                            return response.Total;
+                        } else if (response && response.Data && Array.isArray(response.Data)) {
+                            console.log("Calculating total from Data length:", response.Data.length);
+                            return response.Data.length;
+                        } else if (Array.isArray(response)) {
+                            console.log("Calculating total from array length:", response.length);
+                            return response.length;
+                        }
+                        console.warn("Could not determine total, returning 0");
+                        return 0;
+                    },
+                    model: {
+                        fields: {
+                            ItemName: { type: "string" },
+                            ItemCode: { type: "string" },
+                            CustomerCount: { type: "number" },
+                            ActiveItemCount: { type: "number" },
+                            InactiveItemCount: { type: "number" },
+                            Category: { type: "string" },
+                            CategoryId: { type: "number" },
+                            LastSaleDate: { type: "date" },
+                            CustomersFlat: { type: "string" }
+                        }
+                    }
+                },
+                pageSize: 50,
+                serverPaging: true,
+                serverFiltering: true,
+                serverSorting: true,
+                requestEnd: function(e) {
+                    if (e.type === "read") {
+                        console.log("DataSource requestEnd - Type:", e.type, "Response:", e.response);
+                        if (e.response && e.response.Data) {
+                            console.log("Data loaded:", e.response.Data.length, "items");
+                        }
+                    }
+                },
+                error: function(e) {
+                    console.error("Grid data source error:", e);
+                    if (e.xhr) {
+                        console.error("XHR Status:", e.xhr.status, "Response:", e.xhr.responseText);
+                    }
+                    notification.show("Error loading data: " + (e.errorThrown || "Unknown error"), "error");
+                }
+            },
+            height: 600,
+            sortable: {
+                mode: "multiple",
+                allowUnsort: true,
+                showIndexes: true
+            },
+            scrollable: {
+                virtual: false
+            },
+            filterable: {
+                extra: false,
+                operators: {
+                    string: {
+                        contains: "Contains",
+                        startswith: "Starts with",
+                        eq: "Is equal to",
+                        neq: "Is not equal to"
+                    }
+                }
+            },
+            columnMenu: true,
+            reorderable: true,
+            resizable: true,
+            pageable: {
+                refresh: true,
+                pageSizes: [10, 50, 100, 500],
+                buttonCount: 5,
+                info: true,
+                messages: {
+                    display: "{0} - {1} of {2} items",
+                    empty: "No items to display",
+                    page: "Page",
+                    of: "of {0}",
+                    itemsPerPage: "items per page",
+                    first: "Go to the first page",
+                    previous: "Go to the previous page",
+                    next: "Go to the next page",
+                    last: "Go to the last page",
+                    refresh: "Refresh"
+                }
+            },
+            // Re-enable detail template functionality
+            detailInit: detailInit,
+            dataBound: function(e) {
+                console.log("Grid data bound, items:", e.sender.dataSource.view().length);
+
+                // Restore selection
+                restoreSelection();
+                updateBulkActionBar();
+
+                // Sync chevron states after data is bound
+                setTimeout(function() {
+                    syncChevronStates();
+                }, 50);
+
+                // Force grid resize for width issues
+                setTimeout(function() {
+                    if (grid) {
+                        grid.resize();
+                    }
+                }, 100);
+            },
+            // Handle expand/collapse events to sync chevron icons with timing awareness
+            detailExpand: function(e) {
+                console.log("detailExpand event fired for row");
+                var expandIcon = $(e.masterRow).find('.expand-icon');
+                if (expandIcon.length > 0) {
+                    // Update icon with slight delay to ensure DOM consistency
+                    setTimeout(function() {
+                        expandIcon.removeClass('fa-chevron-right').addClass('fa-chevron-down');
+                        console.log("Icon updated to expanded state (chevron-down)");
+
+                        // Validate state consistency after update
+                        var isConsistent = $(e.masterRow).hasClass('k-state-expanded') &&
+                                         expandIcon.hasClass('fa-chevron-down');
+                        console.log("Post-expand state consistency:", isConsistent);
+                    }, 10);
+                } else {
+                    console.warn("No expand icon found in expanded row");
+                }
+            },
+            detailCollapse: function(e) {
+                console.log("detailCollapse event fired for row");
+                var expandIcon = $(e.masterRow).find('.expand-icon');
+                if (expandIcon.length > 0) {
+                    // Update icon with slight delay to ensure DOM consistency
+                    setTimeout(function() {
+                        expandIcon.removeClass('fa-chevron-down').addClass('fa-chevron-right');
+                        console.log("Icon updated to collapsed state (chevron-right)");
+
+                        // Validate state consistency after update
+                        var isConsistent = !$(e.masterRow).hasClass('k-state-expanded') &&
+                                         expandIcon.hasClass('fa-chevron-right');
+                        console.log("Post-collapse state consistency:", isConsistent);
+                    }, 10);
+                } else {
+                    console.warn("No expand icon found in collapsed row");
+                }
+            },
+            columns: [
+                {
+                    title: "Item Name",
+                    field: "ItemName",
+                    width: "25%",
+                    locked: false,
+                    template: function(dataItem) {
+                        var safeName = kendo.htmlEncode(dataItem.ItemName);
+                        var html = '<div style="display: flex; align-items: center;">';
+
+                        // Checkbox
+                        html += '<input type="checkbox" class="item-checkbox" data-item-name="' + dataItem.ItemName + '" style="margin-right: 8px;" />';
+
+                        // Expand icon (only show for items with variations/children)
+                        if (dataItem.HasChildren || dataItem.ItemCodeCount > 1) {
+                            html += '<i class="fa fa-chevron-right expand-icon" style="font-size: 12px; margin-right: 8px; cursor: pointer; color: #6c757d; transition: transform 0.2s;"></i>';
+                        } else {
+                            html += '<span style="display: inline-block; width: 20px;"></span>';
+                        }
+
+                        // Item name
+                        html += '<span class="item-name" style="color: #007bff; font-weight: 500;">' + safeName + '</span>';
+                        html += '</div>';
+
+                        return html;
+                    },
+                    headerTemplate: '<div style="display: flex; align-items: center;"><input type="checkbox" id="selectAllCheckbox" style="margin-right: 8px;" /><span>Item Name</span></div>',
+                    filterable: {
+                        cell: {
+                            operator: "contains",
+                            showOperators: false
+                        }
+                    },
+                    filterable: true
+                },
+                {
+                    field: "ItemDescription",
+                    title: "Item Description",
+                    width: "25%",
+                    locked: false,
+                    template: function(dataItem) {
+                        var description = dataItem.ItemDescription || '';
+                        var truncated = description.length > 100 ? description.substring(0, 100) + '...' : description;
+                        return '<span title="' + kendo.htmlEncode(description) + '">' + kendo.htmlEncode(truncated) + '</span>';
+                    },
+                    filterable: true
+                },
+                {
+                    field: "TicketCategoryName",
+                    title: "Ticket Category",
+                    width: "15%",
+                    locked: false,
+                    template: function(dataItem) {
+                        if (dataItem.TicketCategoryName && dataItem.TicketCategoryName !== 'Unassigned') {
+                            return '<span class="category-badge category-assigned">' +
+                                   kendo.htmlEncode(dataItem.TicketCategoryName) + '</span>';
+                        } else {
+                            return '<span class="category-badge category-unassigned">Unassigned</span>';
+                        }
+                    },
+                    filterable: true
+                },
+                {
+                    field: "CustomersPreview",
+                    title: "Customers",
+                    width: "20%",
+                    locked: false,
+                    template: function(dataItem) {
+                        return renderCustomers(dataItem);
+                    },
+                    filterable: false
+                },
+                {
+                    title: "Actions",
+                    width: "15%",
+                    locked: false,
+                    sortable: false,
+                    filterable: false,
+                    template: function(dataItem) {
+                        var safeName = kendo.htmlEncode(dataItem.ItemName);
+                        var html = '<div class="text-center">';
+
+                        // Unassign button (only if assigned)
+                        if (dataItem.TicketCategoryName && dataItem.TicketCategoryName !== 'Unassigned') {
+                            html += '<button class="action-btn btn-unassign" onclick="unassignItem(\'' +
+                                   safeName + '\')" title="Unassign">' +
+                                   '<i class="fa fa-unlink"></i></button>';
+                        }
+
+                        // Assign button
+                        html += '<button class="action-btn btn-assign" onclick="assignItem(\'' +
+                               safeName + '\')" title="Assign Category">' +
+                               '<i class="fa fa-tags"></i></button>';
+
+                        html += '</div>';
+                        return html;
+                    }
+                }
+            ]
+        }).data("kendoGrid");
+    }
+
+    // Detail grid initialization
+    function detailInit(e) {
+        var itemName = e.data.ItemName;
+        console.log("Initializing detail for:", itemName);
+
+        // Create container with proper styling
+        var detailContainer = $('<div style="padding: 15px; background-color: #f8f9fa; border-radius: 4px;">');
+        detailContainer.append('<h5 style="margin-bottom: 15px; color: #495057;"><i class="fa fa-list"></i> Item Code Variations</h5>');
+        var gridContainer = $('<div>').appendTo(detailContainer);
+        detailContainer.appendTo(e.detailCell);
+
+        gridContainer.kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "/TicketCategoryMapping/Codes",
+                        dataType: "json",
+                        data: { itemName: itemName }
+                    }
+                },
+                schema: {
+                    data: function(response) {
+                        // Handle response format
+                        if (response && response.Data) {
+                            return response.Data;
+                        } else if (Array.isArray(response)) {
+                            return response;
+                        }
+                        return [];
+                    }
+                },
+                error: function(e) {
+                    console.error("Detail grid error:", e);
+                    detailContainer.html('<div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> Unable to load item variations.</div>');
+                }
+            },
+            scrollable: false,
+            sortable: true,
+            pageable: false,
+            columns: [
+                {
+                    field: "ItemCodeName",
+                    title: "Item Code",
+                    width: "25%",
+                    template: function(dataItem) {
+                        return '<strong>' + kendo.htmlEncode(dataItem.ItemCodeName || '') + '</strong>';
+                    }
+                },
+                {
+                    field: "ItemCategoryName",
+                    title: "Item Category",
+                    width: "25%",
+                    template: function(dataItem) {
+                        return kendo.htmlEncode(dataItem.ItemCategoryName || '');
+                    }
+                },
+                {
+                    field: "ItemClassName",
+                    title: "Item Class",
+                    width: "25%",
+                    template: function(dataItem) {
+                        return kendo.htmlEncode(dataItem.ItemClassName || '');
+                    }
+                },
+                {
+                    field: "StatusName",
+                    title: "Status",
+                    width: "25%",
+                    template: function(dataItem) {
+                        var status = (dataItem.StatusName || '').toLowerCase();
+                        if (status === 'active') {
+                            return '<span class="badge badge-success"><i class="fa fa-check-circle"></i> Active</span>';
+                        } else {
+                            return '<span class="badge badge-secondary"><i class="fa fa-times-circle"></i> Inactive</span>';
+                        }
+                    }
+                }
+            ],
+            dataBound: function(evt) {
+                var view = evt.sender.dataSource.view();
+                if (view.length === 0) {
+                    detailContainer.html('<div class="alert alert-info"><i class="fa fa-info-circle"></i> No item code variations found.</div>');
+                }
+            }
+        });
+    }
+
+    // Render customers column
+    function renderCustomers(dataItem) {
+        if (!dataItem.CustomersPreview || dataItem.CustomersPreview.length === 0) {
+            return '<span class="text-muted">No customers</span>';
+        }
+
+        var html = '';
+        var preview = dataItem.CustomersPreview.slice(0, 2);
+
+        preview.forEach(function(customer) {
+            html += '<span class="badge badge-info no-row-toggle u-shadow-sm" style="margin-right: 3px; margin-bottom: 2px;">' +
+                   kendo.htmlEncode(customer) + '</span>';
+        });
+
+        var remaining = (dataItem.CustomersTotal || 0) - preview.length;
+        if (remaining > 0) {
+            var encoded = encodeURIComponent(dataItem.ItemName || '');
+            html += '<span class="badge badge-secondary no-row-toggle u-shadow-sm" style="cursor: pointer;" ' +
+                   'onclick="showCustomersClick(event, \'' + encoded + '\')">' +
+                   '+' + remaining + ' more</span>';
+        }
+
+        return html;
+    }
+
+    // Selection management
+    function restoreSelection() {
+        selectedItems.forEach(function(itemName) {
+            // Use CSS.escape to properly escape the selector, not HTML encode
+            var escapedName = CSS.escape(itemName);
+            $('.item-checkbox[data-item-name="' + escapedName + '"]').prop('checked', true);
+        });
+        updateSelectAllState();
+    }
+
+    function updateSelectAllState() {
+        var totalVisible = $('.item-checkbox').length;
+        var selectedVisible = $('.item-checkbox:checked').length;
+
+        if (totalVisible === 0) {
+            $('#selectAllCheckbox').prop('indeterminate', false).prop('checked', false);
+        } else if (selectedVisible === totalVisible) {
+            $('#selectAllCheckbox').prop('indeterminate', false).prop('checked', true);
+        } else if (selectedVisible > 0) {
+            $('#selectAllCheckbox').prop('indeterminate', true).prop('checked', false);
+        } else {
+            $('#selectAllCheckbox').prop('indeterminate', false).prop('checked', false);
+        }
+    }
+
+    function updateBulkActionBar() {
+        if (selectedItems.size > 0) {
+            $('#selectedCount').text(selectedItems.size);
+            $('#bulkActionBar').show();
+        } else {
+            $('#bulkActionBar').hide();
+        }
+    }
+
+    // Event handlers
+    $(document).on('change', '#selectAllCheckbox', function() {
+        var checked = this.checked;
+        $('.item-checkbox').prop('checked', checked);
+
+        if (checked) {
+            $('.item-checkbox').each(function() {
+                selectedItems.add($(this).data('item-name'));
+            });
+        } else {
+            selectedItems.clear();
+        }
+
+        updateBulkActionBar();
+    });
+
+    $(document).on('change', '.item-checkbox', function() {
+        var itemName = $(this).data('item-name');
+
+        if (this.checked) {
+            selectedItems.add(itemName);
+        } else {
+            selectedItems.delete(itemName);
+        }
+
+        updateSelectAllState();
+        updateBulkActionBar();
+    });
+
+    // Tab filtering
+    $('#tcmTabs a.nav-link').click(function(e) {
+        e.preventDefault();
+
+        // Update active state on anchors
+        $('#tcmTabs a.nav-link').removeClass('active');
+        $(this).addClass('active');
+
+        // Update filter
+        currentFilter = $(this).data('filter');
+
+        // Clear selection
+        selectedItems.clear();
+        updateBulkActionBar();
+
+        // Refresh grid
+        if (grid) {
+            grid.dataSource.page(1);
+            grid.dataSource.read();
+        }
+    });
+
+    // Search functionality
+    let searchTimeout;
+    $('#searchInput').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(function() {
+            currentSearch = $('#searchInput').val() || '';
+            var grid = $("#tcmGrid").data("kendoGrid");
+            if (grid) {
+                grid.dataSource.page(1);
+                grid.dataSource.read(); // server read using 'search'
+                // Optional: client refine on current page while waiting
+                setTimeout(applyClientSearch, 50);
+            }
+        }, 250);
+    });
+
+    // Clear selection
+    $('#clearSelection').click(function(e) {
+        e.preventDefault();
+        selectedItems.clear();
+        $('.item-checkbox').prop('checked', false);
+        $('#selectAllCheckbox').prop('checked', false).prop('indeterminate', false);
+        updateBulkActionBar();
+    });
+
+    // Removed item-name click handler - using expand icon directly
+
+    // Test the API endpoint first
+    console.log("Testing V2Items endpoint...");
+    $.ajax({
+        url: '/TicketCategoryMapping/Items',
+        type: 'GET',
+        data: { page: 1, pageSize: 10 },
+        success: function(response) {
+            console.log("V2Items test successful, response:", response);
+        },
+        error: function(xhr, status, error) {
+            console.error("V2Items test failed:", status, error);
+            console.error("Response:", xhr.responseText);
+            console.error("Status:", xhr.status);
+        }
+    });
+
+    // Initialize everything with error handling
+    console.log("Starting Ticket Category Mapping V2 initialization...");
+
+    try {
+        initializeGrid();
+                console.log("Grid initialized successfully");
+
+                // Wire toolbar buttons (right side)
+                $('#refreshBtn').off('click').on('click', function() {
+                    refreshGrid();
+                });
+                // CSV export
+                $('#exportBtn').off('click').on('click', function() {
+                    exportCurrentDataAsCsv();
+                });
+
+        // Wait a moment for grid to be ready, then load counts
+        setTimeout(function() {
+            loadGlobalCounts();
+            console.log("Loading initial data...");
+
+            // Check if grid exists and force a data read
+            var gridInstance = $("#tcmGrid").data("kendoGrid");
+            if (gridInstance) {
+                console.log("Triggering initial data read...");
+                console.log("Grid datasource URL:", gridInstance.dataSource.transport.options.read.url);
+                gridInstance.dataSource.read();
+            } else {
+                console.error("Grid instance not found after initialization!");
+            }
+        }, 100);
+
+    } catch (error) {
+        console.error("Error during initialization:", error);
+        if (notification) {
+            notification.show("Failed to initialize grid: " + error.message, "error");
+        }
+    }
+
+    console.log("Ticket Category Mapping V2 initialization complete");
+});
+
+// Global functions
+function refreshGrid() {
+    console.log("Refreshing grid");
+    var grid = $("#tcmGrid").data("kendoGrid");
+    if (grid) {
+        console.log("Grid found, refreshing data...");
+        // Reset to first page and force a fresh read, then refresh UI
+        grid.dataSource.page(1);
+        grid.dataSource.read();
+        grid.refresh();
+        loadGlobalCounts();
+    } else {
+        console.error("Grid not found when trying to refresh");
+        // Try to reinitialize if grid is missing
+        try {
+            initializeGrid();
+            setTimeout(function() {
+                var newGrid = $("#tcmGrid").data("kendoGrid");
+                if (newGrid) {
+                    newGrid.dataSource.page(1);
+                    newGrid.dataSource.read();
+                    newGrid.refresh();
+                    loadGlobalCounts();
+                }
+            }, 100);
+        } catch (error) {
+            console.error("Failed to reinitialize grid:", error);
+        }
+    }
+}
+
+function assignItem(itemName) {
+    openAssignDialog([itemName]);
+}
+
+function unassignItem(itemName) {
+    if (confirm('Are you sure you want to unassign "' + itemName + '"?')) {
+        $.ajax({
+            url: '/TicketCategoryMapping/Assign',
+            method: 'POST',
+            data: JSON.stringify({
+                itemName: itemName,
+                categoryId: 0
+            }),
+            contentType: 'application/json',
+            success: function() {
+                showNotification('Item unassigned successfully', 'success');
+                $("#tcmGrid").data("kendoGrid").dataSource.read();
+                loadGlobalCounts();
+            },
+            error: function() {
+                showNotification('Error unassigning item', 'error');
+            }
+        });
+    }
+}
+
+function showCustomers(itemName) {
+    // Create or reuse window
+    var windowElement = $('#customersWindow');
+    if (windowElement.length === 0) {
+        windowElement = $('<div id="customersWindow"></div>').appendTo('body');
+    }
+
+    // Clean up existing window
+    var existingWindow = windowElement.data("kendoWindow");
+    if (existingWindow) {
+        existingWindow.destroy();
+    }
+
+    var customerWindow = windowElement.kendoWindow({
+        title: { text: "<i class='fa fa-users'></i> Customers for " + kendo.htmlEncode(itemName), encoded: false },
+        width: "500px",
+        height: "400px",
+        modal: true,
+        visible: false,
+        animation: {
+            open: {
+                effects: "slideIn:down fadeIn",
+                duration: 300
+            },
+            close: {
+                effects: "slideIn:up fadeOut",
+                duration: 300
+            }
+        },
+        actions: [
+            "Close"
+        ]
+    }).data("kendoWindow");
+
+    customerWindow.center().open();
+    // Set loading template after open to avoid Kendo treating content as URL
+    customerWindow.content('<div class="text-center" style="padding: 20px;"><i class="fa fa-spinner fa-spin fa-2x"></i><br/><span class="text-muted">Loading customers...</span></div>');
+
+    // Load customers from alias endpoint that avoids encoded-slash issues
+    $.ajax({
+        url: '/TicketCategoryMapping/Customers',
+        data: { itemName: itemName, top: 50, _: new Date().getTime() },
+        success: function(data) {
+            var list = (data && data.customers) ? data.customers : (data && data.Data ? data.Data : data);
+            if (list && list.length > 0) {
+                var html = '<div style="padding: 15px;">';
+                html += '<div class="form-group">';
+                html += '<input type="text" class="k-textbox" placeholder="Search customers..." onkeyup="filterCustomerList(this)" style="width: 100%; margin-bottom: 10px;"/>';
+                html += '</div>';
+                html += '<div class="customer-list" style="max-height: 250px; overflow-y: auto;">';
+                list.forEach(function(customer, index) {
+                    html += '<div class="customer-item" style="padding: 8px; border-bottom: 1px solid #eee; transition: background-color 0.2s;" ' +
+                           'onmouseover="this.style.backgroundColor=\'#f8f9fa\'" onmouseout="this.style.backgroundColor=\'transparent\'">' +
+                           '<i class="fa fa-user" style="color: #6c757d; margin-right: 8px;"></i>' +
+                           kendo.htmlEncode(customer) +
+                           '</div>';
+                });
+                html += '</div>';
+                html += '<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">';
+                html += '<small class="text-muted">Showing ' + list.length + ' customer(s)</small>';
+                html += '</div>';
+                html += '</div>';
+                customerWindow.content(html);
+            } else {
+                customerWindow.content('<div class="text-center" style="padding: 40px;">' +
+                    '<i class="fa fa-users fa-3x text-muted"></i>' +
+                    '<p class="text-muted" style="margin-top: 15px;">No customers found for this item.</p>' +
+                    '</div>');
+            }
+        },
+        error: function(xhr) {
+            customerWindow.content('<div class="text-center" style="padding: 40px;">' +
+                '<i class="fa fa-exclamation-triangle fa-3x text-danger"></i>' +
+                '<p class="text-danger" style="margin-top: 15px;">Error loading customers.</p>' +
+                '<small class="text-muted">Please try again later.</small>' +
+                '</div>');
+        }
+    });
+}
+
+function openAssignDialog(itemNames) {
+    var modalElement = $('#assignModal');
+
+    // Clean up any existing window
+    var existingWindow = modalElement.data("kendoWindow");
+    if (existingWindow) {
+        existingWindow.destroy();
+        modalElement.empty();
+    }
+
+    var content = '<div style="padding: 20px;">' +
+                  '<div class="form-group">' +
+                  '<label for="categorySelect">Select Category:</label>' +
+                  '<p class="text-muted">Assigning to <strong>' + itemNames.length + '</strong> item(s)</p>' +
+                  '<input id="categoryDropDown" style="width: 100%;" />' +
+                  '</div>' +
+                  '<div class="selected-items" style="max-height: 150px; overflow-y: auto; margin-top: 10px;">' +
+                  '<small class="text-muted">Selected items:</small><br/>';
+
+    // Show first 5 items
+    var preview = itemNames.slice(0, 5);
+    preview.forEach(function(name) {
+        content += '<span class="badge badge-secondary" style="margin: 2px;">' + kendo.htmlEncode(name) + '</span>';
+    });
+    if (itemNames.length > 5) {
+        content += '<span class="badge badge-info" style="margin: 2px;">+' + (itemNames.length - 5) + ' more</span>';
+    }
+    content += '</div></div>';
+
+    var assignWindow = modalElement.kendoWindow({
+        title: "<i class='fa fa-tags'></i> Assign Category",
+        width: "450px",
+        height: "350px",
+        modal: true,
+        visible: false,
+        content: content,
+        animation: {
+            open: {
+                effects: "fadeIn"
+            },
+            close: {
+                effects: "fadeOut"
+            }
+        },
+        actions: [
+            { text: '<i class="fa fa-times"></i> Cancel', action: "onCancel" },
+            { text: '<i class="fa fa-check"></i> Assign', primary: true, action: "onAssign" }
+        ],
+        close: function() {
+            this.destroy();
+        }
+    }).data("kendoWindow");
+
+    // Initialize category dropdown
+    $("#categoryDropDown").kendoDropDownList({
+        placeholder: "-- Select a Category --",
+        dataTextField: "text",
+        dataValueField: "value",
+        dataSource: {
+            transport: {
+                read: {
+                    url: '/TicketCategoryMapping/GetJobTicketCategories',
+                    dataType: 'json'
+                }
+            }
+        },
+        height: 400
+    });
+
+    assignWindow.center().open();
+
+    // Custom action handlers
+    assignWindow.wrapper.find(".k-window-actions").on("click", "[data-role='button']", function(e) {
+        var button = $(e.currentTarget);
+        if (button.attr("data-action") === "onAssign") {
+            e.preventDefault();
+            var dropdown = $("#categoryDropDown").data("kendoDropDownList");
+            var categoryId = dropdown ? dropdown.value() : null;
+
+            if (!categoryId) {
+                showNotification('Please select a category', 'warning');
+                return;
+            }
+
+            performBulkAssignment(itemNames, categoryId, assignWindow);
+        } else if (button.attr("data-action") === "onCancel") {
+            assignWindow.close();
+        }
+    });
+}
+
+function performBulkAssignment(itemNames, categoryId, windowRef) {
+    // Show progress
+    kendo.ui.progress(windowRef.element, true);
+
+    // Process assignments
+    var completed = 0;
+    var errors = 0;
+    var promises = [];
+
+    itemNames.forEach(function(itemName) {
+        if (!itemName || itemName === 'undefined' || itemName === undefined) {
+            console.error('Invalid item name, skipping API call');
+            return; // skip this item
+        }
+        var promise = $.ajax({
+            url: '/TicketCategoryMapping/Assign?itemName=' + encodeURIComponent(itemName),
+            method: 'POST',
+            data: JSON.stringify({ categoryId: parseInt(categoryId) }),
+            contentType: 'application/json'
+        }).done(function() {
+            completed++;
+        }).fail(function() {
+            errors++;
+        });
+        promises.push(promise);
+    });
+
+    // Wait for all assignments to complete
+    $.when.apply($, promises).always(function() {
+        kendo.ui.progress(windowRef.element, false);
+
+        if (errors === 0) {
+            showNotification('Successfully assigned ' + completed + ' item(s)', 'success');
+        } else if (completed > 0) {
+            showNotification('Assigned ' + completed + ' item(s), ' + errors + ' failed', 'warning');
+        } else {
+            showNotification('Failed to assign items', 'error');
+        }
+
+        windowRef.close();
+        refreshGrid();
+    });
+}
+
+function loadGlobalCounts() {
+    $.ajax({
+        url: '/TicketCategoryMapping/Counts',
+        type: 'GET',
+        success: function(response) {
+            console.log("Counts response:", response);
+
+            // Handle different response formats
+            var data = response.Data || response;
+            var counts = data.Counts || {};
+
+            $('#statTotal').text(data.Total || 0);
+            $('#statAssigned').text(data.Assigned || 0);
+            $('#statUnassigned').text(data.Unassigned || 0);
+            $('#statCustomers').text(data.CustomersActive || 0);
+
+            $('#unassignedCount').text(counts.unassigned || 0);
+            $('#fleetCount').text(counts.fleet || 0);
+            $('#equipmentCount').text(counts.equipment || 0);
+            $('#haulCount').text(counts.haul || 0);
+            $('#serviceCount').text(counts.service || 0);
+            $('#materialCount').text(counts.material || 0);
+
+            // Reconcile assigned if server totals are inconsistent
+            var sumCategories = (counts.fleet || 0) + (counts.equipment || 0) + (counts.haul || 0) + (counts.service || 0) + (counts.material || 0);
+            if ((data.Assigned || 0) !== sumCategories && sumCategories > 0) {
+                $('#statAssigned').text(sumCategories);
+            }
+        },
+        error: function() {
+            console.error("Error loading counts");
+        }
+    });
+}
+
+function showNotification(message, type) {
+    var notification = $("#notification").data("kendoNotification");
+    if (notification) {
+        // Map type to Kendo notification types
+        var kendoType = type;
+        if (type === 'warning') kendoType = 'warning';
+        else if (type === 'error') kendoType = 'error';
+        else if (type === 'success') kendoType = 'success';
+        else kendoType = 'info';
+
+        notification.show(message, kendoType);
+    } else if (window.toastr) {
+        toastr[type](message);
+    } else {
+        alert(message);
+    }
+}
+
+// Helper function to filter customer list
+function filterCustomerList(input) {
+    var filter = input.value.toLowerCase();
+    var items = input.parentElement.parentElement.querySelectorAll('.customer-item');
+
+    items.forEach(function(item) {
+        if (item.textContent.toLowerCase().indexOf(filter) > -1) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+</script>
+
+<script>
+// Utility: export current grid data as CSV
+function exportCurrentDataAsCsv() {
+    var grid = $("#tcmGrid").data("kendoGrid");
+    if (!grid) return;
+
+    var ds = grid.dataSource;
+    var originalPageSize = ds.pageSize();
+
+    // Attempt to fetch all data when server paging is enabled
+    var url = (ds.transport && ds.transport.options && ds.transport.options.read && ds.transport.options.read.url) || '/TicketCategoryMapping/Items';
+    var params = {
+        page: 1,
+        pageSize: 100000,
+        search: window.currentSearch || '',
+        filter: window.currentFilter || 'all',
+        sortField: (ds.sort() && ds.sort().length > 0) ? ds.sort()[0].field : 'ItemName',
+        sortDir: (ds.sort() && ds.sort().length > 0) ? ds.sort()[0].dir : 'asc'
+    };
+
+    $.getJSON(url, params).done(function(response){
+        var rows = [];
+        var data = response && response.Data ? response.Data : (Array.isArray(response) ? response : []);
+        // Header
+        rows.push(['ItemName','ItemDescription','TicketCategory','Customers'].join(','));
+        data.forEach(function(item){
+            var customers = (item.CustomersPreview && item.CustomersPreview.join(' | ')) || '';
+            var values = [
+                escapeCsv(item.ItemName || ''),
+                escapeCsv(item.ItemDescription || ''),
+                escapeCsv(item.TicketCategoryName || 'Unassigned'),
+                escapeCsv(customers)
+            ];
+            rows.push(values.join(','));
+        });
+        var csv = rows.join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        var urlObj = URL.createObjectURL(blob);
+        a.href = urlObj;
+        a.download = 'TicketCategoryMapping_' + kendo.toString(new Date(), 'yyyyMMdd_HHmmss') + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(urlObj);
+    }).fail(function(){
+        console.error('CSV export failed');
+    });
+}
+
+function escapeCsv(value) {
+    var v = (value + '').replace(/\r?\n|\r/g, ' ');
+    if (v.indexOf(',') !== -1 || v.indexOf('"') !== -1) {
+        v = '"' + v.replace(/"/g, '""') + '"';
+    }
+    return v;
+}
+
+// Robust expand/collapse: use icon state as source of truth, fall back to DOM
+$(document).on('click', '.expand-icon', function(evt){
+    evt.stopPropagation();
+    evt.preventDefault();
+
+    var $icon = $(this);
+    var grid = $("#tcmGrid").data("kendoGrid");
+    if (!grid) return;
+
+    var tr = $icon.closest('tr.k-master-row');
+    if (tr.length === 0) return;
+
+    var currentlyExpanded = tr.hasClass('k-state-expanded');
+    // Use native Kendo row toggle to avoid race conditions
+    if (currentlyExpanded) {
+        grid.collapseRow(tr);
+    } else {
+        grid.expandRow(tr);
+    }
+
+    // final sync still handled by detailExpand/detailCollapse
+});
+
+// Enhanced state synchronization with detailed validation
+function syncChevronStates() {
+    console.log("Synchronizing chevron states with actual row states");
+    var syncCount = 0;
+    var inconsistentCount = 0;
+
+    $('.expand-icon').each(function(index) {
+        var $icon = $(this);
+        var tr = $icon.closest('tr.k-master-row');
+        var kendoState = tr.hasClass('k-state-expanded');
+        var iconState = $icon.hasClass('fa-chevron-down');
+        var domState = tr.next('.k-detail-row').length > 0;
+
+        // Log detailed state for each icon
+        console.log("Icon " + index + " states:", {
+            kendo: kendoState,
+            icon: iconState,
+            dom: domState
+        });
+
+        // Check for inconsistencies
+        if (kendoState !== iconState) {
+            inconsistentCount++;
+            console.warn("Icon " + index + " inconsistency: kendo=" + kendoState + ", icon=" + iconState);
+
+            // Fix based on Kendo state (primary source of truth)
+            if (kendoState && !iconState) {
+                $icon.removeClass('fa-chevron-right').addClass('fa-chevron-down');
+                console.log("Synced Icon " + index + ": Updated to expanded state");
+                syncCount++;
+            } else if (!kendoState && iconState) {
+                $icon.removeClass('fa-chevron-down').addClass('fa-chevron-right');
+                console.log("Synced Icon " + index + ": Updated to collapsed state");
+                syncCount++;
+            }
+        }
+    });
+
+    console.log("Sync Results:", {
+        totalIcons: $('.expand-icon').length,
+        inconsistencies: inconsistentCount,
+        syncedIcons: syncCount
+    });
+
+    if (syncCount > 0) {
+        console.log("Synchronized " + syncCount + " chevron icon(s)");
+    } else if (inconsistentCount === 0) {
+        console.log("All chevron icons are in correct state");
+    } else {
+        console.warn("Found " + inconsistentCount + " inconsistencies but no syncing was possible");
+    }
+}
+
+// Call sync function after grid data operations
+function enhancedRefreshGrid() {
+    refreshGrid();
+    setTimeout(function() {
+        syncChevronStates();
+    }, 200);
+}
+
+// Assign Category button in top action bar
+$(document).on('click', '#btnAssignCategory, #bulkAssign, .btn-assign, .btn-assign-category', function(){
+    var ids = [];
+    // Gather selected item names from checkboxes used in grid's first column
+    $('.item-checkbox:checked').each(function(){
+        var name = $(this).data('item-name');
+        if (name) ids.push(name);
+    });
+    if (ids.length === 0) {
+        if (window.toastr) toastr.warning('Please select items first');
+        return;
+    }
+
+    // Populate modal selected items
+    var list = $('#selectedItemsList').empty();
+    ids.slice(0, 50).forEach(function(n){
+        $('<div/>').text(n).appendTo(list);
+    });
+    if (ids.length > 50) $('<div class="text-muted"/>').text('+' + (ids.length-50) + ' more').appendTo(list);
+
+    // Load categories
+    $.ajax({ url: '/TicketCategoryMapping/Categories', cache: false })
+        .done(function(data){
+            var ddl = $('#categoryDropdown').empty();
+            $('<option/>',{ value: '', text: '-- Select Category --'}).appendTo(ddl);
+            (data || []).forEach(function(cat){
+                $('<option/>',{ value: cat.Id, text: cat.Name }).appendTo(ddl);
+            });
+        })
+        .always(function(){
+            $('#assignCategoryModal').modal('show');
+        });
+
+    // Save handler
+    $('#saveAssignCategory').off('click').on('click', function(){
+        var categoryId = $('#categoryDropdown').val();
+        if (!categoryId) { if (window.toastr) toastr.warning('Please select a category'); return; }
+
+        // Bulk assign selected names
+        var promises = ids.filter(function(name){
+            if (!name || name === 'undefined' || name === undefined) {
+                console.error('Invalid item name in selection, skipping API call');
+                return false;
+            }
+            return true;
+        }).map(function(name){
+            return $.ajax({
+                url: '/TicketCategoryMapping/Assign?itemName=' + encodeURIComponent(name),
+                method: 'POST',
+                data: JSON.stringify({ categoryId: parseInt(categoryId) }),
+                contentType: 'application/json',
+                cache: false
+            });
+        });
+
+        $.when.apply($, promises).always(function(){
+            $('#assignCategoryModal').modal('hide');
+            refreshGrid();
+            refreshCategoryCounts();
+        });
+    });
+});
+
+// Optional global save function if modal calls it directly
+function saveAssignedCategory() {
+    var categoryId = $('#categoryDropdown').val();
+    if (!categoryId) { if (window.toastr) toastr.warning('Please select a category'); return; }
+
+    var ids = [];
+    $('.item-checkbox:checked').each(function(){
+        var name = $(this).data('item-name');
+        if (name) ids.push(name);
+    });
+
+    if (ids.length === 0) {
+        if (window.toastr) toastr.warning('Please select items first');
+        return;
+    }
+
+    var promises = ids.filter(function(name){
+        if (!name || name === 'undefined' || name === undefined) {
+            console.error('Invalid item name in selection, skipping API call');
+            return false;
+        }
+        return true;
+    }).map(function(name){
+        return $.ajax({
+            url: '/TicketCategoryMapping/Assign?itemName=' + encodeURIComponent(name),
+            method: 'POST',
+            data: JSON.stringify({ categoryId: parseInt(categoryId) }),
+            contentType: 'application/json',
+            cache: false
+        });
+    });
+
+    $.when.apply($, promises).always(function(){
+        $('#assignCategoryModal').modal('hide');
+        refreshGrid();
+        refreshCategoryCounts();
+    });
+}
+
+// Counts refresh with cache-busting
+function refreshCategoryCounts() {
+    $.ajax({
+        url: '/TicketCategoryMapping/GetCategoryCounts',
+        cache: false,
+        data: { _: new Date().getTime() }
+    }).done(function(data){
+        $('#serviceCount').text((data && (data.Service || data.service)) || 0);
+        $('#fleetCount').text((data && (data.Fleet || data.fleet)) || 0);
+        $('#equipmentCount').text((data && (data.Equipment || data.equipment)) || 0);
+        $('#haulCount').text((data && (data.Haul || data.haul)) || 0);
+        $('#materialCount').text((data && (data.Material || data.material)) || 0);
+        var total = (+$('#serviceCount').text()|0)+(+$('#fleetCount').text()|0)+(+$('#equipmentCount').text()|0)+(+$('#haulCount').text()|0)+(+$('#materialCount').text()|0);
+        $('#statAssigned').text(total);
+        $('#statUnassigned').text(Math.max(0, (+$('#statTotal').text()|0) - total));
+    });
+}
+
+// Fill vertical space for the grid content area
+function adjustGridHeight() {
+    var grid = $("#tcmGrid").data("kendoGrid");
+    if (!grid) return;
+    var top = $("#tcmGrid").offset().top;
+    var available = Math.max(400, $(window).height() - top - 140);
+    grid.wrapper.height(available);
+    grid.resize();
+}
+
+$(window).on('resize', function(){
+    adjustGridHeight();
+});
+
+setTimeout(adjustGridHeight, 300);
+</script>
+
+<script>
+// Option C: expand/collapse by clicking row or item name (no chevrons)
+function toggleMasterRow(tr){
+    var grid = $('#tcmGrid').data('kendoGrid');
+    if (!grid) return;
+    var $tr = $(tr);
+    var isOpen = ($tr.attr('aria-expanded') === 'true') || $tr.hasClass('k-state-expanded');
+    if (isOpen) { grid.collapseRow($tr); $tr.attr('aria-expanded','false'); }
+    else { grid.expandRow($tr); $tr.attr('aria-expanded','true'); }
+}
+
+$(document).on('click', '#tcmGrid tbody tr.k-master-row', function (e) {
+    var $t = $(e.target);
+    if ($t.closest('.item-checkbox, .action-btn, button, .k-button, .k-link, a[data-action]').length) return; // ignore UI controls
+    toggleMasterRow(this);
+});
+
+$(document).on('click', '.item-name', function (e) {
+    e.preventDefault();
+    var tr = $(this).closest('tr.k-master-row');
+    toggleMasterRow(tr);
+});
+
+// Prevent row toggle when clicking badges/links marked as no-row-toggle
+function showCustomersClick(evt, encName) {
+    try { if (evt && evt.stopPropagation) evt.stopPropagation(); } catch(e) {}
+    showCustomers(decodeURIComponent(encName || ''));
+}
+
+$(document).on('click', '.no-row-toggle', function(e){
+    if (e && e.stopPropagation) e.stopPropagation();
+});
+
+// Re-apply client-side refine after grid binds (so Customers/Description terms also match)
+$(document).on('dataBound.kendoGrid', '#tcmGrid', function(){
+    applyClientSearch();
+});
+
+// Client-side search across ItemName, ItemDescription, CustomersFlat (built on the fly)
+function applyClientSearch(){
+    var grid = $("#tcmGrid").data("kendoGrid");
+    if (!grid) return;
+    var term = (currentSearch || '').toLowerCase();
+    var rows = grid.tbody.find('tr.k-master-row');
+    if (!term) {
+        rows.show();
+        rows.each(function(){ var d=$(this).next('.k-detail-row'); if(d.length) d.show(); });
+        return;
+    }
+    rows.each(function(){
+        var tr = $(this);
+        var item = grid.dataItem(tr);
+        var name = ((item && item.ItemName) || '').toLowerCase();
+        var desc = ((item && item.ItemDescription) || '').toLowerCase();
+        var customersFlat = ((item && item.CustomersFlat) ? item.CustomersFlat : '').toLowerCase();
+        var match = name.indexOf(term) !== -1 || desc.indexOf(term) !== -1 || customersFlat.indexOf(term) !== -1;
+        tr.toggle(match);
+        var detail = tr.next('.k-detail-row');
+        if (detail.length) detail.toggle(match);
+    });
+}
+</script>
+
+

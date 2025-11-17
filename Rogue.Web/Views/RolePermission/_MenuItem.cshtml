@@ -1,0 +1,38 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.RolePermissionViewModel
+
+@{ var Totalchildmenu = Model.ChildMenuList.Count();
+    var IsallAccess = Model.ChildMenuList.Where(x => x.MenuItemActionList.All(r => r.IsChecked == true)).Count();
+    string RoleName = (ViewData["RoleName"] ?? string.Empty) as string;
+}
+
+@using (Html.BeginCollectionItem("RolePermissionViewModel"))
+{
+    <tr class="mainParentRow-@Model.MenuItemId">
+        <th colspan="2">
+            @if (!string.IsNullOrEmpty(RoleName) && ViewData["RoleName"].ToString().ToLower() == "super admin")
+            {
+                if (Totalchildmenu == IsallAccess)
+                {
+                    <label><input type=checkbox class="MainParent-@Model.MenuItemId" @(Totalchildmenu == IsallAccess ? "checked" : "") disabled></label>
+                }
+                else
+                {
+                    <label><input type=checkbox class="MainParent-@Model.MenuItemId" onchange="mainParent(this,@Model.MenuItemId,'@ViewData["RoleName"].ToString()')"></label>
+                }
+            }
+            else
+            {
+                <label><input type=checkbox class="MainParent-@Model.MenuItemId" @(Totalchildmenu == IsallAccess ? "checked" : "") onchange="mainParent(this,@Model.MenuItemId, '@RoleName')"></label>
+            }
+            @Model.MenuItemName
+            @Html.HiddenFor(p => p.MenuItemId)
+        </th>
+    </tr>
+    foreach (var child in Model.ChildMenuList)
+    {
+        { await Html.RenderPartialAsync("_ChildMenu", child, new ViewDataDictionary(this.ViewData) { { "MenuRoleName", RoleName } }); }
+    }
+
+}
+

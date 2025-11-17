@@ -1,0 +1,64 @@
+name: .NET 6 Windows CI
+
+on:
+  push:
+    branches: [ main, master, develop, feature/** ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    env:
+      # Secrets mapping
+      ConnectionStrings__DefaultConnection: ${{ secrets.DEFAULT_CONNECTION }}
+      ConnectionStrings__Hangfire: ${{ secrets.HANGFIRE_CONNECTION }}
+      AppSettings__Secret: ${{ secrets.APPSETTINGS_SECRET }}
+      JWT__SecretKey: ${{ secrets.JWT_SECRET }}
+      QuickBooks__ConsumerKey: ${{ secrets.QB_CONSUMER_KEY }}
+      QuickBooks__ConsumerSecret: ${{ secrets.QB_CONSUMER_SECRET }}
+      SendGrid__ApiKey: ${{ secrets.SENDGRID_API_KEY }}
+      GoogleAPI__ApiKey: ${{ secrets.GOOGLE_API_KEY }}
+      TELERIK_NUGET_KEY: ${{ secrets.TELERIK_NUGET_KEY }}
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+      DOTNET_NOLOGO: 1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Display dotnet info
+        run: dotnet --info
+
+      - name: Configure Telerik NuGet feed
+        shell: pwsh
+        run: |
+          Write-Host "Configuring Telerik NuGet feed..."
+
+          # Remove existing Telerik source if present
+          if (Test-Path nuget.config) {
+            dotnet nuget remove source Telerik --configfile nuget.config 2>$null | Out-Null
+            dotnet nuget remove source telerik --configfile nuget.config 2>$null | Out-Null
+          }
+
+          # Add Telerik source with API key authentication
+          # Telerik requires username "api-key" with the NuGet key as password
+          dotnet nuget add source "https://nuget.telerik.com/v3/index.json" `
+            --name Telerik `
+            --username "api-key" `
+            --password "$env:TELERIK_NUGET_KEY" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+          Write-Host "Telerik NuGet feed configured successfully"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build (Release)
+        run: dotnet build --configuration Release --no-restore

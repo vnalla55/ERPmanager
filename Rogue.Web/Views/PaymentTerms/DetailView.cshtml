@@ -1,0 +1,77 @@
+﻿@model Rogue.Common.Models.ConfigPaymentTermViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Payment Terms";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                            <a href="@Url.Action("Index", "PaymentTerms")" class="text-danger">Payment Terms</a>  &gt;
+                            Payment Terms
+                        </h1>
+                       
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                       @* <a class="ml-1 roundbtn" href="@Url.Action("Index", "EquipmentPaymentMethod")"><i class="fas fa-arrow-left"></i></a>*@
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","PaymentTerms")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("", "", FormMethod.Post, new { @id = "formViewPaymentTerms" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.LabelFor(p => p.Name, "Name")
+                                            @Html.TextBoxFor(p => p.Name, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.LabelFor(p => p.NetDue, "Net Due")
+                                            @Html.TextBoxFor(p => p.NetDue, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/PaymentTerms/Index'">Cancel</button>
+
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var f = document.forms['formViewPaymentTerms'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+        });
+    </script>
+}
+
+
+

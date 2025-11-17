@@ -1,0 +1,4 @@
+﻿.select2-container--disabled span.select2-selection {
+    background: #e9ecef !important;
+    opacity: 1;
+}

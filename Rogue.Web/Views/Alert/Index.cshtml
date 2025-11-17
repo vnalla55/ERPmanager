@@ -1,0 +1,111 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                            Alerts</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a> </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="Search...">
+                                    <div class="input-group-prepend"> <a href="#" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1">Filter 1</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1">Filter 2</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="submit" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-style text-nowrap mbp0">
+                        <thead>
+                            <tr>
+
+                                <th>Alert Type</th>
+                                <th>Description</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PO</td>
+                                <td>Look into it, Consectetur adipiscing elit, se</td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("CreatePurchaseOrder","PurchaseOrder")" class="grid-icon"><i class="far fa-eye"></i></a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Job Ticket</td>
+                                <td>Look into it, Consectetur adipiscing elit, se</td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("CreateNewTicket","JobFieldTickets")" class="grid-icon"><i class="far fa-eye"></i></a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Job Bids</td>
+                                <td>Look into it, Consectetur adipiscing elit, se</td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("CreateJobBinds","JobBinds")" class="grid-icon"><i class="far fa-eye"></i></a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+    </script>
+}

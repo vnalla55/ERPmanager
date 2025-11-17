@@ -1,0 +1,309 @@
+@{
+    ViewData["Title"] = "Ticket Category Mapping Test";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    #testGrid {
+        margin: 20px;
+    }
+    .debug-info {
+        margin: 20px;
+        padding: 15px;
+        background: #f5f5f5;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    .debug-info h4 {
+        margin-top: 0;
+        color: #333;
+    }
+    .debug-info pre {
+        background: white;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        overflow-x: auto;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1>Ticket Category Mapping - Test Grid</h1>
+
+            <div class="debug-info">
+                <h4>Test Controls</h4>
+                <button onclick="testEndpoint()" class="btn btn-primary">Test V2Items Endpoint</button>
+                <button onclick="loadSimpleGrid()" class="btn btn-success">Load Simple Grid</button>
+                <button onclick="loadFullGrid()" class="btn btn-warning">Load Full Grid</button>
+                <button onclick="clearDebug()" class="btn btn-secondary">Clear Debug</button>
+            </div>
+
+            <div id="testGrid"></div>
+
+            <div class="debug-info">
+                <h4>Debug Output</h4>
+                <pre id="debugOutput">Waiting for actions...</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    addDebug("Page loaded successfully");
+    addDebug("jQuery version: " + $.fn.jquery);
+    addDebug("Kendo UI loaded: " + (typeof kendo !== 'undefined'));
+    if (typeof kendo !== 'undefined') {
+        addDebug("Kendo version: " + kendo.version);
+    }
+});
+
+function addDebug(message) {
+    var output = $("#debugOutput");
+    var timestamp = new Date().toLocaleTimeString();
+    var current = output.text();
+    if (current === "Waiting for actions...") {
+        current = "";
+    }
+    output.text(current + "[" + timestamp + "] " + message + "\n");
+    console.log("[DEBUG]", message);
+}
+
+function clearDebug() {
+    $("#debugOutput").text("Waiting for actions...");
+}
+
+function testEndpoint() {
+    addDebug("Testing V2Items endpoint...");
+
+    $.ajax({
+        url: '/TicketCategoryMapping/V2Items',
+        type: 'GET',
+        data: {
+            page: 1,
+            pageSize: 5,
+            search: '',
+            filter: 'all'
+        },
+        success: function(response) {
+            addDebug("SUCCESS: V2Items endpoint returned data");
+            addDebug("Response structure: " + JSON.stringify(response, null, 2).substring(0, 500));
+
+            if (response && response.Data) {
+                addDebug("Found Data array with " + response.Data.length + " items");
+                addDebug("Total count: " + response.Total);
+
+                if (response.Data.length > 0) {
+                    addDebug("First item: " + JSON.stringify(response.Data[0], null, 2));
+                }
+            } else {
+                addDebug("WARNING: Response doesn't have expected Data property");
+            }
+        },
+        error: function(xhr, status, error) {
+            addDebug("ERROR: V2Items endpoint failed");
+            addDebug("Status: " + xhr.status);
+            addDebug("Error: " + error);
+            addDebug("Response: " + xhr.responseText);
+        }
+    });
+}
+
+function loadSimpleGrid() {
+    addDebug("Loading simple grid without locked columns or detail template...");
+
+    // Destroy existing grid if present
+    var existingGrid = $("#testGrid").data("kendoGrid");
+    if (existingGrid) {
+        existingGrid.destroy();
+        $("#testGrid").empty();
+    }
+
+    try {
+        $("#testGrid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "/TicketCategoryMapping/V2Items",
+                        dataType: "json"
+                    },
+                    parameterMap: function(options, operation) {
+                        if (operation === "read") {
+                            return {
+                                page: options.page || 1,
+                                pageSize: options.pageSize || 10
+                            };
+                        }
+                    }
+                },
+                schema: {
+                    data: function(response) {
+                        addDebug("Schema data parser called");
+                        if (response && response.Data) {
+                            addDebug("Returning " + response.Data.length + " items from Data property");
+                            return response.Data;
+                        }
+                        addDebug("No Data property found, returning empty array");
+                        return [];
+                    },
+                    total: function(response) {
+                        if (response && response.Total !== undefined) {
+                            return response.Total;
+                        }
+                        return 0;
+                    }
+                },
+                pageSize: 10,
+                serverPaging: true
+            },
+            pageable: true,
+            columns: [
+                { field: "ItemName", title: "Item Name", width: 200 },
+                { field: "ItemCode", title: "Item Code", width: 150 },
+                { field: "Category", title: "Category", width: 150 },
+                { field: "CustomerCount", title: "Customers", width: 100 },
+                { field: "ActiveItemCount", title: "Active", width: 100 }
+            ],
+            height: 400,
+            dataBound: function(e) {
+                addDebug("Grid databound event fired");
+                addDebug("Items displayed: " + e.sender.dataSource.view().length);
+            },
+            error: function(e) {
+                addDebug("Grid error: " + JSON.stringify(e));
+            }
+        });
+
+        addDebug("Simple grid initialized successfully");
+
+    } catch (error) {
+        addDebug("ERROR initializing grid: " + error.message);
+    }
+}
+
+function loadFullGrid() {
+    addDebug("Loading full grid with all features...");
+
+    // Destroy existing grid if present
+    var existingGrid = $("#testGrid").data("kendoGrid");
+    if (existingGrid) {
+        existingGrid.destroy();
+        $("#testGrid").empty();
+    }
+
+    try {
+        $("#testGrid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "/TicketCategoryMapping/V2Items",
+                        dataType: "json"
+                    },
+                    parameterMap: function(options, operation) {
+                        if (operation === "read") {
+                            return {
+                                page: options.page || 1,
+                                pageSize: options.pageSize || 20,
+                                search: '',
+                                filter: 'all'
+                            };
+                        }
+                    }
+                },
+                schema: {
+                    data: "Data",
+                    total: "Total",
+                    model: {
+                        fields: {
+                            ItemName: { type: "string" },
+                            ItemCode: { type: "string" },
+                            CustomerCount: { type: "number" },
+                            ActiveItemCount: { type: "number" },
+                            InactiveItemCount: { type: "number" },
+                            Category: { type: "string" },
+                            CategoryId: { type: "number" }
+                        }
+                    }
+                },
+                pageSize: 20,
+                serverPaging: true,
+                serverSorting: true
+            },
+            toolbar: ["excel", "pdf"],
+            excel: {
+                fileName: "TicketCategoryMapping.xlsx",
+                allPages: true
+            },
+            pdf: {
+                fileName: "TicketCategoryMapping.pdf",
+                allPages: true
+            },
+            pageable: {
+                refresh: true,
+                pageSizes: [10, 20, 50, 100],
+                buttonCount: 5
+            },
+            sortable: true,
+            filterable: true,
+            resizable: true,
+            columns: [
+                {
+                    field: "ItemName",
+                    title: "Item Name",
+                    width: 250
+                },
+                {
+                    field: "ItemCode",
+                    title: "Item Code",
+                    width: 150
+                },
+                {
+                    field: "Category",
+                    title: "Category",
+                    width: 150,
+                    template: function(dataItem) {
+                        if (dataItem.Category) {
+                            return '<span class="badge badge-info">' + kendo.htmlEncode(dataItem.Category) + '</span>';
+                        }
+                        return '<span class="badge badge-warning">Unassigned</span>';
+                    }
+                },
+                {
+                    field: "CustomerCount",
+                    title: "Customers",
+                    width: 100,
+                    format: "{0:n0}"
+                },
+                {
+                    field: "ActiveItemCount",
+                    title: "Active",
+                    width: 100,
+                    format: "{0:n0}"
+                },
+                {
+                    field: "InactiveItemCount",
+                    title: "Inactive",
+                    width: 100,
+                    format: "{0:n0}"
+                }
+            ],
+            height: 500,
+            dataBound: function(e) {
+                addDebug("Full grid databound event fired");
+                addDebug("Items displayed: " + e.sender.dataSource.view().length);
+                addDebug("Total items: " + e.sender.dataSource.total());
+            },
+            error: function(e) {
+                addDebug("Grid error: " + JSON.stringify(e));
+            }
+        });
+
+        addDebug("Full grid initialized successfully");
+
+    } catch (error) {
+        addDebug("ERROR initializing full grid: " + error.message);
+    }
+}
+</script>

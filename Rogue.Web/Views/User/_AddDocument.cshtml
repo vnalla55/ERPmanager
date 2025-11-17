@@ -1,0 +1,92 @@
+﻿@model Rogue.Common.Models.UserCertificateMappingViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateDocument", "User", FormMethod.Post, new { @id = "formDocument" }))
+{
+
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.HiddenFor(p => p.CertificateMappingId)
+            @Html.LabelFor(p => p.DisplayName, "Document Name")
+            @Html.TextBoxFor(p => p.DisplayName, "", new { @class = "form-control", @placeholder = "", @maxlength = "150" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Document Type
+        </label>
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.DocumentTypeId, new SelectList(Model.ListOfDocumentType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.DocumentTypeId, "", new { @style = "color:red" })
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Add Certificates</label>
+            <div class="input-group">
+                @*<input type="text" class="form-control">*@
+                <label class="input-group-prepend">
+                    @*<span class="btn darkgraybg">
+                        Browse <input type="file" style="display: none;" multiple>*@
+                    <input type="file" name="CertificateFile" id="CertificateFile" />
+                    @*</span>*@
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        @Html.HiddenFor(p => p.SubmittedDate)
+        <div class="form-group">
+            <label for="exampleInputEmail1">Issue Date</label>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.IssueDate" class="form-control" name="IssueDate" id="IssueDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            <label for="exampleInputEmail1">Expiring Date</label>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.ExpirationDate" class="form-control" name="ExpirationDate" id="ExpirationDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.LabelFor(p => p.Comments, "Comments")
+            @Html.TextAreaFor(m => m.Comments, new { @rows = "4", @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}
+@section Scripts
+{
+    <script type="text/javascript">
+        $(function () {
+            $("body").delegate('#datetimepicker1').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        $(function () {
+            $("body").delegate('#datetimepicker1', "focusin", function () {
+                $(this).datetimepicker({
+                    format: 'MM/DD/YYYY'
+                });
+            });
+        });
+    </script>
+}

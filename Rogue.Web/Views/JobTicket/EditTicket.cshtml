@@ -1,0 +1,445 @@
+﻿@{
+    ViewData["Title"] = "EditTicket";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">Edit Job Ticket</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","JobFieldTickets") title="Back"><i class="fas fa-arrow-left"></i></a>
+                        <a class="ml-1 roundbtn" href=@Url.Action("CreateNewTicket","JobFieldTickets") title="Back"><i class="fas fa-plus"></i></a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mt-3 mb-2">
+        <div class="col-md-12">
+            <div class="accordion" id="accordionExample">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom pl-3 pr-3" id="headingOne">
+                        <div class="row align-items-center position-relative">
+                            <div class="col-sm-12 font-size18 dark-black acstyle ptp10 pbp10" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">Ticket # 15522 <i class="fas fa-chevron-down float-right mt-1"></i> <i class="fas fa-chevron-up float-right mt-1"></i> </div>
+                            <a class="btn btn-dark btn-sm ptp3 pbp3 float-right position-absolute right0" data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">View History</a>
+                        </div>
+                    </div>
+                    <div class="row collapse show" id="collapseOne" aria-labelledby="headingOne" data-parent="#accordionExample">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Customers<samp class="text-danger">*</samp></label>
+
+                                            <select class="form-control">
+                                                <option value="Select Customer">-- Select --</option>
+                                                <option selected="" value="Colgate">Colgate</option>
+                                                <option value="Concho">Concho</option>
+                                                <option value="Elite Oilfield Services">Elite Oilfield Services</option>
+                                                <option value="EOG">EOG</option>
+                                                <option value="Estis Compression">Estis Compression</option>
+                                                <option value="Jetta Operating">Jetta Operating</option>
+                                                <option value="Jetta Permian">Jetta Permian</option>
+                                                <option value="Lario Oil &amp; Gas">Lario Oil &amp; Gas</option>
+                                                <option value="Layer-1 Technologies">Layer-1 Technologies</option>
+                                                <option value="Lobo Services">Lobo Services</option>
+                                                <option value="Novo Oil &amp; Gas Texas, LLC">Novo Oil &amp; Gas Texas, LLC</option>
+                                                <option value="Parsley Energy">Parsley Energy</option>
+                                                <option value="Pioneer Natural Resources">Pioneer Natural Resources</option>
+                                            </select>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Job Date <samp class="text-danger">*</samp></label>
+                                            <div class="input-group" id="datetimepicker1">
+                                                <input type="text" class="form-control" id="inlineFormInputGroup" value="12/12/2020">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Job Type <samp class="text-danger">*</samp></label>
+                                            <select class="form-control">
+                                                <option value="Select">-- Select --</option>
+                                                <option selected="" value="New Construction">New Construction</option>
+                                                <option value="Services">Services</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Billing Type <samp class="text-danger">*</samp></label>
+                                            <select class="form-control">
+                                                <option value="Select">-- Select --</option>
+                                                <option selected="" value="Bid">Bid</option>
+                                                <option value="Change Order">Change Order</option>
+                                                <option value="LOE">LOE</option>
+                                                <option value="Time &amp; Materials">Time &amp; Materials</option>
+                                                <option value="Workorder">Workorder</option>
+                                                <option value="Yard">Yard</option>
+                                            </select>
+
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Lease Location <samp class="text-danger">*</samp></label>
+                                            <select class="form-control">
+                                                <option value="Type and Select">Type and Select</option>
+                                                <option selected="" value="2635-17-1H">2635-17-1H</option>
+                                                <option value="6-21 2h Narrows">6-21 2h Narrows</option>
+                                                <option value="A Pad Well 234">A Pad Well 234</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Yard Location <samp class="text-danger">*</samp></label>
+                                            <select class="form-control">
+                                                <option value="Type and Select">Type and Select</option>
+                                                <option selected="" value="Carlsbad, NM">Carlsbad, NM</option>
+                                                <option value="Ft. Stockton, Tx">Ft. Stockton, Tx</option>
+                                                <option value="Pecos, Tx">Pecos, Tx</option>
+                                                <option value="San Angelo, Tx">San Angelo, Tx</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">AFE/Project #</label>
+                                            <input class="form-control" type="text" value="TBD">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Supervisor <samp class="text-danger">*</samp></label>
+                                            <select class="form-control">
+                                                <option value="Select Supervisor">Select Supervisor</option>
+                                                <option value="Stephen">Stephen</option>
+                                                <option selected="" value="Bob">Bob</option>
+                                                <option value="Alex">Alex</option>
+                                                <option value="Albert">Albert</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description <samp class="text-danger">*</samp></label>
+                                            <textarea class="form-control" rows="4"></textarea>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white boxshadow h-100 mt-3">
+                    <div class="border-bottom pl-3 pr-3" id="headingTwo">
+                        <div class="row align-items-center position-relative">
+                            <div class="col-12 font-size18 ptp10 pbp10 dark-black acstyle collapsed" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">Add Employees <i class="fas fa-chevron-down float-right mt-1"></i> <i class="fas fa-chevron-up float-right mt-1"></i></div>
+
+                        </div>
+                    </div>
+                    <div class="row collapse" id="collapseTwo" aria-labelledby="headingTwo" data-parent="#accordionExample">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <a href="javascript:;" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-style text-nowrap mbp0">
+                                        <thead>
+                                            <tr>
+                                                <th>Select Employee</th>
+                                                <th>Hours</th>
+                                                <th>Charges Type & Charges</th>
+                                                <th>Any Note</th>
+                                                <th class="text-center"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <select class="form-control form-control-sm grid-input-min-w">
+                                                        <option selected="" value="Type and Select">Type and Select</option>
+                                                        <option value="2 - Man Crew">2 - Man Crew</option>
+                                                        <option value="Aaron Estrada">Aaron Estrada</option>
+                                                        <option value="Abel Mota">Abel Mota</option>
+                                                        <option value="Adam Suniga">Adam Suniga</option>
+                                                        <option value="Adam Suniga">Adam Suniga</option>
+                                                        <option value="Adan Ortega">Adan Ortega</option>
+                                                        <option value="Daniel Fierro">Daniel Fierro</option>
+                                                    </select>
+                                                </td>
+                                                <td><input class="form-control form-control-sm grid-input-min-w" type="text" placeholder="Hours"></td>
+                                                <td>
+                                                    <div class="d-flex">
+                                                        <select class="form-control form-control-sm grid-input mr-2">
+                                                            <option value="Type and Select">Type and Select</option>
+                                                            <option selected="" value="Regular">Regular</option>
+                                                            <option value="Overtime">Overtime</option>
+                                                            <option value="Yard">Yard</option>
+                                                        </select><input class="form-control form-control-sm grid-input" type="text" placeholder="$ Hours">
+                                                    </div>
+                                                </td>
+                                                <td><input class="form-control form-control-sm grid-input-min-w" type="text" placeholder=""></td>
+
+                                                <td class="text-center"><a href="" class="grid-icon"><i class="far fa-trash-alt"></i></a></td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <select class="form-control form-control-sm grid-input-min-w">
+                                                        <option selected="" value="Type and Select">Type and Select</option>
+                                                        <option value="2 - Man Crew">2 - Man Crew</option>
+                                                        <option value="Aaron Estrada">Aaron Estrada</option>
+                                                        <option value="Abel Mota">Abel Mota</option>
+                                                        <option value="Adam Suniga">Adam Suniga</option>
+                                                        <option value="Adam Suniga">Adam Suniga</option>
+                                                        <option value="Adan Ortega">Adan Ortega</option>
+                                                        <option value="Daniel Fierro">Daniel Fierro</option>
+                                                    </select>
+                                                </td>
+                                                <td><input class="form-control form-control-sm grid-input-min-w" type="text" placeholder="Hours"></td>
+                                                <td>
+                                                    <div class="d-flex">
+                                                        <select class="form-control form-control-sm grid-input mr-2">
+                                                            <option value="Type and Select">Type and Select</option>
+                                                            <option selected="" value="Regular">Regular</option>
+                                                            <option value="Overtime">Overtime</option>
+                                                            <option value="Yard">Yard</option>
+                                                        </select><input class="form-control form-control-sm grid-input" type="text" placeholder="$ Hours">
+                                                    </div>
+                                                </td>
+                                                <td><input class="form-control form-control-sm grid-input-min-w" type="text" placeholder=""></td>
+
+                                                <td class="text-center"><a href="" class="grid-icon"><i class="far fa-trash-alt"></i></a></td>
+                                            </tr>
+
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white boxshadow h-100 mt-3">
+                    <div class="border-bottom pl-3 pr-3" id="headingThree">
+                        <div class="row align-items-center">
+                            <div class="col-12 font-size18 ptp10 pbp10 dark-black acstyle collapsed" type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">Add Equipment <i class="fas fa-chevron-down float-right mt-1"></i> <i class="fas fa-chevron-up float-right mt-1"></i></div>
+
+                        </div>
+                    </div>
+                    <div class="row collapse" id="collapseThree" aria-labelledby="headingThree" data-parent="#accordionExample">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <a href="javascript:;" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-style text-nowrap mbp0">
+                                        <thead>
+                                            <tr>
+                                                <th>Select Equipment</th>
+                                                <th>Quantity</th>
+                                                <th>Charges Type & Charges</th>
+                                                <th>Any Note</th>
+                                                <th class="text-center"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <select class="form-control form-control-sm grid-input-min-w">
+                                                        <option selected="" value="Type and Select">Type and Select</option>
+                                                        <option value="Socket Set">Socket Set</option>
+                                                        <option value="Monitors">Monitors</option>
+                                                        <option value="Air Compressor">Air Compressor</option>
+                                                    </select>
+                                                </td>
+                                                <td><input class="form-control form-control-sm grid-input-min-w" type="text" placeholder="Hours"></td>
+                                                <td>
+                                                    <div class="d-flex">
+                                                        <select class="form-control form-control-sm grid-input mr-2">
+                                                            <option value="Type and Select">Type and Select</option>
+                                                            <option selected="" value="Hourly">Hourly</option>
+                                                            <option value="Weekly">Weekly</option>
+                                                            <option value="Bi-Weekly">Bi-Weekly</option>
+                                                            <option value="Monthly">Monthly</option>
+                                                            <option value="Third Party">Third Party</option>
+                                                            <option value="Miles">Miles</option>
+                                                        </select><input class="form-control form-control-sm grid-input" type="text" placeholder="$ Hourly">
+                                                    </div>
+                                                </td>
+                                                <td><input class="form-control form-control-sm grid-input-min-w" type="text" placeholder=""></td>
+
+                                                <td class="text-center"><a href="" class="grid-icon"><i class="far fa-trash-alt"></i></a></td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <select class="form-control form-control-sm grid-input-min-w">
+                                                        <option selected="" value="Type and Select">Type and Select</option>
+                                                        <option value="Socket Set">Socket Set</option>
+                                                        <option value="Monitors">Monitors</option>
+                                                        <option value="Air Compressor">Air Compressor</option>
+                                                    </select>
+                                                </td>
+                                                <td><input class="form-control form-control-sm grid-input-min-w" type="text" placeholder="Hours"></td>
+                                                <td>
+                                                    <div class="d-flex">
+                                                        <select class="form-control form-control-sm grid-input mr-2">
+                                                            <option value="Type and Select">Type and Select</option>
+                                                            <option value="Hourly">Hourly</option>
+                                                            <option selected="" value="Weekly">Weekly</option>
+                                                            <option value="Bi-Weekly">Bi-Weekly</option>
+                                                            <option value="Monthly">Monthly</option>
+                                                            <option value="Third Party">Third Party</option>
+                                                            <option value="Miles">Miles</option>
+                                                        </select><input class="form-control form-control-sm grid-input" type="text" placeholder="$ Weekly">
+                                                    </div>
+                                                </td>
+                                                <td><input class="form-control form-control-sm grid-input-min-w" type="text" placeholder=""></td>
+
+                                                <td class="text-center"><a href="" class="grid-icon"><i class="far fa-trash-alt"></i></a></td>
+                                            </tr>
+
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-4 collapse" id="collapseExample">
+            <div class="bg-white boxshadow h-100">
+                <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-7 font-size18 dark-black">Edit History </div>
+                        <div class="col-5 text-right">
+                            <a class="text-dark font-size18" data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample"><i class="fas fa-times"></i></a>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-style text-nowrap mbp0">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                            <th>User</th>
+                                            <th>Notes</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Feb 24, 2021 11:06 PM</td>
+                                            <td>edited</td>
+                                            <td>Stephen Baltazar</td>
+                                            <td> </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Feb 24, 2021 11:06 PM</td>
+                                            <td>Approved</td>
+                                            <td>Stephen Baltazar</td>
+                                            <td> </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Feb 24, 2021 11:06 PM</td>
+                                            <td>edited</td>
+                                            <td>Stephen Baltazar</td>
+                                            <td> </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-3 text-right">
+            <button type="submit" class="btn btn-primary btn-dark" onclick="location.href='/JobFieldTickets/Index'">Back</button> <button type="submit" class="ml-2 btn btn-danger" onclick="location.href='/JobFieldTickets/Index'">Edit</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".chosen-select").chosen({
+                no_results_text: "Oops, nothing found!"
+            });
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            });
+
+
+        });
+
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        $('a[href*="#"]')
+            // Remove links that don't actually link to anything
+            .not('[href="#"]')
+            .not('[href="#0"]')
+            .click(function (event) {
+                // On-page links
+                if (
+                    location.pathname.replace(/^\//, '') == this.pathname.replace(/^\//, '') &&
+                    location.hostname == this.hostname
+                ) {
+                    // Figure out element to scroll to
+                    var target = $(this.hash);
+                    target = target.length ? target : $('[name=' + this.hash.slice(1) + ']');
+                    // Does a scroll target exist?
+                    if (target.length) {
+                        // Only prevent default if animation is actually gonna happen
+                        event.preventDefault();
+                        $('html, body').animate({
+                            scrollTop: target.offset().top
+                        }, 100, function () {
+                            // Callback after animation
+                            // Must change focus!
+                            var $target = $(target);
+                            $target.focus();
+                            if ($target.is(":focus")) { // Checking if the target was focused
+                                return false;
+                            } else {
+                                $target.attr('tabindex', '-1'); // Adding tabindex for elements not focusable
+                                $target.focus(); // Set focus again
+                            };
+                        });
+                    }
+                }
+            });
+    </script>
+}
+

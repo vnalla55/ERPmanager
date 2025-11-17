@@ -1,0 +1,37 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.AddMoreItemViewModal
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("MoreItems"))
+    {
+        <td>@Model.MItemCodeName</td>
+        <td>@Model.MItemCategoryName</td>
+        <td>@Model.MItemClassName</td>
+        <td>@Model.MGLCodeIdIncomeName</td>
+        <td>@Model.MGLCodeIdExpenseName</td>
+        <td>@Model.MItemDescription</td>
+        <td>@Model.MSerialNumber</td>
+        <td>@Model.MStockedItems</td>
+        <td>@Model.MIsCustomerRate</td>
+        <td>@Model.MIsTaxable</td>
+        <td>@Model.MStatusText</td>
+        <td class="text-center">
+            <a href="javascript:void(0)" onclick="EditMoreItem(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+            <a href="javascript:void(0)" onclick="RemoveRowItem(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.MId, new { @class = "mid" })
+        @Html.HiddenFor(p => p.MItemCodeName, new { @class = "MItemCodeName" })
+        @Html.HiddenFor(p => p.MGLCodeIdIncome, new { @class = "MGLCodeIdIncome" })
+        @Html.HiddenFor(p => p.MGLCodeIdExpense, new { @class = "MGLCodeIdExpense" })
+        @Html.HiddenFor(p => p.MItemCategoryId, new { @class = "MItemCategoryId" })
+        @Html.HiddenFor(p => p.MItemClassId, new { @class = "MItemClassId" })
+        @Html.HiddenFor(p => p.MItemDescription, new { @class = "MItemDescription" })
+        @Html.HiddenFor(p => p.MItemDescriptionTitle, new { @class = "MItemDescriptionTitle" })
+        @Html.HiddenFor(p => p.MApprovedStatus)
+        @Html.HiddenFor(p => p.Status)
+        @Html.HiddenFor(p => p.MSerialNumber)
+        @Html.HiddenFor(p => p.MStockedItems)
+        @Html.HiddenFor(p => p.MIsCustomerRate)
+        @Html.HiddenFor(p => p.MIsTaxable)
+       
+    }
+</tr>

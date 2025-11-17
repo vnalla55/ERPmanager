@@ -1,0 +1,53 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    bool isJobTicketUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+}
+@(Html.Kendo().Grid<Rogue.Common.Models.TicketDetailsOfAssetViewModel>()
+        .Name("AssetTicketDetailsGrid")
+        .Columns(columns =>
+        {
+            columns.Bound(c => c.JobTicketId).Hidden();
+            columns.Bound(c => c.ServiceDate).Width(160).Title("Service Date").ClientTemplate("#= ServiceDate ? kendo.toString(kendo.parseDate(ServiceDate), 'MM-dd-yyyy') : '' #");
+            if (isJobTicketUpdatePerm)
+            {
+                columns.Bound(c => c.JobTicketNo).Width(130).Title("Ticket #").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                               .ClientTemplate("#{ #" + "<a class='pointer' target='_blanck' href='" + Url.Action("Edit", "JobTicket", new { jobTicketId = "#= JobTicketId #", IsViewOnly = false, isListLocation = "No" }) + "' " + "" +
+                                               "" +
+                                               "> #= JobTicketNo #</a>" + "#} #").Filterable(f => f.UI("IncomeTabJobTicketNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            }
+            else
+            {
+                columns.Bound(c => c.JobTicketNo).Width(130).Title("Ticket #").Filterable(f => f.UI("IncomeTabJobTicketNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            }
+            columns.Bound(c => c.CustomerName).Width(200).Title("Customer Name").Filterable(f => f.UI("IncomeTabCustomerNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            columns.Bound(c => c.OrderedBy).Width(200).Title("Ordered By").Filterable(f => f.UI("IncomeTabOrderedByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            columns.Bound(c => c.SupervisorName).Width(200).Title("Supervisor").Filterable(f => f.UI("IncomeTabSupervisorFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            columns.Bound(c => c.LeaseLocationName).Width(200).Title("Lease Location").Filterable(f => f.UI("IncomeTabLeaseLocationFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            columns.Bound(c => c.AFENumber).Width(160).Title("AFE").Filterable(f => f.UI("IncomeTabAFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true); 
+            columns.Bound(c => c.TicketTotal).Width(160).Title("Ticket Total ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+            columns.Bound(c => c.BillingTypeName).Width(160).Title("Billing Type").Filterable(f => f.UI("IncomeTabBillingTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            columns.Bound(c => c.JobClassType).Width(160).Title("Job Type").Filterable(f => f.UI("IncomeTabClassTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        })
+        .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+        .Sortable()
+        .Scrollable()
+        .Pageable(pageable =>
+        {
+            pageable.Refresh(true);
+            pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+        })
+        .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+        .Contains("Contains")
+        .DoesNotContain("Does Not Contain")
+        .StartsWith("Starts With")
+        .EndsWith("Ends With")
+        .IsEqualTo("Is Equal To")
+        .IsNotEqualTo("Is Not Equal To")
+        )))
+        .DataSource(dataSource => dataSource.Ajax()
+        .Model(model => model.Id(p => p.JobTicketId))
+        .Read(read => read.Action("GetTicketDetailsOfAsset", "ManageAsset").Data("ReadParamAssetTicketDetails"))
+        .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+        .ServerOperation(true)
+        ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+        )

@@ -1,0 +1,140 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager |  Branch User List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .k-grid td {
+        white-space: normal;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            <a href=@Url.Action("Index","BranchLocation") class="text-danger">Branch Profiles</a> &gt;
+                            Branch Employees
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="BranchUsercolumname" name="BranchUsercolumname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnListBranchUser != null && ViewBag.CloumnListBranchUser.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnListBranchUser)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Role</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Department(s)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Branch Name</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumnBranchUser()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @*<a class="ml-1 roundbtn" href="@Url.Action("AddBranchLocation", "BranchLocation")"><i class="fas fa-plus"></i></a>*@
+            <a class="ml-1 roundbtn" href="@Url.Action("AddUser", "User",new {location="branchlocation",branchId=@ViewBag.BranchId})"><i class="fas fa-plus"></i></a>
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","BranchLocation")"><i class="fas fa-arrow-left"></i></a>
+            <input type="hidden" id="branchId" value="@ViewBag.BranchId" />
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchBrcUsrText" placeholder="Search...">
+                                    <div class="input-group-prepend"> <a href="#" onclick="SearchBrcUsr()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearBrcUsrSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                @(Html.Kendo().Grid<Rogue.Common.Models.BranchUsersViewModel>
+    ()
+    .Name("BranchUserGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.UserId).Hidden();
+        //columns.Select().Width(30);
+        //columns.Bound(c => c.Name).Title("Name");
+        columns.Bound(c => c.Name).Width("25%").Title("Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' onclick='EditRecord(\"${ UserId }\");'> #= Name #</a>" + "#} #").Filterable(f => f.UI("BranchUserNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.RoleName).Width("20%").Title("Role");
+        columns.Bound(c => c.DepartmentName).Width("20%").Title("Department(s)").Filterable(f => f.UI("BranchUserDepartmentNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.BranchName).Width("20%").Title("Branch Name").Filterable(f => f.UI("BranchUserBranchNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.UserId).Width("15%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' onclick='EditRecord(\"${ UserId }\");' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' onclick='ViewUserRecord(\"${ UserId }\");' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "<span class='grid-icon text-danger' onclick='deleteUserRecord(\"${ UserId }\");'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Scrollable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Model(model => model.Id(p => p.UserId))
+    .Read(read => read.Action("GetAllBranchUser", "BranchLocation").Data("ReadParamTransportBrcUsr"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )
+        </div>
+    </div>
+</div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/BranchLocation.js")" asp-append-version="true"></script>
+}
+

@@ -1,0 +1,258 @@
+﻿@model Rogue.Common.Models.GetSendQuoteDetailViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Create Quote &amp; Send Quote";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+
+    .table.tblBidJob td, .table.tblBidJob th {
+        border: 1px solid #dee2e6 !important;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Projects")" class="text-danger">Projects</a>  &gt;
+                            <a href="@Url.Action("Index", "Project")" class="text-danger">Bid Quotes</a>  &gt;
+                            Create &amp; Send Quote
+                        </h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index", "Project")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("CreateQuotePdf", "Project", FormMethod.Post, new { @id = "formCreateQuote" }))
+    {
+    <div class="row mt-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="row gutter-20">
+                                <div class="col-sm-4 col-md-4">
+                                    <div class="form-group position-relative">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.ProjectId)
+                                            @Html.HiddenFor(p=>p.SubTotal)
+                                                 @Html.HiddenFor(p=>p.Tax)
+                                                 @Html.HiddenFor(p=>p.Total)
+                                                 @Html.HiddenFor(p=>p.CreatedByName)
+                                                 @Html.HiddenFor(p=>p.StartingDate)
+                                                 @Html.HiddenFor(p=>p.LeaseLocationName)
+                                                 @Html.HiddenFor(p=>p.ProjectNumber)
+                                            @Html.LabelFor(p => p.CustomerName, "Customer")
+                                            @Html.TextBoxFor(p => p.CustomerName, "", new { @class = "form-control", @readonly = "readonly" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-4">
+                                    <div class="form-group position-relative">
+                                        @Html.LabelFor(p => p.CustomerEmail, "Customer Email")
+                                        @Html.TextBoxFor(p => p.CustomerEmail, "", new { @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-4">
+                                    <div class="form-group position-relative">
+                                        @Html.LabelFor(p => p.ProjectQuoteName, "Project Quote Name")
+                                        @Html.TextBoxFor(p => p.ProjectQuoteName, "", new { @class = "form-control" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row gutter-20">
+                                <div class="col-sm-4 col-md-4">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Select Quote Template </label>
+                                        <div class="clearfix">
+                                            <span class="remember-box radio tss_inq_radio">
+                                                <label>
+                                                    @Html.RadioButtonFor(model => model.IsDefaultTemplate, true) Default
+                                                </label>
+                                            </span>
+                                            <span class="remember-box radio tss_inq_radio">
+                                                <label>
+                                                    @Html.RadioButtonFor(model => model.IsDefaultTemplate, false) Without Item
+                                                </label>
+                                            </span>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-4">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Quote Date</label>
+                                        <div class="input-group" id="dtpQuoteDate">
+                                            <input type="text" value="@Model.QuoteDate" class="form-control" name="QuoteDate" id="QuoteDate">
+                                            <div class="input-group-prepend">
+                                                <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-4">
+                                    <div class="form-group position-relative">
+                                        @Html.LabelFor(p => p.Address, "Address")
+                                        @Html.TextAreaFor(p => p.Address, new { @class = "form-control", @placeholder = "", @maxlength = "250" })
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="row gutter-20">
+                                <div id="divDefault" class="col-md-12">
+                                        @{
+                                                int i = 0;
+                                                int j = 0;
+                                            }
+                                            @foreach (var bidclass in Model.BidClasses)
+                                            {
+                                                <table class="bg-white table table-bordered table-striped tblbidclasses">
+                                                    <th colspan="3">Bid Class: <span class="bidclasscstm">@bidclass.BidClass</span></th>
+                                                </table>
+                                                <div class="table-responsive">
+                                                    <table class="bg-white table table-bordered table-striped">
+                                                        <thead>
+                                                            <tr>
+                                                                <th width="60%">Bid Item</th>
+                                                                <th class="text-right" width="10%">Quantity</th>
+                                                                <th class="text-right" width="15%">Unit Price</th>
+                                                                <th class="text-right" width="15%">Total</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var bidItem in bidclass.BidItems)
+                                                            {
+                                                                <tr>
+                                                                    <td>
+                                                                         <input type="text" value="@bidItem.BidItem" class="form-control biditemcustom" /> 
+                                                                    </td>
+                                                                    <td class="text-right biditemqty">
+                                                                         <span>@bidItem.Qty</span> 
+                                                                    </td>
+                                                                    <td class="text-right biditemunitprice">
+                                                                        $ <span>@bidItem.UnitPrice.ToString("0.00")</span>
+                                                                    </td>
+                                                                    <td class="text-right biditemtotal">
+                                                                        $ <span>@bidItem.Total.ToString("0.00")</span>
+                                                                    </td>
+                                                                </tr>
+                                                                j++;
+                                                            }
+                                                            <tr>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td class="text-right">Subtotal</td>
+                                                                <td class="text-right bidclasstotal">$ <span>@bidclass.SubTotal.ToString("0.00")</span></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                 
+                                                i++;
+                                                 
+                                            }
+                                 </div>
+                                <div id="divWithoutItem" class="col-md-12" style="display:none;" >
+                                  
+                                         <div class="table-responsive">
+                                                <table class="bg-white table table-bordered table-striped" id="tblWithoutItem">
+                                                    <thead>
+                                                        <tr>
+                                                            <th width="70%">Bid Class</th>
+                                                            <th class="text-right" width="10%">Quantity</th>
+                                                            <th class="text-right" width="20%">Total</th>
+                                                            <th class="text-right d-none" width="20%" >Hidden</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @{
+                                                            int index = 0;
+                                                        }
+                                                        @foreach (var bidclass in Model.BidClasses)
+                                                        {
+                                                            <tr>
+                                                                <td>
+                                                                  @*   <input type="text" name="@Model.BidClasses[@index].BidClass" value="@bidclass.BidClass" class="form-control" /> *@
+                                                                    @Html.TextBoxFor(p=>p.BidClasses[index].BidClass,"",new {@class="form-control bidclasscustom"})
+                                                                </td>
+                                                                <td class="text-right bidclassqty">
+                                                                    @bidclass.Qty
+                                                                </td>
+                                                                <td class="text-right">
+                                                                    $ <span class="bidclasstotal">@bidclass.Total.ToString("0.00")</span> 
+                                                                </td>
+                                                                <td class="text-right bidclasstax d-none">
+                                                                    @bidclass.Tax.ToString("0.00")
+                                                                </td>
+                                                            </tr>
+                                                            index++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                          </div>
+                                   
+                                 </div>
+                                 </div>
+                                <div class="col-md-12 text-right">
+                                     <div class="row align-items-center mb-2 mt-3">
+                                            <div class="col-10 text-right">
+                                                <h4 class="font-w400 font-size16">SUBTOTAL</h4>
+                                            </div>
+                                            <div class="col-2 text-right">
+                                                <h4 class="font-w400 font-size16"><label id="lblSubTotal">$ @Model.SubTotal.ToString("0.00")</label></h4>
+                                                
+                                            </div>
+                                        </div>
+                                        <div class="row align-items-center mb-2 mt-3">
+                                            <div class="col-10 text-right">
+                                                <h4 class="font-w400 font-size16">TAX</h4>
+                                            </div>
+                                            <div class="col-2 text-right">
+                                                <h4 class="font-w400 font-size16"><label id="lblTax">$ @Model.Tax.ToString("0.00")</label></h4>
+                                            </div>
+                                        </div>
+                                        <div class="row align-items-center mb-2 mt-3">
+                                            <div class="col-10 text-right">
+                                                <h4 class="font-w400 font-size16"><b>TOTAL</b></h4>
+                                            </div>
+                                            <div class="col-2 text-right">
+                                                <h4 class="font-w400 font-size16"><label id="lblTotal">$ @Model.Total.ToString("0.00")</label></h4>
+                                            </div>
+                                        </div>
+                                 </div>
+                             
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 mt-3 text-right">
+            <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Project/Index'">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Review &amp; Submit</button>
+        </div>
+        <div style="height:80px"></div>
+    </div>
+     }
+
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/createquote.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(function () {
+                $('#dtpQuoteDate').datetimepicker({
+                format: 'MM/DD/YYYY',
+                defaultDate: new Date()
+                });
+            });
+        });
+     </Script>
+}
+

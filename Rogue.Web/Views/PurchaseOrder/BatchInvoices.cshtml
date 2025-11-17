@@ -1,0 +1,1105 @@
+﻿@model Rogue.Common.Models.POBatchInvoicesListViewModelData
+
+@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Batch Bills";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var InvPath = "";
+    var InvID = "";
+    var InvNo = "";
+    var InvStatus = -1;
+    if (Model.Data.Count() > 0)
+    {
+        InvPath = Model.Data.FirstOrDefault().InvoiceFullPath.ToString();
+        InvID = @Model.Data.FirstOrDefault().InvoiceId.ToString();
+        InvNo = @Model.Data.FirstOrDefault().InvoiceNo.ToString();
+        InvStatus = @Model.Data.FirstOrDefault().InvoiceApprovedStatus;
+    }
+
+}
+<style type="text/css">
+    .pointer {
+        cursor: pointer;
+    }
+
+    .k-pager-info {
+        display: block !important;
+    }
+
+    /*Chat Style*/
+
+    .chat {
+        margin-bottom: auto;
+    }
+
+    .card {
+        height: 550px;
+        border-radius: 15px !important;
+    }
+
+    .contacts_body {
+        padding: 0.75rem 0 !important;
+        overflow-y: auto;
+        white-space: nowrap;
+    }
+
+    .msg_card_body {
+        overflow-y: auto;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        border-bottom: 0 !important;
+    }
+
+    .card-footer {
+        border-radius: 0 0 15px 15px !important;
+        border-top: 0 !important;
+    }
+
+    .container {
+        align-content: center;
+    }
+
+    .search {
+        border-radius: 15px 0 0 15px !important;
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+    }
+
+        .search:focus {
+            box-shadow: none !important;
+            outline: 0px !important;
+        }
+
+    .type_msg {
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+        height: 60px !important;
+        overflow-y: auto;
+    }
+
+        .type_msg:focus {
+            box-shadow: none !important;
+            outline: 0px !important;
+        }
+
+    .attach_btn {
+        border-radius: 15px 0 0 15px !important;
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+        cursor: pointer;
+    }
+
+    .send_btn {
+        border-radius: 0 15px 15px 0 !important;
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+        cursor: pointer;
+    }
+
+    .search_btn {
+        border-radius: 0 15px 15px 0 !important;
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+        cursor: pointer;
+    }
+
+    .contacts {
+        list-style: none;
+        padding: 0;
+    }
+
+        .contacts li {
+            width: 100% !important;
+            padding: 5px 10px;
+            margin-bottom: 15px !important;
+        }
+
+    .active {
+        background-color: rgba(0,0,0,0.3);
+    }
+
+    .user_img {
+        height: 70px;
+        width: 70px;
+        border: 1.5px solid #f5f6fa;
+    }
+
+    .user_img_msg {
+        height: 40px;
+        width: 40px;
+        border: 1.5px solid #f5f6fa;
+    }
+
+    .img_cont {
+        position: relative;
+        height: 70px;
+        width: 70px;
+    }
+
+    .img_cont_msg {
+        height: 40px;
+        width: 40px;
+    }
+
+    .online_icon {
+        position: absolute;
+        height: 15px;
+        width: 15px;
+        background-color: #4cd137;
+        border-radius: 50%;
+        bottom: 0.2em;
+        right: 0.4em;
+        border: 1.5px solid white;
+    }
+
+    .offline {
+        background-color: #c23616 !important;
+    }
+
+    .user_info {
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-left: 15px;
+    }
+
+        .user_info span {
+            font-size: 20px;
+            color: white;
+        }
+
+        .user_info p {
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+        }
+
+    .video_cam {
+        margin-left: 50px;
+        margin-top: 5px;
+    }
+
+        .video_cam span {
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            margin-right: 20px;
+        }
+
+    .msg_cotainer {
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-left: 10px;
+        border-radius: 25px;
+        background-color: #82ccdd;
+        padding: 10px;
+        position: relative;
+    }
+
+    .msg_cotainer_send {
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-right: 10px;
+        border-radius: 25px;
+        background-color: #78e08f;
+        padding: 10px;
+        position: relative;
+    }
+
+    .msg_time {
+        position: absolute;
+        left: 0;
+        bottom: -15px;
+        color: rgba(255,255,255,0.5);
+        font-size: 10px;
+    }
+
+    .msg_time_send {
+        position: absolute;
+        right: 0;
+        bottom: -15px;
+        font-size: 10px;
+    }
+
+    .msg_head {
+        position: relative;
+    }
+
+    /* Slideshow CSS Start */
+
+    * {
+        box-sizing: border-box
+    }
+
+    /* Slideshow container */
+    .slideshow-container {
+        max-width: 1351px;
+        position: relative;
+        margin: auto;
+    }
+
+    /* Next & previous buttons */
+    .prev, .next {
+        cursor: pointer;
+        position: absolute;
+        top: 50%;
+        width: auto;
+        padding: 16px;
+        margin-top: -35px;
+        color: red;
+        font-weight: bold;
+        font-size: 45px;
+        transition: 0.6s ease;
+        border-radius: 0 3px 3px 0;
+        user-select: none;
+    }
+
+    /* Position the "next button" to the right */
+    .next {
+        right: 0;
+        border-radius: 3px 0 0 3px;
+    }
+
+        /* On hover, add a grey background color */
+        .prev:hover, .next:hover {
+            background-color: #f1f1f1;
+            color: black;
+        }
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block"> 
+                                <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                                <a href="@Url.Action("Index", "Bills")" class="text-danger">Bills</a>  &gt;
+
+                                Bills Batch # </h1> : @ViewBag.BatchNo
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="p-3">
+
+            <div class="row">
+                <div class="col-md-7">
+                    <div class="form-inline mb-2">
+                        <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                        <select id="columnamePOBatchList" name="columnamePOBatchList" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                            @if (ViewBag.CloumnPOBatchList != null && ViewBag.CloumnPOBatchList.Count > 0)
+                            {
+                                @foreach (var item in ViewBag.CloumnPOBatchList)
+                                {
+                                    if (item.IsVisible == true)
+                                    {
+                                        <option selected>@item.DisplayName</option>
+                                    }
+                                    else
+                                    {
+                                        <option>@item.DisplayName</option>
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                <option selected="">Bill #</option>
+                                <option selected="">PO #</option>
+                                <option selected="">Bill Amount ($)</option>
+                                <option selected="">Bill Date</option>
+                                <option selected="">Vendor Name</option>
+                                <option selected="">Due Date</option>
+                                <option selected="">Bill Status</option>
+
+                            }
+                        </select>
+                        <a class="btn btn-primary btn-dark ml-2" onclick="POBatchListGridSaveColumn()">Save</a>
+                    </div>
+                </div>
+                <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                    <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchfour" role="button" aria-expanded="false" aria-controls="searchfour" title="Filter"><i class="fas fa-filter"></i></a>
+                    <a class="ml-1 roundbtn" href="/bills#parentHorizontalTab4"><i class="fas fa-arrow-left" title="Back"></i></a>
+                </div>
+            </div>
+            <div class="multi-collapse collapse pb-2" id="searchfour">
+                <div class="row mt-3">
+                    <div class="col-sm-12">
+                        <div class="bg-white boxshadow p-3">
+                            <div class="row gutter-20 align-items-end">
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group mb-md-0">
+                                        <label for="exampleInputEmail1" class="">Search</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="SerchTextSendToBillList" placeholder="Search...">
+                                            <div class="input-group-prepend"> <a href="#" onclick="SearchSendToBillList()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group mb-sm-0 mb-0">
+                                        <button type="button" onclick="ClearSearchSendToBillList()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-3 mt-xl-3 mb-2">
+                @(Html.Kendo().Grid<Rogue.Common.Models.POBatchInvoiceListViewModel>
+                ()
+                .Name("BatchInvoicesListGrid")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.InvoiceId).Hidden();
+                    columns.Bound(c => c.InvoiceNo).Width("20%").Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" })); //.ClientTemplate("#{ #" + "<a class='pointer'> #= InvoiceNo #</a>" + "#} #")
+                    columns.Bound(c => c.PONo).Width("10%").Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseId #", isListlocation = "No" }) + "' " + "" +
+"" +
+"> #= PONo #</a>" + "#} #");
+                    columns.Bound(c => c.InvoiceAmount).Width("15%").Title("Bill Amount ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @class = "text-right" });
+                    columns.Bound(c => c.InvoiceDate).Width("10%").Title("Bill Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                    columns.Bound(c => c.VendorName).Width("15%").Title("Vendor Name").HeaderHtmlAttributes((new { @class = "text-left" }));
+                    columns.Bound(c => c.DueDate).Width("10%").Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                    columns.Bound(c => c.InvoiceApprovedStatus).Width("10%").Title("Bill Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>On Hold / Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==4) { #" + "<span class='badge badge-success'>Closed</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Closed By: #= InvoiceApprovedBy #'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(false).Sortable(false);
+                    columns.Bound(c => c.InvoiceId).Width("10%").Title("Action").Filterable(false).HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#{ #" + "<a class='pointer' onclick='BPrivewFileInvoice(\"${ InvoiceFullPath }\",\"${ InvoiceId }\",\"${InvoiceNo}\",\"{InvoiceApprovedStatus}\")' title='View Invoice'><i class='far fa-eye'></i></a> " + " <a class='grid-icon' class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='On Hold'><i class='far fa-times-circle'></i></a>" + "#} #");
+
+                })
+                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto; width: 100%" })
+                .Sortable()
+                .Scrollable()
+                .Pageable(pageable =>
+                {
+                    pageable.Refresh(true);
+                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                })
+                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                .Contains("Contains")
+                .DoesNotContain("Does Not Contain")
+                .StartsWith("Starts With")
+                .EndsWith("Ends With")
+                .IsEqualTo("Is Equal To")
+                .IsNotEqualTo("Is Not Equal To")
+                )))
+                .DataSource(dataSource => dataSource.Ajax()
+                .Model(model => model.Id(p => p.InvoiceId))
+                .Read(read => read.Action("GetAllPOBatchInvoices", "PurchaseOrder").Data("ReadParamTransportSendToBillList"))
+                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                .ServerOperation(true)
+                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                        )
+            </div>
+        </div>
+
+        @*@if (Model.Data.Count() > 1)
+            {
+                <div class="row pnbtn">
+                    <div class="col-12 text-center">
+                        <button class="btn btn-primary" id="prev" onclick="Prev();">Previous Invoice</button>
+                        <button class="btn btn-primary" id="next" onclick="Next();">Next Invoice</button>
+                    </div>
+                </div>
+            }*@
+
+        <div class="row">
+            <div class="col-12">
+                <div class="p-3">
+                    <div class="row gutter-20 divDocumentViewer d-none">
+                        <div class="col-md-8 col-xl-8">
+                            <div class="slideshow-container">
+                                <div class="row">
+                                    <div class="col-md-4"><h5 class="modal-title">Document Viewer</h5></div>
+                                    <div class="col-md-4 text-sm-center">
+                                        @if (Model.Data.Count() > 1)
+                                        {
+                                            <a class="btn btn-primary btn-dark btn-sm" id="prev" onclick="Prev();" title="Previous Invoice">Previous</a>
+                                            <a class="btn btn-primary btn-dark btn-sm" id="next" onclick="Next();" title="Next Invoice">Next</a>
+                                        }
+                                    </div>
+                                    <div class="col-md-4 text-sm-right text-left mt-1 mt-sm-0">
+                                        <a style="text-decoration:none;color:black;" id="invno">Bill #: @InvNo </a>
+                                        <a href="javascript:void(0);" class="btn btn-primary mr-1 btn-sm" onclick="ClosePrivewFiles()">Close</a>
+                                        <a href="javascript:void(0);" class="btn btn-danger mr-1 btn-sm" onclick="InvoiceOnHold()">On Hold</a>
+                                        <input type="hidden" id="hdninvid" />
+                                    </div>
+                                </div>
+                                <div class="row mt-1 text-center" id="documentViewer">
+                                </div>
+
+                                @if (Model.Data.Count() > 1)
+                                {
+                                    <a class="prev" onclick="Prev();" title="Previous Bill">&#10094;</a>
+                                    <a class="next" onclick="Next();" title="Next Bill">&#10095;</a>
+                                }
+                            </div>
+
+                        </div>
+                        <div class="col-md-4 col-xl-4 chat">
+                            <div class="row">
+                                <div class="col-md-6"><h5 class="modal-title">Comments</h5></div>
+                                <div class="col-md-6 text-right" id="dvstatus">
+                                    @if (InvStatus == 1)
+                                    {
+                                        <span class='badge badge-warning'>Pending</span>
+                                    }
+                                    else if (InvStatus == 0)
+                                    {
+                                        <span class='badge badge-dark'>Draft</span>
+                                    }
+                                    else if (InvStatus == 2)
+                                    {
+                                        <span class='badge badge-success'>Approved</span>
+                                    }
+                                    else if (InvStatus == 3)
+                                    {
+                                        <span class='badge badge-danger'>On Hold / Rejected</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="card">
+
+                                <div class="card-body msg_card_body">
+                                    @*@foreach (var icitem in Model.InvocieCommentsList.Where(x => x.InvoiceId == item.InvoiceId).OrderBy(p => p.CommentDate).ToList())
+                                        {
+                                            if (!icitem.IsCommentFromAdminPanel)
+                                            {
+                                                <div class="d-flex justify-content-start mb-4">
+                                                    <div class="msg_cotainer">
+                                                        <span><b>@icitem.CommentedBy (Vendor)</b></span> <br />
+                                                        @icitem.Comments <br />
+                                                        <span class="msg_time_send"><b>@icitem.CommentDate.ToString("hh:mm tt")</b></span>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex justify-content-end mb-4">
+                                                    <div class="msg_cotainer_send">
+                                                        <span><b> @icitem.CommentedBy (Admin)</b></span><br />
+                                                        @icitem.Comments<br />
+                                                        <span class="msg_time_send"><b>@icitem.CommentDate.ToString("hh:mm tt")</b></span>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }*@
+                                </div>
+
+                                <div class="card-footer">
+                                    @using (Html.BeginForm("SaveBatchInvComment", "PurchaseOrder", FormMethod.Post, new { @id = "formBAddComments", enctype = "multipart/form-data" }))
+                                    {
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label for="exampleInputEmail1">Select User Type</label>
+                                                <input type="hidden" name="InvoiceId" id="InvoiceId" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <select class="form-control" id="UserViewType" name="UserViewType">
+                                                    <option selected value="0">All</option>
+                                                    <option value="1">Employee</option>
+                                                    <option value="2">Vendor</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-md-9 col-sm-8">
+                                                <textarea maxlength="500" rows="4" id="Comment" name="Comment" class="form-control" placeholder="Type your Comment..."></textarea>
+                                            </div>
+                                            <div class="col-md-3 col-sm-4">
+                                                <button type="submit" class="ml-2 btn btn-danger btn-sm" style="margin-bottom: -4.5rem !important;">Submit</button>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="modal-commons">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="ModalReason"></h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <input type="hidden" id="Invid" name="id" value="" />
+                        <input type="hidden" id="statusid" name="statusid" value="" />
+                        <label for="txtReason">Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReason" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnDone">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script type="text/javascript">
+        var Current = 0;
+        var data ="";
+        
+        setTimeout('gridSetRowColor()', 1500);
+        $(document).ready(function () {
+         
+
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+
+            $(document).on("change", "#columnamePOBatchList", function (e) {
+                var grid = $("#BatchInvoicesListGrid").data("kendoGrid");
+                var ColumnName = $("#columnamePOBatchList").val();
+                if (findValueInArray("Bill #", ColumnName)) {
+                    grid.showColumn("InvoiceNo");
+                }
+                else {
+                    grid.hideColumn("InvoiceNo");
+                }
+                if (findValueInArray("PO #", ColumnName)) {
+                    grid.showColumn("PONo");
+                }
+                else {
+                    grid.hideColumn("PONo");
+                }
+                if (findValueInArray("Bill Amount ($)", ColumnName)) {
+                    grid.showColumn("InvoiceAmount");
+                }
+                else {
+                    grid.hideColumn("InvoiceAmount");
+                }
+                if (findValueInArray("Bill Date", ColumnName)) {
+                    grid.showColumn("InvoiceDate");
+                }
+                else {
+                    grid.hideColumn("InvoiceDate");
+                }
+                if (findValueInArray("Vendor Name", ColumnName)) {
+                    grid.showColumn("VendorName");
+                }
+                else {
+                    grid.hideColumn("VendorName");
+                }
+                if (findValueInArray("Due Date", ColumnName)) {
+                    grid.showColumn("DueDate");
+                }
+                else {
+                    grid.hideColumn("DueDate");
+                }
+                if (findValueInArray("Bill Status", ColumnName)) {
+                    grid.showColumn("InvoiceApprovedStatus");
+                }
+                else {
+                    grid.hideColumn("InvoiceApprovedStatus");
+                }
+            })
+
+            POGridLoadHideColumn('BatchInvoicesListGrid');
+
+            var path = '@InvPath';
+            var invId = '@InvID';
+            var InvNo = '@InvNo';
+
+            if (path != "" && invId != "") {
+                BPrivewFileInvoice(path, invId,InvNo,-1)
+            }
+            $(document).on("submit", "#formBAddComments", function (e) {
+                BCommentValidation();
+                e.preventDefault();
+                var form = $(this);
+                form.ajaxSubmit({
+                    beforeSubmit: function () {
+                        if (!form.valid()) {
+                            return false;
+                        }
+                        else {
+                            return true;
+                        }
+                    },
+                    success: function (res) {
+                        if (res.Code == 200) {
+                            var currentDate = new Date();
+
+                            // Format the date as "MM-dd-yyyy hh:mm tt"
+                            var formattedDate = ("0" + (currentDate.getMonth() + 1)).slice(-2) + "-" +
+                                ("0" + currentDate.getDate()).slice(-2) + "-" +
+                                currentDate.getFullYear() + " " +
+                                ("0" + (currentDate.getHours() % 12 || 12)).slice(-2) + ":" +
+                                ("0" + currentDate.getMinutes()).slice(-2) + " " +
+                                (currentDate.getHours() >= 12 ? "PM" : "AM");
+                            var html = '<div class="d-flex justify-content-end mb-4"><div class="msg_cotainer_send"><span><b>You</b></span><br>' + $("#Comment").val() + '<br><span style="width: 100px;" class="msg_time_send"><b>' + formattedDate + '</b></span></div></div>'
+                            $("#Comment").val('');
+                            $(".msg_card_body").append(html);
+                            toastr.success(res.Message, "Success");
+                        } else {
+                            toastr.error(res.Message, "Error");
+                        }
+                    },
+                    Errors: function () {
+                        toastr.error("Server get error response.", "Error");
+                    }
+                });
+                return false;
+            });
+
+            $(".divs .InvData").each(function (e) {
+                if (e != 0)
+                    $(this).hide();
+            });
+
+        });
+
+        function gridSetRowColor() {
+            var entityGrid = $("#BatchInvoicesListGrid").data("kendoGrid");
+            data = entityGrid.dataSource.data();
+            $.each(data, function (i, row) {
+                if (row.InvoiceId == data[0].InvoiceId)
+                    $('tr[data-uid="' + row.uid + '"] ').css("background-color", "#ceecce");
+            });
+        }
+
+        function Prev() {
+            var entityGrid = $("#BatchInvoicesListGrid").data("kendoGrid");
+            data = entityGrid.dataSource.data();
+
+            if (Current == 0) {
+                Current = data.length - 1;
+            }
+            else {
+                Current--;
+            }
+            var fdata = data[Current];
+
+            //$.each(data, function (i, row) {
+            //    if (row.InvoiceId == fdata.InvoiceId)
+            //        $('tr[data-uid="' + row.uid + '"] ').css("background-color", "#ceecce");
+            //    else
+            //        $('tr[data-uid="' + row.uid + '"] ').css("background-color", "");
+            //});
+
+              BPrivewFileInvoice(fdata.InvoiceFullPath, fdata.InvoiceId, fdata.InvoiceNo, fdata.InvoiceApprovedStatus);
+        }
+
+        function Next() {
+            var entityGrid = $("#BatchInvoicesListGrid").data("kendoGrid");
+            data = entityGrid.dataSource.data();
+
+            if (Current == data.length - 1){
+                Current = 0}
+            else{
+                Current++;
+            }
+            var fdata = data[Current];
+
+            //$.each(data, function (i, row) {
+            //    if (row.InvoiceId == fdata.InvoiceId)
+            //        $('tr[data-uid="' + row.uid + '"] ').css("background-color", "#ceecce");
+            //    else
+            //        $('tr[data-uid="' + row.uid + '"] ').css("background-color", "");
+            // });
+
+            BPrivewFileInvoice(fdata.InvoiceFullPath, fdata.InvoiceId, fdata.InvoiceNo, fdata.InvoiceApprovedStatus);
+        }
+
+        function ReadParamTransportSendToBillList() {
+            var SearchText = document.getElementById('SerchTextSendToBillList').value;
+            var BatchId = '@ViewBag.BatchId';
+            return {
+                SearchText: SearchText,
+                batchId: BatchId,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+
+        $("#SerchTextSendToBillList").keypress(function (event) {
+            if (event.which == 13) {
+                SearchSendToBillList();
+            }
+        });
+
+        function SearchSendToBillList() {
+            if (document.getElementById('SerchTextSendToBillList').value != null && document.getElementById('SerchTextSendToBillList').value.trim() != '') {
+                $("#BatchInvoicesListGrid").data("kendoGrid").dataSource.page(1);
+            }
+        }
+
+        function ClearSearchSendToBillList() {
+            $("#SerchTextSendToBillList").val('');
+            ClearAllFilters("BatchInvoicesListGrid");
+        }
+
+        function ClearAllFilters(gridName) {
+            if ($("form.k-filter-menu button[type='reset']").length > 0) {
+                $("form.k-filter-menu button[type='reset']").trigger("click");
+            } else if (gridName != undefined && gridName != null && gridName != '') {
+                //$("#" + gridName).data("kendoGrid").dataSource.read();
+                if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+                    $("#" + gridName).data("kendoGrid").dataSource.page(1);
+                } else {
+                    $("#" + gridName).data("kendoGrid").dataSource.read();
+                }
+            }
+        }
+
+        $("#columnamePOBatchList").selectpicker({
+            liveSearch: true
+        });
+
+        function POBatchListGridSaveColumn() {
+            var grid = $("#BatchInvoicesListGrid").data("kendoGrid");
+            var columns = grid.columns;
+
+            var arr = new Array();
+
+            //for (var i = 0; i < columns.length; ++i) {
+            //    var data = {};
+            //    if (columns[i].hidden) {
+            //        data.ColumnName = columns[i].field;
+            //        data.DisplayName = columns[i].title;
+            //        data.IsVisible = false;
+            //        if (data.ColumnName == 'InvoiceId' || data.ColumnName =="PurchaseId") {
+            //        }
+            //        else
+            //            arr.push(data);
+
+            //    } else {
+            //        data.ColumnName = columns[i].field;
+            //        data.DisplayName = columns[i].title;
+            //        data.IsVisible = true;
+            //        if (data.ColumnName == 'InvoiceId' || data.ColumnName == "PurchaseId") {
+            //        }
+            //        else
+            //            arr.push(data);
+            //    }
+            //}
+            var i = 0;
+            $(".inner li").each(function () {
+                var data = {};
+                i++;
+                let obj = columns.find(x => x.title === $(this).find('span').text());
+
+                if ($(this).hasClass('selected')) {
+                    data.ColumnName = obj.field;
+                    data.DisplayName = $(this).find('span').text();
+                    data.IsVisible = true;
+                    data.SortOrder = i;
+                    arr.push(data);
+                } else {
+                    data.ColumnName = obj.field;
+                    data.DisplayName = $(this).find('span').text();
+                    data.IsVisible = false;
+                    data.SortOrder = i;
+                    arr.push(data);
+                }
+            });
+            if (arr.length > 0) {
+                var _url = '/PurchaseOrder/SavePOBatchInvoiceListGridColumnDynamic';
+                $.ajax({
+                    url: _url,
+                    type: "POST",
+                    data: { columnList: arr },
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success("Grid Column save sucessfully.", "Success");
+                            location.reload();
+                        } else {
+                            toastr.error("Internal Server Error", "Error");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Internal Server Error", "Error");
+                    }
+                });
+            } else {
+                toastr.info("Please select Setup Columns.", "Info");
+            }
+        }
+
+        function POGridLoadHideColumn(kendoGridName) {
+            var _url = '/PurchaseOrder/GetGridColumnDynamic';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                data: { gridName: 'BatchInvoices' },
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response, Status, xhr) {
+                    if (response.Code == 200 && response.Data != null) {
+                        response.Data.forEach(function (item) {
+                            //var grid = $("#POListGrid").data("kendoGrid");
+                            var grid = $('#' + kendoGridName).data("kendoGrid");
+                            if (grid != undefined) {
+                                var ColumnName = item.ColumnName;
+                                if (item.IsVisible) {
+                                    grid.showColumn(ColumnName);
+                                } else {
+                                    grid.hideColumn(ColumnName);
+                                }
+                            }
+                        });
+                        var newOrder = response.Data;
+                        var grid = $('#' + kendoGridName).data("kendoGrid");
+
+                        for (var i = 0; i < newOrder.length; i++) {
+                            var field = newOrder[i];
+                            if (grid != undefined) {
+                                $(grid.columns).each(function () {
+                                    if (this.field === field.ColumnName) {
+                                        grid.reorderColumn(i, this);
+                                    }
+                                });
+                            }
+                        }
+                    }
+                },
+                error: function () {
+                }
+            });
+        }
+
+        //function findValueInArray(value, arr) {
+        //    for (var i = 0; i < arr.length; i++) {
+        //        var name = arr[i];
+        //        if (name == value) {
+        //            return true;
+        //        }
+        //    }
+        //    return false;
+        //}
+
+        function ClosePrivewFiles() {
+            $(".divDocumentViewer").addClass("d-none");
+        }
+
+        function BPrivewFileInvoice(file, id, invno, status) {
+            var entityGrid = $("#BatchInvoicesListGrid").data("kendoGrid");
+            data = entityGrid.dataSource.data();
+            $.each(data, function (i, row) {
+                if (row.InvoiceId == id)
+                    $('tr[data-uid="' + row.uid + '"] ').css("background-color", "#ceecce");
+                else
+                    $('tr[data-uid="' + row.uid + '"] ').css("background-color", "");
+            });
+
+            $('#InvoiceId').val(id);
+            $('#invno').text('Bill #: ' + invno);
+            if (status == 1) {
+                $('#dvstatus').html("<span class='badge badge-warning'>Pending</span>");
+            } else if (status == 2) {
+                $('#dvstatus').html("<span class='badge badge-success'>Approved</span>");
+            }
+            else if (status == 3) {
+                $('#dvstatus').html("<span class='badge badge-danger'>On Hold / Rejected</span>");
+            }
+            else if (status == 4) {
+                $('#dvstatus').html("<span class='badge badge-success'>Closed</span>");
+            }
+            else if (status == 0) {
+                $('#dvstatus').html("<span class='badge badge-dark'>Draft</span>");
+            }
+
+            var _url = '/PurchaseOrder/GetInvoiceComment';
+            $.ajax({
+                url: _url,
+                type: 'POST',
+                data: { id: id },
+                success: function (result) {
+
+                    $(".card-footer #InvoiceId").val(id);
+                    $(".msg_card_body").html('');
+                    $(".msg_card_body").html(result);
+
+                    var documentType = 'type="application/pdf"';
+                    var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+                    if (isSafari) {
+                        documentType = '';
+                    }
+
+                    var html = '<div class="col-md-12">' +
+                        '<div class="col-12" >' +
+                        '<div class="row gutter-20">' +
+                        '<iframe id="embedJobsheet" src="" ' + documentType + ' frameBorder="0" scrolling="auto" style="height:750px;width:100%;"/>' +
+                        '</div></div></div>'
+                    if (file != undefined && file != '') {
+                        $("#documentViewer").html('');
+                        $("#documentViewer").html(html);
+                        $("#documentViewer iframe").attr('src', '');
+                        $("#documentViewer iframe").attr('src', file + "#navpanes=0");
+                    }
+                    //var html = '<div class="col-md-12">' +
+                    //    '<div class="col-12">' +
+                    //    '<div class="row gutter-20">' +
+                    //    '<object id="embedJobsheet" data="" ' + documentType + ' type="application/pdf" frameBorder="0" scrolling="auto" style="height:750px;width:100%;">' +
+                    //    '  <p>Your browser does not support PDFs. <a href="' + file + '">Download the PDF</a>.</p>' +
+                    //    '</object>' +
+                    //    '</div>' +
+                    //    '</div>' +
+                    //    '</div>';
+
+                    //if (file != undefined && file != '') {
+                    //    $("#documentViewer").html(''); // Clear existing content
+                    //    $("#documentViewer").html(html); // Set new content with the object tag
+                    //    $("#documentViewer object").attr('data', file + "#navpanes=0"); // Set the file path in the object tag
+                    //}
+                    //LoadPdfFromUrl(file);
+                    $(".divDocumentViewer").removeClass("d-none");
+                },
+                error: function (jqXHR) {
+                },
+                complete: function (jqXHR, status) {
+                }
+            });
+        }
+
+        function LoadPdfFromUrl(url) {
+            pdfjsLib.getDocument(url).promise.then(function (pdfDoc_) {
+                pdfDoc = pdfDoc_;
+
+                var pdf_container = document.getElementById("documentViewer");
+                pdf_container.style.display = "block";
+                pdf_container.innerHTML = "";
+
+                for (var i = 1; i <= pdfDoc.numPages; i++) {
+                    RenderPage(pdf_container, i);
+                }
+            });
+        };
+        function RenderPage(pdf_container, num) {
+            pdfDoc.getPage(num).then(function (page) {
+                var canvas = document.createElement('canvas');
+                canvas.id = 'pdf-' + num;
+                ctx = canvas.getContext('2d');
+                pdf_container.appendChild(canvas);
+
+                var spacer = document.createElement("div");
+                spacer.style.height = "20px";
+                pdf_container.appendChild(spacer);
+
+                var viewport = page.getViewport({ scale: scale });
+                canvas.height = resolution * viewport.height;
+                canvas.width = resolution * viewport.width;
+
+                var renderContext = {
+                    canvasContext: ctx,
+                    viewport: viewport,
+                    transform: [resolution, 0, 0, resolution, 0, 0]
+                };
+
+                page.render(renderContext);
+            });
+        };
+
+        function BCommentValidation() {
+            $("#formBAddComments").validate({
+                rules: {
+                    Comment: { required: true }
+                },
+                highlight: function (element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function (element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+        }
+
+        function InvoiceReject(Id) {
+            if (!confirm('Are you sure you want to put this bill on hold?')) {
+                return;
+            }
+            else {
+                $("#modal-commons").modal('show');
+                $("#modal-commons #Invid").val(Id);
+                $("#modal-commons #statusid").val(3)
+                $("#modal-commons #lblReason").text("On Hold Reason")
+                $("#modal-commons .modal-title").text("On Hold Reason");
+                return;
+            }
+        }
+
+        function InvoiceOnHold() {
+            if (!confirm('Are you sure you want to put this bill on hold?')) {
+                return;
+            }
+            else {
+               var invid= $('#InvoiceId').val();
+                $("#modal-commons").modal('show');
+                $("#modal-commons #Invid").val(invid);
+                $("#modal-commons #statusid").val(3)
+                $("#modal-commons #lblReason").text("On Hold Reason")
+                $("#modal-commons .modal-title").text("On Hold Reason");
+                return;
+            }
+        }
+
+        $(document).on("click", "#btnDone", function (e) {
+            var txtReason = $("#modal-commons #txtReason").val();
+            var status = parseInt($("#modal-commons #statusid").val());
+            if (status == 3) {
+                if (txtReason == "" || txtReason == undefined || txtReason == null) {
+                    toastr.info("Please enter on hold reason.", "Validation");
+                    return false;
+                }
+            }
+
+            var Id = $("#Invid").val();
+            var _url = '/PurchaseOrder/InvoiceApproveReject';
+            $.ajax({
+                url: _url,
+                type: 'POST',
+                dataType: 'json',
+                data: { id: Id, status: status, reason: txtReason },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        toastr.success(res.Message, "Success");
+                        location.reload();
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                }, or: function (err) {
+                    toastr.error(err, "Error");
+                }
+            });
+            $("#modal-commons").modal('hide');
+        });
+
+    </script>
+}

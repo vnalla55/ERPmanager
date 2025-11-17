@@ -1,0 +1,105 @@
+﻿@model Rogue.Common.Models.EmployeeTitleViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Employee Title";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            <a href="@Url.Action("Index","ManageEmployees")" class="text-danger">Employees Titles List</a> &gt;
+                            View Employee Title
+                        </h1>
+                        <span>&nbsp;&nbsp; : @Model.EmployeeTitleName </span>
+                        @Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","ManageEmployees") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("Views", "ManageEmployees", FormMethod.Post, new { @id = "formManageEmployees", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.EmployeeTitleId)
+                                            @Html.LabelFor(p => p.EmployeeTitleName, "Title")
+                                            @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-3 col-md-3 col-lg-2 col-xl-2">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Supervisor</label>
+                                            <div class="clearfix">
+                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                    <label class="btn btn-outline-dark active">
+                                                        @*<input type="radio" value="@Model.IsReleaseOption" name="IsReleaseOption" id="IsReleaseOption"> Yes*@
+                                                        @Html.RadioButtonFor(model => model.IsSupervisor, true) Yes
+                                                    </label>
+                                                    <label class="btn  btn-outline-dark">
+                                                        @*<input type="radio" value="@Model.IsReleaseOption" name="IsReleaseOption" id="IsReleaseOption"> No*@
+                                                        @Html.RadioButtonFor(model => model.IsSupervisor, false) No
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @*<div class="col-sm-5 col-md-4">
+                                <div class="form-group position-relative">
+                                <label for="">Select Supervisor</label>
+                                <select class="form-control">
+                                <option selected="" value="Select Supervisor">Select Supervisor</option>
+                                <option value="Bob">Bob</option>
+                                <option value="Alex">Alex</option>
+                                <option value="Albert">Albert</option>
+                                </select>
+                                </div>
+                                </div>*@
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ManageEmployees/Index'">Cancel</button>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var f = document.forms['formManageEmployees'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+
+        });
+    </script>
+}
+
+

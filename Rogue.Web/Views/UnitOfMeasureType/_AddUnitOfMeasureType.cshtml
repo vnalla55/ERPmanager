@@ -1,0 +1,23 @@
+﻿@model Rogue.Common.Models.UnitOfMeasureTypeViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "UnitOfMeasureType", FormMethod.Post, new { @id = "formUnitOfMeasureType" }))
+{
+    <div class="col-md-12 mb-3">
+        <span>@Model.MeasureTypeName</span>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.MeasureTypeId)
+            <label for=@Model.MeasureTypeName>Measure Type Name <samp class="text-danger">*</samp></label>
+            @Html.TextBoxFor(p => p.MeasureTypeName, "", new { @class = "form-control", @maxlength = "250" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

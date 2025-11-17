@@ -1,0 +1,282 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.UserCommissionBonusViewModel
+
+@using (Html.BeginCollectionItem("UserCommissionBonusModel"))
+{
+    <div class="col-12">
+        <div class="table-responsive">
+            <table class="table table-bordered table-style text-nowrap mbp0">
+                <thead>
+                    <tr>
+                        <th>Pay Type</th>
+                        <th>Pay Rate</th>
+                        <th>Select Pay Rule</th>
+                        <th>Option 1</th>
+                        <th>Option 2</th>
+                        <th>Option 3</th>
+                        <th>Option 4</th>
+                        <th>Option 5</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        @Html.HiddenFor(x => x.Id)
+                        @Html.HiddenFor(x => x.UserId)
+                        <td>
+                            <label> Commisssion </label>  <br />
+                            @Html.RadioButtonFor(x => x.PayType, (int)PayrollEnums.CommitionBonusPayType.Percetage, new { @class = "PayType_" + Model.Flag }) % <br />
+                            @Html.RadioButtonFor(x => x.PayType, (int)PayrollEnums.CommitionBonusPayType.FlatRate, new { @class = "PayType_" + Model.Flag }) Flat Rate
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(p => p.PayRate, new { @class = "form-control PayRate_"+Model.Flag, @placeholder = "$" })
+                        </td>
+                        <td>
+                            @Html.RadioButtonFor(x => x.PayRuleType, (int)PayrollEnums.CommitionBonusPayRule.TotalInvoicePrice,new {@class= "TotalInvoicePrice" }) Total invoice Price
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option1IsCustomerOrAll)
+                            @Html.LabelFor(p => p.Options1CustomersIds, "Select Customer or all") <br />
+                            <select id="Options1CustomersIds" multiple="multiple" class="chosen-select-no-results form-control col-md-4" name="Options1CustomersIds">
+                                @if (Model.ListOfCustomer != null)
+                                {
+                                    foreach (var item in Model.ListOfCustomer)
+                                    {
+                                        if (item.Text != null)
+                                        {
+                                            if (item.Selected)
+                                            {
+                                                <option value="@item.Value" selected="selected">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.Value">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option2IsInvoiceBilledOutOn) Invoices that they are <br />billed out on
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option3IsCustomerRepresentative) <label>Select Customer Rep.</label> <br />
+                            <select id="Options3CustomerRepresentativesIds" multiple="multiple" class="chosen-select-no-results form-control col-md-4" name="Options3CustomerRepresentativesIds">
+                                @if (Model.ListOfCustomerOrVendor != null)
+                                {
+                                    foreach (var item in Model.ListOfCustomerOrVendor)
+                                    {
+                                        if (item.Text != null)
+                                        {
+                                            if (item.Selected)
+                                            {
+                                                <option value="@item.Value" selected="selected">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.Value">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option2IsInvoiceBilledOutOn) Not to Exceed <br />
+                            @Html.TextBoxFor(p => p.Option4Rate, new { @class = "form-control", @placeholder = "$" }) <br />
+
+                            <select class="form-control" asp-for="Option4CommissionFrequencyId" asp-items="@(new SelectList(Model.CommissionFreqTypes, "Value", "Name"))"><option value="">- Commission Freq. -</option></select>
+                            <select class="form-control" asp-for="Option4PayFrequencyId" asp-items="@(new SelectList(Model.PayFreqTypes, "Value", "Name"))"><option value="">- Pay Freq. -</option></select>
+
+                        </td>
+                        <td>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td>
+                            @Html.RadioButtonFor(x => x.PayRuleType, (int)PayrollEnums.CommitionBonusPayRule.ByItem, new { @class = "ByItem" }) By Item <br />
+                            @Html.CheckBoxFor(x => x.IsSelectItem) Select Item (Multiselect) <br />
+
+                            @*@Html.ListBoxFor(x => x.ItemIds, Model.ListOfItem, new { @class = "chosen-select-no-results form-control col-md-4" })*@
+                            <br />
+                            <select id="ItemIds" multiple="multiple" class="chosen-select-no-results form-control col-md-4" name="ItemIds">
+                                @if (Model.ListOfItem != null)
+                                {
+                                    foreach (var item in Model.ListOfItem)
+                                    {
+                                        if (item.Text != null)
+                                        {
+                                            if (item.Selected)
+                                            {
+                                                <option value="@item.Value" selected="selected">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.Value">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option1IsCustomerOrAll) <label>Select Customer or all </label><br />
+                            <select id="Options1CustomersIds" multiple="multiple" class="chosen-select-no-results form-control col-md-4" name="Options1CustomersIds" tabindex="11">
+                                    @if (Model.ListOfCustomer != null)
+                                    {
+                                        foreach (var item in Model.ListOfCustomer)
+                                        {
+                                            if (item.Text != null)
+                                            {
+                                                if (item.Selected)
+                                                {
+                                                    <option value="@item.Value" selected="selected">
+                                                        @item.Text
+                                                    </option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@item.Value">
+                                                        @item.Text
+                                                    </option>
+                                                }
+                                            }
+                                        }
+                                    }
+                                </select>
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option2IsPOorAsset) Select PO or Asset <br />
+                            @Html.RadioButtonFor(x => x.Option2POorAsset, (int)PayrollEnums.CommitionBonusPOorAsset.PO) PO <br />
+                            @Html.RadioButtonFor(x => x.Option2POorAsset, (int)PayrollEnums.CommitionBonusPOorAsset.Asset) Asset
+
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option3IsInvoiceBilledOutOn) Invoices that they are <br /> billed out on
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option4IsCustomerRepresentative) Select Customer rep <br />
+                            <select id="Options4CustomerRepresentativesIds" multiple="multiple" class="chosen-select-no-results form-control col-md-4" name="Options4CustomerRepresentativesIds">
+                                @if (Model.ListOfCustomerOrVendor != null)
+                                {
+                                    foreach (var item in Model.ListOfCustomerOrVendor)
+                                    {
+                                        if (item.Text != null)
+                                        {
+                                            if (item.Selected)
+                                            {
+                                                <option value="@item.Value" selected="selected">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.Value">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option5IsNotToExceed) Not to Exceed <br />
+                            @Html.TextBoxFor(p => p.Option5Rate, new { @class = "form-control", @placeholder = "$" }) <br />
+                            <select class="form-control" asp-for="Option5CommissionFrequencyId" asp-items="@(new SelectList(Model.CommissionFreqTypes, "Value", "Name"))"><option value="">- Commis. Freq. -</option></select>
+                            <select class="form-control" asp-for="Option5PayFrequencyId" asp-items="@(new SelectList(Model.PayFreqTypes, "Value", "Name"))"><option value="">- Pay Freq. -</option></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td>
+                            @Html.RadioButtonFor(x => x.PayRuleType, (int)PayrollEnums.CommitionBonusPayRule.ProfitMargin, new { @class = "ProfitMargin" }) Profit Margin
+                        </td>
+                        <td>
+                            <label>% over profit margin to get commission</label>
+                            @Html.TextBoxFor(p => p.Option1ProfitMarginPer, new { @class = "form-control", @placeholder = "$" })
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option2IsCustomerOrAll) <label>Select Customer or all </label><br />
+                            @Html.HiddenFor(x=>x.Option1CustomerIds, new { @id = "opt1CustIds" })
+                            <select id="Options2CustomersIds" multiple="multiple" class="chosen-select-no-results form-control col-md-4" name="Options2CustomersIds">
+                                @if (Model.ListOfCustomer != null)
+                                {
+                                    foreach (var item in Model.ListOfCustomer)
+                                    {
+                                        if (item.Text != null)
+                                        {
+                                            if (item.Selected)
+                                            {
+                                                <option value="@item.Value" selected="selected">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.Value">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option3IsInvoiceBilledOutOn) Invoices that they are <br /> billed out on
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option4IsCustomerRepresentative) Select Customer rep <br />
+                            <select id="Options4CustomerRepresentativesIds" multiple="multiple" class="chosen-select-no-results form-control col-md-4" name="Options4CustomerRepresentativesIds">
+                                @if (Model.ListOfCustomerOrVendor != null)
+                                {
+                                    foreach (var item in Model.ListOfCustomerOrVendor)
+                                    {
+                                        if (item.Text != null)
+                                        {
+                                            if (item.Selected)
+                                            {
+                                                <option value="@item.Value" selected="selected">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.Value">
+                                                    @item.Text
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.Option5IsNotToExceed) Not to Exceed <br />
+                            @Html.TextBoxFor(p => p.Option5Rate, new { @class = "form-control", @placeholder = "$" }) <br />
+                            <select class="form-control" asp-for="Option5CommissionFrequencyId" asp-items="@(new SelectList(Model.CommissionFreqTypes, "Value", "Name"))"><option value="">- Commis. Freq. -</option></select>
+                            <select class="form-control" asp-for="Option5PayFrequencyId" asp-items="@(new SelectList(Model.PayFreqTypes, "Value", "Name"))"><option value="">- Pay Freq. -</option></select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+}

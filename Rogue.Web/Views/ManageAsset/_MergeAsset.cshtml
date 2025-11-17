@@ -1,0 +1,84 @@
+﻿@using Kendo.Mvc.UI;
+<div class="row align-items-center mb-2">
+    <div class="col-7">
+        <input checked="checked" id="IsTransactAsAwhole" name="IsTransactAsAwhole" type="checkbox" value="true" />
+        <label for="IsTransactAsAwhole" class="">Transact as a whole</label>
+        <h6>Select this checkbox to indicate that this asset and its linking assets should be audited/check-out/checked-in, etc., as a group.</h6>
+    </div>
+    <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchten" role="button" aria-expanded="false" aria-controls="searchten" title="Filter"><i class="fas fa-filter"></i></a>
+        <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnMergeParentAsset" onclick="location.href='#'">Merge Parent Asset</button>
+        <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnMergeChildAsset" onclick="location.href='#'">Merge Child Asset</button>
+    </div>
+</div>
+<div class="multi-collapse collapse pb-2" id="searchten">
+    <div class="row gutter-20 align-items-end mb-1">
+        <div class="col-sm-6 col-md-3">
+            <div class="form-group mb-md-0">
+                <label for="exampleInputEmail1" class="">Search</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="SearchMergeText" placeholder="Search...">
+                    <div class="input-group-prepend"> <a href="#" onclick="SearchMerge()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="form-group mb-sm-0 mb-0">
+                <button type="button" onclick="ClearMergeSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+            </div>
+        </div>
+    </div>
+</div>
+@*1 -> Id=123
+
+    2 -> Id=345
+
+    if(ids[i].id==hid)
+    {
+        if(Ids[i].Relation=="Child")
+        {
+            Both Button Hide
+        }
+        else
+        {
+            Display only Child Button
+        }
+    }
+
+    hid=123*@
+
+@(Html.Kendo().Grid<Rogue.Common.Models.MergeAssetViewModel>
+    ()
+    .Name("ManageMergeAssetGrid")
+    .Events(eve=>eve.DataBound("onDataBound"))
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.AssignAssetId).Width(150).Title(" ").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsCurrentRecord) { # This asset>>  #} else { #  #} #").Filterable(false).Sortable(false);
+        columns.Bound(c => c.AssetName).Width(150);
+        columns.Bound(c => c.Relation).Width(150);
+        columns.Bound(c => c.AssignAssetNo).Width(150).Title("Asset Tag ID");
+        columns.Bound(c => c.Description).Width(150);
+        columns.Bound(u => u.AssignAssetId).Width(150).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsCurrentRecord){# #} else {#<a class='grid-icon pointer' onclick='UnlinkAsset(\"${ AssignAssetId }\");'>Unlink</a>#}#").Filterable(false).Sortable(false);
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Scrollable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Read(read => read.Action("GetEditMergedAssetList", "ManageAsset").Data("ReadParamMergeAssetTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )

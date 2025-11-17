@@ -1,0 +1,238 @@
+# SoloManager .NET 6 Deployment Pipeline
+# Deploys to NEW SoloManager-Net6 environment (separate from existing dev/prod/stag)
+# Target Sites: net6-api.solo-manager.com and net6-portal.solo-manager.com
+# MANUAL TRIGGER ONLY - no automatic triggers to avoid conflicts with existing pipelines
+
+trigger: none  # Manual trigger only
+
+pr: none
+
+pool:
+  name: 'Solomanager Web Server'  # Self-hosted agent pool on Web VM
+
+variables:
+  buildConfiguration: 'Release'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_NOLOGO: 1
+  deployEnvironment: 'SoloManager-Net6'
+  apiSiteName: 'net6-api.solo-manager.com'
+  portalSiteName: 'net6-portal.solo-manager.com'
+
+steps:
+- checkout: self
+  displayName: 'Checkout .NET 6 code'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Display dotnet info'
+  inputs:
+    command: 'custom'
+    custom: '--info'
+
+- task: PowerShell@2
+  displayName: 'Configure Telerik NuGet feed'
+  env:
+    TELERIK_KEY: $(TELERIK_NUGET_KEY)
+  inputs:
+    targetType: 'inline'
+    script: |
+      Write-Host "Configuring Telerik NuGet feed..."
+      if ([string]::IsNullOrEmpty($env:TELERIK_KEY)) {
+        Write-Error "TELERIK_NUGET_KEY is not set!"
+        exit 1
+      }
+      Write-Host "Telerik key is set (length: $($env:TELERIK_KEY.Length) characters)"
+
+      if (Test-Path nuget.config) {
+        dotnet nuget remove source Telerik --configfile nuget.config 2>$null | Out-Null
+        dotnet nuget remove source telerik --configfile nuget.config 2>$null | Out-Null
+      }
+
+      dotnet nuget add source "https://nuget.telerik.com/v3/index.json" `
+        --name Telerik `
+        --configfile nuget.config
+
+      dotnet nuget update source Telerik `
+        --username "api-key" `
+        --password "$env:TELERIK_KEY" `
+        --store-password-in-clear-text `
+        --configfile nuget.config
+
+      Write-Host "Telerik NuGet feed configured successfully"
+      dotnet nuget list source --configfile nuget.config
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore NuGet packages'
+  inputs:
+    command: 'restore'
+    projects: '**/*.sln'
+    feedsToUse: 'config'
+    nugetConfigPath: 'nuget.config'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build solution (Release)'
+  inputs:
+    command: 'build'
+    projects: '**/*.sln'
+    arguments: '--configuration $(buildConfiguration) --no-restore'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish Rogue.API (.NET 6)'
+  inputs:
+    command: 'publish'
+    publishWebProjects: false
+    projects: 'Rogue.API/Rogue.API.csproj'
+    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/API --no-build'
+    zipAfterPublish: false
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish Rogue.Web (.NET 6)'
+  inputs:
+    command: 'publish'
+    publishWebProjects: false
+    projects: 'Rogue.Web/Rogue.Web.csproj'
+    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/Portal --no-build'
+    zipAfterPublish: false
+
+- task: PowerShell@2
+  displayName: 'Deploy to SoloManager-Net6'
+  inputs:
+    targetType: 'inline'
+    script: |
+      Write-Host "========================================" -ForegroundColor Cyan
+      Write-Host "DEPLOYING TO SOLOMANAGER-NET6" -ForegroundColor Cyan
+      Write-Host "========================================" -ForegroundColor Cyan
+      Write-Host ""
+      Write-Host "Target Environment: $(deployEnvironment)" -ForegroundColor Yellow
+      Write-Host "API Site: $(apiSiteName)" -ForegroundColor Yellow
+      Write-Host "Portal Site: $(portalSiteName)" -ForegroundColor Yellow
+      Write-Host ""
+
+      $deployPath = "C:\inetpub\wwwroot\$(deployEnvironment)"
+      $apiPath = "$deployPath\API"
+      $portalPath = "$deployPath\Portal"
+      $stagingPath = "$(Build.ArtifactStagingDirectory)"
+
+      # Verify environment exists
+      if (-not (Test-Path $deployPath)) {
+        Write-Host "ERROR: Environment not set up!" -ForegroundColor Red
+        Write-Host "Please run setup-net6-environment.ps1 on the Web VM first" -ForegroundColor Red
+        exit 1
+      }
+
+      # Import IIS module
+      Import-Module WebAdministration
+
+      # Stop IIS sites
+      Write-Host "Stopping IIS sites..." -ForegroundColor Yellow
+      Stop-Website -Name "$(apiSiteName)" -ErrorAction SilentlyContinue
+      Stop-Website -Name "$(portalSiteName)" -ErrorAction SilentlyContinue
+      Start-Sleep -Seconds 5
+
+      # Create backup
+      $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
+      $backupPath = "C:\Deployments\Backups\Net6_$timestamp"
+      Write-Host "Creating backup: $backupPath" -ForegroundColor Yellow
+      New-Item -ItemType Directory -Force -Path $backupPath | Out-Null
+
+      if (Test-Path $apiPath) {
+        Copy-Item -Path $apiPath -Destination "$backupPath\API" -Recurse -Force -ErrorAction SilentlyContinue
+      }
+      if (Test-Path $portalPath) {
+        Copy-Item -Path $portalPath -Destination "$backupPath\Portal" -Recurse -Force -ErrorAction SilentlyContinue
+      }
+      Write-Host "Backup completed" -ForegroundColor Green
+      Write-Host ""
+
+      # Deploy API
+      Write-Host "Deploying API (.NET 6)..." -ForegroundColor Yellow
+      if (Test-Path $apiPath) {
+        $configFiles = @("web.config", "appsettings.json", "appsettings.Production.json")
+        $tempConfig = "$env:TEMP\net6_api_config_$timestamp"
+        New-Item -ItemType Directory -Force -Path $tempConfig | Out-Null
+
+        foreach ($config in $configFiles) {
+          if (Test-Path "$apiPath\$config") {
+            Copy-Item -Path "$apiPath\$config" -Destination $tempConfig -Force
+          }
+        }
+
+        Remove-Item -Path "$apiPath\*" -Recurse -Force
+        Copy-Item -Path "$stagingPath\API\*" -Destination $apiPath -Recurse -Force
+
+        foreach ($config in $configFiles) {
+          if (Test-Path "$tempConfig\$config") {
+            Copy-Item -Path "$tempConfig\$config" -Destination $apiPath -Force
+          }
+        }
+
+        Remove-Item -Path $tempConfig -Recurse -Force
+      } else {
+        New-Item -ItemType Directory -Force -Path $apiPath | Out-Null
+        Copy-Item -Path "$stagingPath\API\*" -Destination $apiPath -Recurse -Force
+      }
+      Write-Host "API deployed" -ForegroundColor Green
+
+      # Deploy Portal
+      Write-Host "Deploying Portal (.NET 6)..." -ForegroundColor Yellow
+      if (Test-Path $portalPath) {
+        $configFiles = @("web.config", "appsettings.json", "appsettings.Production.json")
+        $tempConfig = "$env:TEMP\net6_portal_config_$timestamp"
+        New-Item -ItemType Directory -Force -Path $tempConfig | Out-Null
+
+        foreach ($config in $configFiles) {
+          if (Test-Path "$portalPath\$config") {
+            Copy-Item -Path "$portalPath\$config" -Destination $tempConfig -Force
+          }
+        }
+
+        Remove-Item -Path "$portalPath\*" -Recurse -Force
+        Copy-Item -Path "$stagingPath\Portal\*" -Destination $portalPath -Recurse -Force
+
+        foreach ($config in $configFiles) {
+          if (Test-Path "$tempConfig\$config") {
+            Copy-Item -Path "$tempConfig\$config" -Destination $portalPath -Force
+          }
+        }
+
+        Remove-Item -Path $tempConfig -Recurse -Force
+      } else {
+        New-Item -ItemType Directory -Force -Path $portalPath | Out-Null
+        Copy-Item -Path "$stagingPath\Portal\*" -Destination $portalPath -Recurse -Force
+      }
+      Write-Host "Portal deployed" -ForegroundColor Green
+      Write-Host ""
+
+      # Start IIS sites
+      Write-Host "Starting IIS sites..." -ForegroundColor Yellow
+      Start-Website -Name "$(apiSiteName)" -ErrorAction SilentlyContinue
+      Start-Website -Name "$(portalSiteName)" -ErrorAction SilentlyContinue
+      Start-Sleep -Seconds 5
+
+      # Verify sites are running
+      $apiSite = Get-Website -Name "$(apiSiteName)"
+      $portalSite = Get-Website -Name "$(portalSiteName)"
+
+      if ($apiSite.State -eq "Started") {
+        Write-Host "✓ API site started successfully" -ForegroundColor Green
+      } else {
+        Write-Host "✗ API site failed to start" -ForegroundColor Red
+        exit 1
+      }
+
+      if ($portalSite.State -eq "Started") {
+        Write-Host "✓ Portal site started successfully" -ForegroundColor Green
+      } else {
+        Write-Host "✗ Portal site failed to start" -ForegroundColor Red
+        exit 1
+      }
+
+      Write-Host ""
+      Write-Host "========================================" -ForegroundColor Green
+      Write-Host ".NET 6 DEPLOYMENT COMPLETED" -ForegroundColor Green
+      Write-Host "========================================" -ForegroundColor Green
+      Write-Host ""
+      Write-Host "Environment: $(deployEnvironment)" -ForegroundColor White
+      Write-Host "API: http://$(apiSiteName):8001" -ForegroundColor Cyan
+      Write-Host "Portal: http://$(portalSiteName):8002" -ForegroundColor Cyan
+      Write-Host "Backup: $backupPath" -ForegroundColor Gray
+      Write-Host ""

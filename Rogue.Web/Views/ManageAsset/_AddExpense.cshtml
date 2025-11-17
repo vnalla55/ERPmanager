@@ -1,0 +1,207 @@
+﻿@model Rogue.Common.Models.AssetExpenseViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateExpense", "ManageAsset", FormMethod.Post, new { @id = "formExpense", enctype = "multipart/form-data" }))
+{
+
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="">Assign Asset No</label>
+            <div class="form-group">
+                @Html.TextBoxFor(m => m.AssignAssetName, new { @class = "form-control", @readonly = "readonly" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.AssignAssetId)
+            <input type="hidden" value="@Model.Id" id="ExpenseId" />
+            <label for="">Expense Type <samp class="text-danger">*</samp></label>
+            <div class="form-group">
+                @*@Html.DropDownListFor(m => m.ExpenseType, new SelectList(Model.ListOfExpense, "Value", "Text"), "-- Select --", new { @class = "form-control" })*@
+                <select id="ExpenseType" class="form-control ExpenseType" name="ExpenseType">
+                    @if (Model.ListOfExpense != null)
+                    {
+                        <option value="">-- Select --</option>
+                        foreach (var item in Model.ListOfExpense.Where(x => x.ParentId == null))
+                        {
+                            @*<optgroup label="@item.ExpenseName">*@
+                            @if (Model.ExpenseType == item.Id)
+                            {
+                                <option value="@item.Id" selected="selected">@item.ExpenseName</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Id">@item.ExpenseName</option>
+                            }
+                            @foreach (var childitem in Model.ListOfExpense.Where(x => x.ParentId == item.Id))
+                            {
+                                if (Model.ListOfExpense.Where(x => x.ParentId == childitem.Id).Count() > 0)
+                                {
+                                    @*<optgroup label="&nbsp;&nbsp;&nbsp;&nbsp;@childitem.ExpenseName">*@
+                                    @if (Model.ExpenseType == childitem.Id)
+                                    {
+                                        <option value="@childitem.Id" selected="selected">&nbsp;&nbsp;&nbsp;&nbsp;@childitem.ExpenseName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@childitem.Id">&nbsp;&nbsp;&nbsp;&nbsp;@childitem.ExpenseName</option>
+                                    }
+                                    @foreach (var subchilditem in Model.ListOfExpense.Where(x => x.ParentId == childitem.Id))
+                                    {
+                                        @if (Model.ExpenseType == subchilditem.Id)
+                                        {
+                                            <option value="@subchilditem.Id" selected="selected">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@subchilditem.ExpenseName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@subchilditem.Id">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@subchilditem.ExpenseName</option>
+                                        }
+                                    }
+                                    @*</optgroup>*@
+                                }
+                                else
+                                {
+                                    @if (Model.ExpenseType == childitem.Id)
+                                    {
+                                        <option value="@childitem.Id" selected="selected">&nbsp;&nbsp;&nbsp;&nbsp;@childitem.ExpenseName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@childitem.Id">&nbsp;&nbsp;&nbsp;&nbsp;@childitem.ExpenseName</option>
+                                    }
+                                }
+                            }
+                            @*</optgroup>*@
+                        }
+                    }
+                </select>
+                @Html.ValidationMessageFor(a => a.ExpenseType, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="">Vendor <samp class="text-danger">*</samp></label>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.VendorId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Amount <samp class="text-danger">*</samp></label>
+            @Html.TextBoxFor(m => m.Amount, "{0:0.00}", new { @class = "form-control", @type = "number", @step = "any" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            <label for="exampleInputEmail1">Frequency</label>
+            <div class="clearfix">
+                @{
+                    var IsActiveclsSingle = "";
+                    var IsActiveclsRecurring = "";
+                    if (Model.Source)
+                    {
+                        IsActiveclsSingle = "active";
+                        IsActiveclsRecurring = "";
+                    }
+                    else
+                    {
+                        IsActiveclsRecurring = "active";
+                        IsActiveclsSingle = "";
+                    }
+                }
+                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                    <label class="btn btn-outline-dark @IsActiveclsSingle">
+                        @Html.RadioButtonFor(model => model.Source, true) Single Expense <br>A single entry does not repeat
+                    </label>
+                    <label class="btn  btn-outline-dark @IsActiveclsRecurring">
+                        @Html.RadioButtonFor(model => model.Source, false) Recurring Expenses <br>Repeats on a monthly or annual basis
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    if (Model.Source)
+    {
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="exampleInputEmail1">Date<samp class="text-danger">*</samp></label>
+                <div class="input-group" id="datetimepicker1">
+                    <input type="text" value="@Model.ExpenseDate" class="form-control" name="ExpenseDate" id="ExpenseDate">
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="exampleInputEmail1">Date<samp class="text-danger">*</samp></label>
+                <div class="input-group" id="datetimepicker1">
+                    <input type="text" value="@Model.ExpenseDate" class="form-control" name="ExpenseDate" id="ExpenseDate" disabled>
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @*<div class="isRecurring" style="display: none;">*@
+    <div class="isRecurring" style="@(Model.Source ? "display:none;" : "display:block;")">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">Start Date<samp class="text-danger">*</samp></label>
+                        <div class="input-group" id="datetimepicker2">
+                            <input type="text" value="@Model.StartDate" class="form-control @(Model.Source ? "" : "StartDate")" name="StartDate" id="StartDate">
+                            <div class="input-group-prepend">
+                                <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">End Date<samp class="text-danger">*</samp></label>
+                        <div class="input-group" id="datetimepicker3">
+                            <input type="text" value="@Model.EndDate" class="form-control @(Model.Source ? "" : "EndDate")" name="EndDate" id="EndDate">
+                            <div class="input-group-prepend">
+                                <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="exampleInputEmail1">Frequency<samp class="text-danger">*</samp></label>
+                @Html.DropDownListFor(p => p.FrequencyTypeId, new SelectList(Model.FrequencyTypes, "Value", "Name", Model.FrequencyTypeId), "- Frequency -", new { @class = "form-control "+(Model.Source ? "" : "FrequencyTypeId") })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            <label for="exampleInputEmail1">Notes</label>
+            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control", @maxlength = "200" })
+        </div>
+    </div>
+
+
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

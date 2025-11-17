@@ -1,0 +1,172 @@
+﻿
+@{
+    ViewBag.Title = "Solo Manager | Receivables";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-topspace">
+    <div class="container-fluid">
+
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-10 col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Receivables</h1>
+                        </div>
+                        <div class="col-2 col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @*<a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>*@
+                            <a class="ml-sm-1 roundbtn" href="@Url.Action("Index","Dashboard")"><i class="fas fa-arrow-left" title="Back"></i></a>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+        <div class="row gutter-20">
+            <div class="col-sm-12 mt-3 d-flex">
+                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                {
+                    <a href="@Url.Action("CreateNewTicket", "JobTicket",new { isListlocation="Yes" })" class="boxshadow p-2 borderbox font-size14">
+                        <i class="fas fa-ticket-alt rt"></i> <span>Create new ticket</span>
+                    </a>
+                }
+                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                {
+                    <a href="@Url.Action("Index", "JobTicket",new { isListlocation="Yes",isApprovedTickets=(int)ApprovedStatusEnum.Pending  })" class="boxshadow p-2 borderbox font-size14">
+                        <i class="fas fa-receipt"></i> <span>Review ticket</span>
+                    </a>
+                }
+                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemName.ToLower() == "job ticket invoice" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                {
+                    <a href="@Url.Action("InvoiceTracker","JobTicket",new { location="Receivables"})" class="boxshadow p-2 borderbox font-size14">
+                        <i class="fas fa-file-invoice"></i> <span>Invoice tracker</span>
+                    </a>
+                }
+
+            </div>
+
+        </div>
+        <div class="row mt-3 mt-xl-3 mb-2 gutter-20">
+            <div class="col-sm-12 mb-4">
+                <div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 row-cols-xl-5">
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Tickets </div>
+                            <ul class="linklist">
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("CreateNewTicket", "JobTicket",new { isListlocation="Yes" })">Add Ticket</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "JobTicket",new { isListlocation = "Yes",isApprovedTickets= -1 })">Field Ticket List</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "JobTicket",new { isListlocation="Yes",isApprovedTickets=(int)ApprovedStatusEnum.Approved })">Approved Field Tickets</a></li>
+                                    <li><a href="@Url.Action("Index", "JobTicket",new { isListlocation="Yes",isApprovedTickets=(int)ApprovedStatusEnum.Rejected })">Rejected Field Tickets</a></li>
+                                }
+                               @*  @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                { *@
+                                       @*  <li><a href="@Url.Action("RejectedTickets", "JobTicket")">Rejected Field Tickets</a></li> *@
+                                @* } *@
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Request</div>
+                            <ul class="linklist">
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "afenumber" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddAFENumbers", "AFENumber",new { isListlocation="Yes" })">Add New AFE</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "leaselocation" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddLeaseLocation", "LeaseLocation",new { isListlocation="Yes" })">Add New Lease</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddCustomer", "Customer",new { isListlocation="Yes" })">Add New Customer </a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customerrepresentative" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddCustomerRepresentative", "CustomerRepresentative",new { isListlocation="Yes" })">Add Customer Representative</a></li>
+                                }
+                                @*<li><a href="@Url.Action("AddEmployeesTitle", "ManageEmployees")">Employee- Transfer request</a></li>*@
+                                @*<li><a href="#">Employee- Transfer request</a></li>*@
+                            </ul>
+                        </div>
+
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Lists</div>
+                            <ul class="linklist">
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "afenumber" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "AFENumber",new { isListlocation="Yes" })">AFEs</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "leaselocation" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "LeaseLocation",new { isListlocation="Yes" })">Leases</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "Customer",new { isListlocation="Yes" })">Customers </a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customerrepresentative" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "CustomerRepresentative",new { isListlocation="Yes" })">Customer Representative</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "ticketcategorymapping" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "TicketCategoryMapping")">Ticket Category Mapping</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticketcategory" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "JobTicketCategory")">Job Ticket Category</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "billingtype" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "BillingType")">Billing Types</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobclasstypes" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "JobClassTypes")">Job Types</a></li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">
+                                Invoices
+                            </div>
+                            <ul class="linklist">
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemName.ToLower() == "job ticket invoice" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddStandaloneInvoice", "JobTicket", new { isListlocation = "JobTicket" })">Add Invoice</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemName.ToLower() == "job ticket invoice" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("InvoiceTracker","JobTicket",new { location="Receivables"})">Invoice Tracker</a></li>
+                                }
+                                @*<li><a href="#">Statements</a></li>
+                                    <li><a href="#">Equipment Bill out Tracker </a></li>*@
+                            </ul>
+                        </div>
+                        <!--<div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Preference</div>
+
+                            <ul class="linklist">-->
+                        @*<li><a href="#">Approve Level</a></li>*@
+                        <!--</ul>
+                        </div>-->
+                     
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+

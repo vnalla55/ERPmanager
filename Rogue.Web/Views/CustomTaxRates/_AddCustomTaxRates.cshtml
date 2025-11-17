@@ -1,0 +1,39 @@
+﻿@model Rogue.Common.Models.CustomTaxRatesViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "CustomTaxRates", FormMethod.Post, new { @id = "formCustomTaxRates" }))
+{
+<div class="col-md-12 mb-3">
+    <span>@Model.CustomTaxName </span>
+</div>
+<div class="col-md-12">
+    <div class="form-group position-relative">
+        @Html.LabelFor(p => p.CustomTaxName, "Custom Tax Name")
+        <samp class="text-danger">*</samp>
+        @Html.TextBoxFor(p => p.CustomTaxName, "", new { @class = "form-control", @maxlength = "200" })
+    </div>
+</div>
+<div class="col-md-12">
+    <label for="exampleInputEmail1">State Agency</label>
+    <samp class="text-danger">*</samp>
+    <div class="form-group">
+        @Html.HiddenFor(p => p.Id)
+        @Html.DropDownListFor(m => m.StateAgencyId, new SelectList(Model.ListOfStateAgency, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+        @Html.ValidationMessageFor(a => a.StateAgencyId, "", new { @style = "color:red" })
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="form-group position-relative">
+        @Html.LabelFor(p => p.TaxPercentage, "Tax (%)")
+        <samp class="text-danger">*</samp>
+        @Html.TextBoxFor(p => p.TaxPercentage, "{0:0.000}", new { @class = "form-control", @Type = "number", @step = "any" })
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="card-footer text-right">
+        <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+        <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+    </div>
+</div>
+}

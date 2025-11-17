@@ -1,0 +1,367 @@
+﻿@using Rogue.Common.Models;
+@model Rogue.Common.Models.JobClassTypeViewModel
+@{
+    if (Model.JobClassTypeId != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Job Type";
+    else
+        ViewData["Title"] = "Solo Manager | Add Job Type";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.JobClassTypeId != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                                <a href=@Url.Action("Index","JobClassTypes") class="text-danger">Job Types</a> &gt;
+                                Edit Job Type
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.JobClassTypeName </span>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                                <a href=@Url.Action("Index","JobClassTypes") class="text-danger">Job Types</a> &gt;
+                                Add Job Type
+                            </h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","JobClassTypes") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "JobClassTypes", FormMethod.Post, new { @id = "formJobClassTypes", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.JobClassTypeId)
+                                            @Html.LabelFor(p => p.JobClassTypeName, "Job Type Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.JobClassTypeName, "", new { @class = "form-control", @maxlength = "100" })
+                                            @Html.ValidationMessageFor(a => a.JobClassTypeName, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.TaxApplicable, "Tax Applicable")
+                                            @Html.DropDownListFor(m => m.TaxApplicable, new SelectList(@ViewBag.TaxApplicable, "Value", "Text"), new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label>Branch Location </label>
+                                            <div class="form-group">
+                                                <select id="BranchsIds" multiple="multiple" class="chosen-select-no-results form-control BranchsIds" name="BranchsIds">
+                                                    @if (Model.ListOfBranchs != null)
+                                                    {
+                                                        foreach (var item in Model.ListOfBranchs)
+                                                        {
+                                                            if (item.Text != null)
+                                                            {
+                                                                if (item.Selected)
+                                                                {
+                                                                    <option value="@item.Value" selected="selected">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Value">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label>Billing Type </label>
+                                            <div class="form-group">
+                                                <select id="BillingTypeIds" multiple="multiple" class="chosen-select-no-results form-control BillingTypeIds" name="BillingTypeIds">
+                                                    @if (Model.ListOfBillingTypes != null)
+                                                    {
+                                                        foreach (var item in Model.ListOfBillingTypes)
+                                                        {
+                                                            if (item.Text != null)
+                                                            {
+                                                                if (item.Selected)
+                                                                {
+                                                                    <option value="@item.Value" selected="selected">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Value">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <label class="d-none d-md-block invisible"> <b>Category</b> </label>
+                                        <div class="dropdown">
+                                            <button class="btn btn-primary dropdown-toggle csmCategory" type="button" id="dropdownMenuButton"
+                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                Select Categories
+                                            </button>
+
+                                            <div class="dropdown-menu p-2" aria-labelledby="dropdownMenuButton">
+                                                @functions {
+                                                void RenderCategoryTree(List<CategorySelectListItem> categories, List<long> selectedCategoryIds, long parentId = 0)
+                                                {
+                                                    var children = categories.Where(c => c.ParentId == parentId).ToList();
+                                                    if (!children.Any()) return;
+
+                                                    <ul class="list-unstyled ml-3">
+                                                        @foreach (var category in children)
+                                                        {
+                                                            var isChecked = selectedCategoryIds != null && selectedCategoryIds.Contains(category.Id) ? "checked" : "";
+                                                            var hasChildren = categories.Any(c => c.ParentId == category.Id);
+                                                            <li>
+                                                                @if (hasChildren)
+                                                                {
+                                                                    <span class="toggle-icon">▶</span>
+                                                                }
+                                                                <input type="checkbox" class="category-checkbox" @isChecked value="@category.Id" data-parent="@category.ParentId">
+                                                                <strong>@category.CategoryName</strong>
+                                                                @{
+                                                                    RenderCategoryTree(categories, selectedCategoryIds, category.Id);
+                                                                }
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                            }
+                                            <input type="text" id="categorySearchInput" class="form-control mb-2" placeholder="Search categories..." />
+                                            <ul class="list-unstyled category-tree">
+                                                @{
+                                                        RenderCategoryTree(Model.ListOfItemCategory, Model.ItemCategoryIds);
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1"> <b>GL Code - Income</b> </label>
+                                            <div class="form-group">
+                                                @functions {
+                                                async Task RenderOptions(IEnumerable<GlCodeSelectListItem> glCodes, List<Guid>? selectedIds, int level = 0, string parentName = null)
+                                                {
+                                                    foreach (var item in glCodes)
+                                                    {
+                                                        // Indentation for each level using non-breaking spaces
+                                                        string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                        string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                                                        //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                        bool isSelected = selectedIds != null && selectedIds.Contains(item.Id);
+                                                        @if (isSelected)
+                                                        {
+                                                            <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                                @Html.Raw(indent)@item.GLCode
+                                                            </option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                                @Html.Raw(indent)@item.GLCode
+                                                            </option>
+                                                        }
+
+                                                        // Recursively render child items
+                                                        var childItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == item.Id);
+                                                        if (childItems.Any())
+                                                        {
+                                                            await RenderOptions(childItems, selectedIds, level + 1, item.GLCode);
+                                                        }
+                                                    }
+                                                    await Task.CompletedTask;
+                                                }
+                                            }
+
+                                            <select id="GLCodeIdIncomeIds" class="form-control GlCodeIncomeIds" name="GLCodeIdIncomeIds" multiple>
+                                                @{
+                                                        var rootItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == null);
+                                                        await RenderOptions(rootItems, Model.GLCodeIdIncomeIds);
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="p-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Description / Note</label>
+                                    @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/JobClassTypes/Index'">Back</button>
+                @if (Model.JobClassTypeId != Guid.Empty)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Update</button>
+                }
+                else
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Add</button>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/js/select2.min.js"></script>
+    <link href="~/css/select2.min.css" rel="stylesheet" />
+    <link href="~/css/custom.css" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/JobClassTypes.js")" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Prevent dropdown from closing when clicking inside it
+            document.querySelectorAll('.dropdown-menu').forEach(function (dropdown) {
+                dropdown.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                });
+            });
+
+            // Expand/Collapse tree logic
+            const treeItems = document.querySelectorAll('.dropdown-menu li');
+
+            treeItems.forEach(function (li) {
+                const childUl = li.querySelector('ul');
+                const toggle = li.querySelector('.toggle-icon');
+
+                if (childUl && toggle) {
+                    li.classList.add('collapsed'); // start collapsed
+
+                    toggle.addEventListener('click', function (e) {
+                        e.stopPropagation(); // prevent dropdown from closing
+                        li.classList.toggle('collapsed');
+                        toggle.textContent = li.classList.contains('collapsed') ? '▶' : '▼';
+                    });
+                }
+            });
+
+            const searchInput = document.getElementById("categorySearchInput");
+            if (searchInput) {
+                searchInput.addEventListener("input", function () {
+                    const query = this.value.toLowerCase();
+                    // If search is empty, collapse all nodes and reset visibility
+                    if (!query) {
+                        document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                            li.style.display = "";
+                            const childUl = li.querySelector("ul");
+                            const toggle = li.querySelector(".toggle-icon");
+
+                            if (childUl && toggle) {
+                                li.classList.add("collapsed");
+                                toggle.textContent = "▶";
+                            }
+                        });
+
+                        return; // Skip rest of search logic
+                    }
+
+                    document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                        const label = li.innerText.toLowerCase();
+                        const childUl = li.querySelector('ul');
+                        const toggle = li.querySelector('.toggle-icon');
+
+                        if (label.includes(query)) {
+                            li.style.display = "";
+                            showAllParents(li);
+
+                            // Expand matching parents for visibility
+                            if (childUl && toggle) {
+                                li.classList.remove('collapsed');
+                                toggle.textContent = "▼";
+                            }
+                        } else {
+                            li.style.display = "none";
+                        }
+                    });
+
+                    // Restore tree toggle event after filtering
+                    restoreToggleAfterSearch();
+                });
+
+                function showAllParents(element) {
+                    let parent = element.closest("ul");
+                    while (parent && parent.closest("li")) {
+                        const parentLi = parent.closest("li");
+                        parentLi.style.display = "";
+                        parentLi.classList.remove("collapsed");
+
+                        const toggle = parentLi.querySelector('.toggle-icon');
+                        if (toggle) toggle.textContent = "▼";
+
+                        parent = parentLi.closest("ul");
+                    }
+                }
+
+                function restoreToggleAfterSearch() {
+                    document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                        const childUl = li.querySelector("ul");
+                        const toggle = li.querySelector(".toggle-icon");
+
+                        if (childUl && toggle) {
+                            // Remove previous click event to prevent duplication
+                            const clone = toggle.cloneNode(true);
+                            toggle.parentNode.replaceChild(clone, toggle);
+
+                            clone.addEventListener("click", function (e) {
+                                e.stopPropagation();
+                                li.classList.toggle("collapsed");
+                                clone.textContent = li.classList.contains("collapsed") ? "▶" : "▼";
+                            });
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}
+
+

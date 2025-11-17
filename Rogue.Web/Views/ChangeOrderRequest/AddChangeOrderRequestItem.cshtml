@@ -1,0 +1,1155 @@
+﻿@model Rogue.Common.Models.ChangeOrderRequestItemViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Add/Edit Change Order";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isNetProfitMargin = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Net Profit Margin%" && m.IsAccess).Any());
+    bool isNetProfitMarkup = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Net Profit Markup%" && m.IsAccess).Any());
+    var location = TempData["location"];
+}
+
+<style type="text/css">
+    .totalPrice {
+        -moz-appearance: textfield;
+    }
+
+        .totalPrice::-webkit-outer-spin-button,
+        .totalPrice::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+</style>
+
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Add/Edit Change Order</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="ml-1 roundbtn" onclick="GotoBack();" title="Back"><i class="fas fa-arrow-left"></i></a> </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("SaveOrUpdateJobItem", "ChangeOrderRequest", FormMethod.Post, new { @id = "formChangeOrderBidJob" }))
+        {
+            <input type="hidden" asp-for="RedirectLocation" value="@location" />
+            <div class="row mt-3 mb-2">
+                <div class="col-md-12">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="p-3">
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.HiddenFor(p => p.TemplateChangeOrderId)
+                                                @Html.HiddenFor(p=>p.ChangeOrderId)
+                                                @Html.HiddenFor(p => p.Id)
+                                                @Html.HiddenFor(p => p.TaxPercentage)
+                                                @Html.HiddenFor(p => p.TaxApplicable)
+                                                @Html.HiddenFor(p => p.IsRateFromMarkup, new { @class = "isRateFromMarkupProject" })
+                                                @Html.HiddenFor(p => p.NetProfitMargin, new { @class = "NetProfitMargin" })
+                                                @Html.HiddenFor(p => p.NetProfitMarkup, new { @class = "NetProfitMarkup" })
+                                                @Html.HiddenFor(p => p.CustomerId, new { @class = "CustomerId" })
+                                                @Html.LabelFor(p => p.BidClassId, "Select Bid Class")
+                                                <samp class="text-danger">*</samp>
+                                                @Html.DropDownListFor(m => m.BidClassId, new SelectList(Model.ListOfBidClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.BidItemId, "Select Bid Item")
+                                                <samp class="text-danger">*</samp>
+                                                @Html.DropDownListFor(m => m.BidItemId, new SelectList(Model.ListOfBidItem, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.BidItemQty, "Bid Item Quantity")
+                                                <samp class="text-danger">*</samp>
+                                                @Html.TextBoxFor(p => p.BidItemQty, "", new { @class = "form-control", @placeholder = "", @Type = "number" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.TemplateId, "Select Template")
+                                                @Html.DropDownListFor(m => m.TemplateId, new SelectList(Model.ListOfTemplate, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="parentHorizontalTab" class="mt-3">
+                            <ul class="resp-tabs-list hor_1">
+                                <li>Employee</li>
+                                <li>Fleet</li>
+                                <li>Equipment</li>
+                                <li>Haul</li>
+                                <li>Service</li>
+                                <li>Material</li>
+                                <li id="tabSummary">Summary</li>
+                            </ul>
+                            <div class="resp-tabs-container hor_1 boxshadow">
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-7">
+                                            <h4 class="font-w400 font-size16">Employees</h4>
+                                        </div>
+                                        <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddEmployee" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEmployee" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Employee</th>
+                                                    <th width="10%" style="text-align:left">Employee Title</th>
+                                                    <th width="10%" style="text-align:left">Customer UOM</th>
+                                                    <th width="5%" style="text-align:right">Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="5%" style="text-align:right">Additional Cost</th>
+                                                    <th width="10%" style="text-align:right">Total Cost</th>
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="2%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="10%" style="text-align:right">Sub Total</th>
+                                                    <th width="5%" style="text-align:right">Tax</th>
+                                                    <th width="12%" style="text-align:right">Grand Total</th>
+                                                    <th width="5%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderEmployees)
+                                                {
+                                                    { await Html.RenderPartialAsync("_Employee", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-7">
+                                            <h4 class="font-w400 font-size16">Fleet</h4>
+                                        </div>
+                                        <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddFleet" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblFleet" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Vendor</th>
+                                                    <th width="10%" style="text-align:left">Select Item code</th>
+                                                    <th width="10%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="5%" style="text-align:right">Additional Cost</th>
+                                                    <th width="10%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="5%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="2%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="5%" style="text-align:right">Sub Total</th>
+                                                    <th width="4%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                    <th width="3%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderFleets)
+                                                {
+                                                    { await Html.RenderPartialAsync("_Fleet", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mt-3 mb-2">
+                                        <div class="col-7">
+                                            <h4 class="font-w400 font-size16">Assets</h4>
+                                        </div>
+                                        <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddFleetAssets" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblFleetAssets" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="7%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                    <th width="4%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderFleetAssets)
+                                                {
+                                                    { await Html.RenderPartialAsync("_FleetAsset", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-9">
+                                            <h4 class="font-w400 font-size16">Equipments</h4>
+                                        </div>
+                                        <div class="col-3 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddEquipments" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEquipments" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Vendor</th>
+                                                    <th width="10%" style="text-align:left">Select Item code</th>
+                                                    <th width="10%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="5%" style="text-align:right">Additional Cost</th>
+                                                    <th width="10%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="5%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="2%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="5%" style="text-align:right">Sub Total</th>
+                                                    <th width="4%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                    <th width="3%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderEquipments)
+                                                {
+                                                    { await Html.RenderPartialAsync("_Equipment", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mt-3 mb-2">
+                                        <div class="col-7">
+                                            <h4 class="font-w400 font-size16">Assets</h4>
+                                        </div>
+                                        <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnEquipmentAssets" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEquipmentAssets" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="7%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                    <th width="4%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderEquipmentAssets)
+                                                {
+                                                    { await Html.RenderPartialAsync("_EquipmentAsset", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-9">
+                                            <h4 class="font-w400 font-size16">Haul</h4>
+                                        </div>
+                                        <div class="col-3 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddHaul" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblHaul" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Vendor</th>
+                                                    <th width="10%" style="text-align:left">Select Item code</th>
+                                                    <th width="10%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="5%" style="text-align:right">Additional Cost</th>
+                                                    <th width="10%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="5%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="2%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="5%" style="text-align:right">Sub Total</th>
+                                                    <th width="4%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                    <th width="3%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderHauls)
+                                                {
+                                                    { await Html.RenderPartialAsync("_Haul", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mt-3 mb-2">
+                                        <div class="col-7">
+                                            <h4 class="font-w400 font-size16">Assets</h4>
+                                        </div>
+                                        <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddHaulAssets" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblHaulAssets" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="7%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                    <th width="4%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderHaulAssets)
+                                                {
+                                                    { await Html.RenderPartialAsync("_HaulAsset", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-9">
+                                            <h4 class="font-w400 font-size16">Services</h4>
+                                        </div>
+                                        <div class="col-3 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddServices" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblServices" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Vendor</th>
+                                                    <th width="10%" style="text-align:left">Select Item code</th>
+                                                    <th width="10%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right ">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="5%" style="text-align:right">Additional Cost</th>
+                                                    <th width="10%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="5%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="2%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="5%" style="text-align:center">Sub Total</th>
+                                                    <th width="4%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                    <th width="3%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderServices)
+                                                {
+                                                    { await Html.RenderPartialAsync("_Service", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mt-3 mb-2">
+                                        <div class="col-7">
+                                            <h4 class="font-w400 font-size16">Assets</h4>
+                                        </div>
+                                        <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddServiceAssets" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblServiceAssets" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="7%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                    <th width="4%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderServiceAssets)
+                                                {
+                                                    { await Html.RenderPartialAsync("_ServiceAsset", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-9">
+                                            <h4 class="font-w400 font-size16">Material</h4>
+                                        </div>
+                                        <div class="col-3 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddMaterial" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblMaterial" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Vendor</th>
+                                                    <th width="10%" style="text-align:left">Select Item code</th>
+                                                    <th width="10%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="5%" style="text-align:right">Additional Cost</th>
+                                                    <th width="10%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="5%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="2%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="5%" style="text-align:right">Sub Total</th>
+                                                    <th width="4%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                    <th width="3%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderMaterials)
+                                                {
+                                                    { await Html.RenderPartialAsync("_Material", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mt-3 mb-2">
+                                        <div class="col-7">
+                                            <h4 class="font-w400 font-size16">Assets</h4>
+                                        </div>
+                                        <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddMaterialAssets" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblMaterialAssets" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="7%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                    <th width="4%" style="text-align:center" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ChangeOrderMaterialAssets)
+                                                {
+                                                    { await Html.RenderPartialAsync("_MaterialAsset", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Employees Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEmployeesSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Employee</th>
+                                                    <th width="8%" style="text-align:left">Employee Title</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="8%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="8%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="8%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-4">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Fleet Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Items</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblFleetSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="9%" style="text-align:left">Vendor</th>
+                                                    <th width="8%" style="text-align:left">Select Item code</th>
+                                                    <th width="8%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="7%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="7%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="7%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="7%" style="text-align:right">Sub Total</th>
+                                                    <th width="6%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:center">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Assets</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblFleetAssetSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="8%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="8%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="8%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-4">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Equipment Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Items</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEquipmentsSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="9%" style="text-align:left">Vendor</th>
+                                                    <th width="8%" style="text-align:left">Select Item code</th>
+                                                    <th width="8%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="7%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="7%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="7%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="7%" style="text-align:right">Sub Total</th>
+                                                    <th width="6%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Assets</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEquipmentsAssetSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="8%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="8%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="8%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-4">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Haul Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Items</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblHaulSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="9%" style="text-align:left">Vendor</th>
+                                                    <th width="8%" style="text-align:left">Select Item code</th>
+                                                    <th width="8%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="7%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="7%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="7%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="7%" style="text-align:right">Sub Total</th>
+                                                    <th width="6%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Assets</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblHaulAssetSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="8%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="8%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="8%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-4">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Service Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Items</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblServicesSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="9%" style="text-align:left">Vendor</th>
+                                                    <th width="8%" style="text-align:left">Select Item code</th>
+                                                    <th width="8%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="7%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="7%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="7%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="7%" style="text-align:right">Sub Total</th>
+                                                    <th width="6%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Assets</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblServicesAssetSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="8%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="8%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="8%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+
+                                    <div class="row align-items-center mb-2 mt-4">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Material Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Items</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblMaterialsSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="9%" style="text-align:left">Vendor</th>
+                                                    <th width="8%" style="text-align:left">Select Item code</th>
+                                                    <th width="8%" style="text-align:left">UOM</th>
+                                                    <th width="5%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="7%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="7%" style="text-align:right">Additional Cost</th>
+                                                    <th width="7%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="8%" style="text-align:left">Customer UOM</th>
+                                                        <th width="7%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="7%" style="text-align:right">Unit Price</th>
+                                                    <th width="7%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="7%" style="text-align:right">Sub Total</th>
+                                                    <th width="6%" style="text-align:right">Tax</th>
+                                                    <th width="7%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Assets</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblMaterialsAssetSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th width="10%" style="text-align:left">Asset</th>
+                                                    <th width="8%" style="text-align:right">Vendor Quantity</th>
+                                                    <th width="8%" style="text-align:right">Raw Unit Cost</th>
+                                                    <th width="8%" style="text-align:right">Additional Cost</th>
+                                                    <th width="8%" style="text-align:right">Total Cost</th>
+                                                    @if (Model.IsRateFromMarkup == false)
+                                                    {
+                                                        <th width="10%" style="text-align:left">Customer UOM</th>
+                                                        <th width="8%" style="text-align:right">Customer Quantity</th>
+                                                    }
+                                                    <th width="8%" style="text-align:right">Unit Price</th>
+                                                    <th width="8%" style="text-align:right">Additional Markup(%)</th>
+                                                    <th width="8%" style="text-align:right">Sub Total</th>
+                                                    <th width="8%" style="text-align:right">Tax</th>
+                                                    <th width="8%" style="text-align:right">Grand Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+
+                                    <div class="row align-items-right mb-2 mt-3">
+                                        <div class="col-8 text-right">
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h4 class="font-w400 font-size16"><label><b>Total Cost</b></label></h4>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h4 class="font-w400 font-size16"><label><b>Grand Total</b></label></h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Sub Total</b></h4>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h4 class="font-w400 font-size16"><label id="lblFstSubTotal"><b>0</b></label></h4>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h4 class="font-w400 font-size16"><label id="lblSubTotal"><b>0</b></label></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Total Tax</b></h4>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h4 class="font-w400 font-size16"></h4>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h4 class="font-w400 font-size16"><label id="lblTaxTotal"><b>0</b></label></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Grand Total</b></h4>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h4 class="font-w400 font-size16"><label id="lblFstGrandTotal"><b>0</b></label></h4>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <h4 class="font-w400 font-size16"><label id="lblGrandTotal"><b>0</b></label></h4>
+                                        </div>
+                                    </div>
+                                    @* Summary Details END *@
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            if (Model.IsRateFromMarkup == true)
+            {
+                <div class="row mt-3 mb-4">
+                    <div class="col-sm-4">
+                        <b>Selected Markup</b>
+                        <div class="row mt-3">
+                            <div class="col-sm-6 text-left">
+                                <label>Profit Margin</label>
+                            </div>
+                            <div class="col-sm-6">
+                                <label>@Model.ProfitMargin.ToString("0.00") %</label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <label>Tax rate</label>
+                            </div>
+                            <div class="col-sm-6">
+                                <label>@Model.TaxRate.ToString("0.00") %</label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <label>Overhead Rate</label>
+                            </div>
+                            <div class="col-sm-6">
+                                <label>@Model.OverheadRate.ToString("0.00") %</label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <label>Bond Rate</label>
+                            </div>
+                            <div class="col-sm-6">
+                                <label>@Model.BondRate.ToString("0.00") %</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                if (isNetProfitMargin)
+                {
+                    <div class="row mt-3 mb-1">
+                        <div class="col-sm-4">
+                            <div class="row mt-3">
+                                <div class="col-sm-12 text-left">
+                                    <b>Net Profit Margin % &nbsp;-&nbsp;  <label class="netProfitMargin">@Model.NetProfitMargin.ToString("0.00")</label> %</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                if (isNetProfitMarkup)
+                {
+                    <div class="row mb-4">
+                        <div class="col-sm-4">
+                            <div class="row mt-3">
+                                <div class="col-sm-12 text-left">
+                                    <b>Net Profit Markup %  &nbsp;-&nbsp;  <label class="netProfitMarkup">@Model.NetProfitMarkup.ToString("0.00")</label> %</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            }
+
+
+            <table class="table table-bordered table-style text-nowrap d-none">
+                <b class="d-none">Bid Item summary</b>
+                <thead>
+                    <tr>
+                        <th scope="col">Bid Class</th>
+                        <th scope="col">Bid Item</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Rate Type</th>
+                        <th scope="col">Raw Unit Price</th>
+                        <th scope="col">Unit Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2000- Compressor</td>
+                        <td>Set Compressor</td>
+                        <td class="TotalQuantity">0</td>
+                        <td>LS</td>
+                        <td class="TotalRawUnitPrice">0</td>
+                        <td class="TotalUnitPrice">0</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="container mt-4">
+                <div class="row">
+                    <div class="col-sm-4 text-right">
+                        Save As Template -
+                    </div>
+                    <div class="col-sm-4">
+                        @Html.DropDownListFor(m => m.SaveAsTemplate, new SelectList(Model.ListOfSaveAsTemplate, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                    </div>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(p => p.TemplateName, "", new { @class = "form-control", @placeholder = "", @maxlength = "150" })
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="col-md-12 mt-3 text-center">
+                <button type="button" class="btn btn-primary btn-dark" onclick="GotoBack()">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger"> Save </button>
+            </div>
+        }
+    </div>
+
+
+</section>
+@section Scripts{
+    <script src="~/js/easyResponsiveTabs.js"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/js/select2.min.js"></script>
+    <link href="~/css/select2.min.css" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/ChangeOrderRequest.js")" asp-append-version="true"></script>
+    <script>
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+                $name.text($tab.text());
+                $info.show();
+            }
+        });
+        $(document).ready(function () {
+            /* CalculationSummary();*/
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".chosen-select").chosen({
+                no_results_text: "Oops, nothing found!"
+            });
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            })
+
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        function GotoBack() {
+            var _url = "/ChangeOrderRequest/Index";
+            window.location.href = _url;
+        }
+
+        $(document).on("change", "#SaveAsTemplate", function (e) {
+            if ($(this).val() == "Yes") {
+                if ($("#TemplateName").hasClass("templateName")) { } else { $("#TemplateName").addClass("templateName") }
+            }
+            else {
+                if ($("#TemplateName").hasClass("templateName")) { $("#TemplateName").removeClass("templateName") } else { }
+            }
+        });
+
+        $(document).on("change", "#TemplateId", function (e) {
+            //var ProjectId = $("#hdnProjectId").val();
+            //var BidClassId = $(that).closest("tr").find("#hdnBidClassId").val();
+            //var BidItemId = $(that).closest("tr").find("#hdnBidItemId").val();
+            //var _url = "/Project/EditProjectJobItems?projectId=" + ProjectId + "&bidClassId=" + BidClassId + "&bidItemId=" + BidItemId;
+            //window.location.href = _url;
+        });
+
+    </script>
+}

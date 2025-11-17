@@ -1,0 +1,40 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketEmployeeDetailViewModel
+
+@{    
+   var Views = ViewData["ViewOnly"];    
+}
+
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("JobTicketEmployeeDetailViewModels"))
+    {
+        <td>@Model.ItemClassId</td>
+        <td><a href="#">@Model.EmployeeName</a></td>
+        <td>@Model.EmployeeTitleName</td>
+        <td>@Model.Hours</td>
+        <td>@Model.ChargesTypeName</td>
+        <td>@Model.Rate</td>
+        <td>@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply" })  &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label></td>
+        <td>@Model.Note</td>
+
+        if (Convert.ToBoolean(Views) != true)
+        {
+            <td class="text-center">
+                <a href="javascript:void(0)" onclick="EditEmpoloyee(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+                <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        @Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+        @Html.HiddenFor(p => p.EmployeeId, new { @class = "employeeId" })
+        @Html.HiddenFor(p => p.Hours, new { @class = "empHours" })
+        @Html.HiddenFor(p => p.EmployeeTitleName)
+        @Html.HiddenFor(p => p.RefId, new { @class = "refId" })
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
+        @Html.HiddenFor(p => p.Rate)
+        @Html.HiddenFor(p => p.Note)
+        @Html.HiddenFor(p => p.IsTaxApply)
+        @Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
+        @Html.HiddenFor(p => p.EmployeeTitleId)
+        @Html.HiddenFor(p => p.MileageRequestId, new { @class = "MileageRequestId" })
+    }
+</tr>

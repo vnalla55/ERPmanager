@@ -1,0 +1,5 @@
+﻿@model IEnumerable<Rogue.Common.Models.ChangeOrderEmployeeMappingViewModel>
+@foreach (var item in Model)
+{
+    @Html.Partial("_EmpTitle",item)
+}

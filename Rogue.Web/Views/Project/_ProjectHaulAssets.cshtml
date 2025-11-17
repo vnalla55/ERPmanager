@@ -1,0 +1,49 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ProjectAssetDetailViewModel
+@*@{var Markuprate = Model.AdditionalMarkup;}*@
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("ProjectHaulAssets"))
+    {
+        <td width="10%"><a href="javascript:void(0)" onclick="EditManageAsset(`@Model.AssignAssetId`)">@Model.AssetName</a></td>
+        <td width="8%" class="text-right">@Model.VendorQty.ToString("0.00")</td>
+        <td width="7%" class="text-right">@Model.RawUnitCost.ToString("0.00")</td>
+        <td width="7%" class="text-right">@Model.AdditionalCost.ToString("0.00")</td>
+        <td width="8%" class="text-right">@Model.TotalCost.ToString("0.00")</td>
+        @if (Model.IsRateFromMarkup == false)
+        {
+            <td width="10%">@Model.CustomerUOMName</td>
+            <td width="8%" class="text-right">@Model.Qty.ToString("0.00")</td>
+        }
+        <td width="8%" class="text-right">@Model.UnitPrice.ToString("0.00")</td>
+        <td width="7%" class="text-right">@Model.ExtraMarkUpPercentage.ToString("0.00")</td>
+        <td width="8%" class="text-right">@Model.SubTotal.ToString("0.00")</td>
+        <td width="7%">@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "taxCheck(this)", @disabled = "disabled" })  &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label></td>
+        <td width="8%" class="text-right">@Model.TotalPrice.ToString("0.00")</td>
+        <td width="4%" class="text-center">
+            <a href="#" onclick="EditHaulAssets(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id, new { @class = "id" })
+        @Html.HiddenFor(p => p.ProjectId, new { @class = "projectId" })
+        @Html.HiddenFor(p => p.ProjectBidItemDetailId)
+        @Html.HiddenFor(p => p.TabType)
+        @Html.HiddenFor(p => p.Qty)
+        @Html.HiddenFor(p => p.RawUnitCost)
+        @Html.HiddenFor(p => p.TotalCost)
+        @Html.HiddenFor(p => p.CustomerUOMId)
+        @Html.HiddenFor(p => p.ExtraMarkUpPercentage)
+        @Html.HiddenFor(p => p.UnitPrice)
+        @Html.HiddenFor(p => p.TotalPrice)
+        @Html.HiddenFor(p => p.IsRateFromMarkup)
+        @Html.HiddenFor(p => p.AssetName)
+        @Html.HiddenFor(p => p.CustomerUOMName)
+        @Html.HiddenFor(p => p.AssignAssetId)
+        @Html.HiddenFor(p => p.IsRateFromMarkup, new { @class = "isRateFromMarkup" })
+        @Html.HiddenFor(p => p.AdditionalCost)
+        @Html.HiddenFor(p => p.VendorQty)
+        @Html.HiddenFor(p => p.IsTaxApply)
+        @Html.HiddenFor(p => p.TaxAmount, new { @class = "TaxAmount" })
+        @Html.HiddenFor(p => p.SubTotal, new { @class = "subTotal" })
+        @Html.HiddenFor(p => p.AssetUOMType, new { @class = "AssetUOMType" })
+    }
+</tr>

@@ -1,0 +1,39 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.VendorItemDetailsViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("VendorItemDetailsViewModels"))
+    {
+        <td>
+           @Model.ItemDescription
+        </td>
+        <td class="ItemClassName">
+            @Model.ItemClassName
+        </td>
+        <td class="RentalUnitName">
+            @Model.RentalUnitName
+        </td>
+        <td class="PurchaseUnitName">
+            @Model.PurchaseUnitName
+        </td>
+        <td class="LeaseUnitName">
+            @Model.LeaseUnitName
+        </td>
+        <td class="TaxAndAdditionalCharges">
+            @Model.TaxAndAdditionalCharges
+        </td>
+        <td class="ApprovedStatus">
+            @Model.ApprovedStatusText
+        </td>
+        @*<td>
+            <a href="#" onclick="RemoveRowItem(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>*@
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "txtItemCodeId" })
+        @Html.HiddenFor(p => p.ItemDescription, new { @class = "txtItemdescription" })
+        @Html.HiddenFor(p => p.ItemClassName, new { @class = "txtItemClassName" })
+        @Html.HiddenFor(p => p.RentalUnitName, new { @class = "txtRentalUnitName" })
+        @Html.HiddenFor(p => p.PurchaseUnitName, new { @class = "txtPurchaseUnitName" })
+        @Html.HiddenFor(p => p.LeaseUnitName, new { @class = "txtLeaseUnitName" })
+        @Html.HiddenFor(p => p.TaxAndAdditionalCharges, new { @class = "txtTaxAndAdditionalCharges" })
+        @Html.HiddenFor(p => p.ApprovedStatus, new { @class = "txtApprovedStatus" })
+    }
+</tr>

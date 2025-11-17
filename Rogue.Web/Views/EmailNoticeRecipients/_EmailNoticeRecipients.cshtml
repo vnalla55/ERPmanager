@@ -1,0 +1,23 @@
+﻿
+@model IEnumerable<Rogue.Common.Models.EmailNoticeRecipientsViewModel>
+@using HtmlHelpers.BeginCollectionItemCore;
+<div class="container">
+    <div class="modal-body">
+        @foreach (var item in Model)
+        {
+            <div class="row form-group position-relative">
+                <div class="col-md-3">
+                    <label for="exampleInputEmail1">@item.DisplayName</label>
+                </div>
+                <div class="col-md-9">
+                    <input type="text" class="form-control" id="@item.Action" name="@item.Action" value="@item.Emails"/>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="modal-footer">
+        <button type="submit" class="ml-2 btn btn-danger">Save</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+</div>
+

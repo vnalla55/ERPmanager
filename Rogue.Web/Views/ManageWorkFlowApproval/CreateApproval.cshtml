@@ -1,0 +1,991 @@
+﻿@model Rogue.Common.Models.WorkFlowApprovalRequestViewModel
+@{
+    if (Model.Id != null)
+        ViewData["Title"] = "Solo Manager | Edit Approval Rule";
+    else
+        ViewData["Title"] = "Solo Manager | Create Approval Rule";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isListLocation = TempData["location"];
+
+    var IsDeptIds = "false";
+    if (Model.DepartmentId != null && Model.DepartmentId.Count > 0)
+    {
+        IsDeptIds = "true";
+    }
+}
+<style type="text/css">
+    .amtlabel {
+        position: inherit;
+        bottom: 8px;
+        right: 0;
+        left: 0;
+        text-align: center;
+        top: inherit;
+        padding-bottom: 0px;
+        width: 100%;
+        display: block;
+    }
+
+    @@media (min-width: 768px) {
+        .amtlabel {
+            position: absolute;
+            right: -8px;
+            text-align: right;
+            top: inherit;
+            bottom: 23px;
+            left: inherit;
+            width: auto;
+        }
+    }
+
+    .chosen-container-multi .chosen-choices li.search-field input[type="text"] {
+        height: 29px !important;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.Id != null)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "WorkFlowApproval")" class="text-danger">Workflow Approvals</a> &gt;
+                                <a href="@Url.Action("Index", "ManageWorkFlowApproval")" class="text-danger">Manage Approvals List</a> &gt;
+                                Edit Approval Rule &nbsp;
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.ApprovalName </span>
+                        }
+                        else
+                        {
+                            @if (isListLocation.ToString() == "No")
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "WorkFlowApproval")" class="text-danger">Workflow Approvals</a> &gt;
+
+                                    Create Approval Rule
+                                </h1>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "WorkFlowApproval")" class="text-danger">Workflow Approvals</a> &gt;
+                                    <a href="@Url.Action("Index", "ManageWorkFlowApproval")" class="text-danger">Manage Approvals List</a> &gt;
+
+                                    Create Approval Rule
+                                </h1>
+                            }
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index", "manageworkflowapproval")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "ManageWorkFlowApproval", FormMethod.Post, new { @id = "formManageWorkFlowApproval", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">Create Approval Rule</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    @Html.HiddenFor(p => p.Id)
+                                    <input type="hidden" id="hdnIsDept" value="@IsDeptIds" />
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.ApprovalName, "Approval Type")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.ApprovalTypeId, new SelectList(Model.ListOfApprovalType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.ApprovalTypeId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.HierarchyLevel, "Hierarchy Level")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.HierarchyLevel, new SelectList(Model.ListOfHierarchyLevel, "Value", "Text"), "-- Select --", new { @class = "form-control", @style = "height:37px !important;" })
+                                            @Html.ValidationMessageFor(a => a.HierarchyLevel, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <div class="form-check" style="padding-top:20px;">
+                                                @Html.CheckBoxFor(m => m.IsSendAlertAlternateApprover, new { @class = "form-check-input" })
+                                                <label class="form-check-label" for="IsSendAlertAlternateApprover">Send alerts to alternate approver.</label>
+                                            </div>
+                                            <div class="form-check">
+                                                @Html.CheckBoxFor(m => m.IsApproversApproveOwntransactions, new { @class = "form-check-input" })
+                                                <label class="form-check-label" for="IsApproversApproveOwntransactions"> Approvers must approve their own transactions.</label>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20" id="approver1">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Approver1, "Approver 1")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.Approver1, new SelectList(Model.ListOfApprover, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.Approver1, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.AlterneteApprover1, "Alternate Approver 1")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.AlterneteApprover1, new SelectList(Model.ListOfApprover, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.AlterneteApprover1, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                    </div>
+                                </div>
+                                <div class="row gutter-20" id="approver2">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Approver2, "Approver 2")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.Approver2, new SelectList(Model.ListOfApprover, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.Approver2, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.AlterneteApprover2, "Alternate Approver 2")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.AlterneteApprover2, new SelectList(Model.ListOfApprover, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.AlterneteApprover2, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                    </div>
+                                </div>
+
+                                <div class="row gutter-20" id="approver3">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Approver3, "Approver 3")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.Approver3, new SelectList(Model.ListOfApprover, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.Approver3, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.AlterneteApprover3, "Alternate Approver 3")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.AlterneteApprover3, new SelectList(Model.ListOfApprover, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.AlterneteApprover3, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.MainBranchLocationId, "Branch Location")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(m => m.MainBranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.MainBranchLocationId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsdepartment">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.DepartmentId, "Department")
+                                            @*@Html.DropDownListFor(m => m.DepartmentId, new SelectList(Model.ListOfDepartment, "Value", "Text"), "-- Select --", new { @class = "form-control" })*@
+                                            <select id="DepartmentId" multiple="multiple" class="chosen-select-no-results form-control DepartmentId" name="DepartmentId">
+                                                @if (Model.ListOfDepartment != null)
+                                                {
+                                                    foreach (var item in Model.ListOfDepartment)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10" id="dvCriteria">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">
+                                Select Criteria
+                                <br />
+                                <h6 class="font-size12">You can select one or a combination of multiple criteria below</h6>
+
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20" id="dvApprovalCriteria">
+                                    @Html.HiddenFor(r => r.BranchLocationId, new { @class = "BranchLocationId" })
+                                    @*  <div class="col-sm-6 col-md-3 clsbranchLocation">
+                                <div class="form-group position-relative">
+                                @Html.LabelFor(r => r.BranchLocationId, "Branch Location")
+                                @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                </div>
+                                </div> *@
+                                    <div class="col-sm-6 col-md-3 clsassetCat">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.AssetCategoryId, "Asset Category")
+                                            <select id="AssetCategoryIds" multiple="multiple" class="chosen-select-no-results form-control AssetCategoryId" name="AssetCategoryId">
+                                                @if (Model.ListOfAssetCategoryItem != null)
+                                                {
+                                                    foreach (var item in Model.ListOfAssetCategoryItem)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsassetLocation">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.AssetLocationId, "Asset Location")
+                                            <select id="AssetLocationIds" multiple="multiple" class="chosen-select-no-results form-control AssetLocationIds" name="AssetLocationIds">
+                                                @if (Model.ListOfAssetLocationItem != null)
+                                                {
+                                                    foreach (var item in Model.ListOfAssetLocationItem)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 clsassetBillable">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.BillableAsset, "Asset Billable")
+                                            <select id="BillableAssets" multiple="multiple" class="chosen-select-no-results form-control BillableAssets" name="BillableAssets">
+                                                @if (Model.ListOfAssetBillable != null)
+                                                {
+                                                    foreach (var item in Model.ListOfAssetBillable)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 clsitemcat">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.ItemCategoryId, "Item Category")
+                                            <select id="ItemCategoryIds" multiple="multiple" class="chosen-select-no-results form-control ItemCategoryIds" name="ItemCategoryIds">
+                                                @if (Model.ListOfItemCategory != null)
+                                                {
+                                                    foreach (var item in Model.ListOfItemCategory)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 clsitemclass">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.ItemClassId, "Item Class")
+                                            <select id="ItemClassIds" multiple="multiple" class="chosen-select-no-results form-control ItemClassIds" name="ItemClassIds">
+                                                @if (Model.ListOfItemClass != null)
+                                                {
+                                                    foreach (var item in Model.ListOfItemClass)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 clsAttachtocustomerrate">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Attach to customer rate?</label>
+                                            <div class="clearfix">
+                                                <label>
+                                                    @Html.RadioButtonFor(model => model.AttachtoCustomerRate, "True", new { id = "option1" }) Yes
+                                                </label>
+                                                <label>
+                                                    @Html.RadioButtonFor(model => model.AttachtoCustomerRate, "False", new { id = "option2" }) No
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsuser">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.UserId, "User")
+                                            <select id="UserIds" multiple="multiple" class="chosen-select-no-results form-control UserIds" name="UserIds">
+                                                @if (Model.ListOfApprover != null)
+                                                {
+                                                    foreach (var item in Model.ListOfApprover)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 clssupervisor">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.SupervisorId, "Supervisor")
+                                            <select id="SupervisorIds" multiple="multiple" class="chosen-select-no-results form-control SupervisorIds" name="SupervisorIds">
+                                                @if (Model.ListOfSupervisor != null)
+                                                {
+                                                    foreach (var item in Model.ListOfSupervisor)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clscustomer">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.CustomerId, "Customer")
+                                            <select id="CustomerIds" multiple="multiple" class="chosen-select-no-results form-control CustomerIds" name="CustomerIds">
+                                                @if (Model.ListOfCustomer != null)
+                                                {
+                                                    foreach (var item in Model.ListOfCustomer)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsbilltype">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.BillTypeId, "Billing Type")
+                                            <select id="BillTypeIds" multiple="multiple" class="chosen-select-no-results form-control BillTypeIds" name="BillTypeIds">
+                                                @if (Model.ListOfBillType != null)
+                                                {
+                                                    foreach (var item in Model.ListOfBillType)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 clsproject">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.ProjectId, "Project")
+                                            <select id="ProjectIds" multiple="multiple" class="chosen-select-no-results form-control ProjectIds" name="ProjectIds">
+                                                @if (Model.ListOfProjects != null)
+                                                {
+                                                    foreach (var item in Model.ListOfProjects)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 clsbidclass">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.BidClassId, "Bid Class")
+                                            <select id="BidClassIds" multiple="multiple" class="chosen-select-no-results form-control BidClassIds" name="BidClassIds">
+                                                @if (Model.ListOfBidClass != null)
+                                                {
+                                                    foreach (var item in Model.ListOfBidClass)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsbiditem">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.BidItemId, "Bid Item")
+                                            <select id="BidItemIds" multiple="multiple" class="chosen-select-no-results form-control BidItemIds" name="BidItemIds">
+                                                @if (Model.ListOfBidItem != null)
+                                                {
+                                                    foreach (var item in Model.ListOfBidItem)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clscustomerrep">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.CustomerRepId, "Customer Representative")
+                                            <select id="CustomerRepIds" multiple="multiple" class="chosen-select-no-results form-control CustomerRepIds" name="CustomerRepIds">
+                                                @if (Model.ListOfCustomerRep != null)
+                                                {
+                                                    foreach (var item in Model.ListOfCustomerRep)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clscustlocation">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.CustomerLocationId, "Customer Location")
+                                            <select id="CustomerLocationIds" multiple="multiple" class="chosen-select-no-results form-control CustomerLocationIds" name="CustomerLocationIds">
+                                                @if (Model.ListOfLeaseLocation != null)
+                                                {
+                                                    foreach (var item in Model.ListOfLeaseLocation)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsjobclasstype">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.JobClassTypeId, "Job Type")
+                                            <select id="JobClassTypeIds" multiple="multiple" class="chosen-select-no-results form-control JobClassTypeIds" name="JobClassTypeIds">
+                                                @if (Model.ListOfJobClassType != null)
+                                                {
+                                                    foreach (var item in Model.ListOfJobClassType)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 clsemptitle">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.EmployeeTitleId, "Employee Title")
+                                            <select id="EmployeeTitleIds" multiple="multiple" class="chosen-select-no-results form-control EmployeeTitleIds" name="EmployeeTitleIds">
+                                                @if (Model.ListOfEmployeeTitle != null)
+                                                {
+                                                    foreach (var item in Model.ListOfEmployeeTitle)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsemp">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.EmployeeId, "Employee")
+                                            <select id="EmployeeIds" multiple="multiple" class="chosen-select-no-results form-control EmployeeIds" name="EmployeeIds">
+                                                @if (Model.ListOfEmployee != null)
+                                                {
+                                                    foreach (var item in Model.ListOfEmployee)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clspotype">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.POTypeId, "PO Type")
+                                            <select id="POTypeIds" multiple="multiple" class="chosen-select-no-results form-control POTypeIds" name="POTypeIds">
+                                                @if (Model.ListOfPOType != null)
+                                                {
+                                                    foreach (var item in Model.ListOfPOType)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsvendor">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.VendorId, "Vendor")
+
+                                            <select id="VendorIds" multiple="multiple" class="chosen-select-no-results form-control VendorIds" name="VendorIds">
+                                                @if (Model.ListOfVendor != null)
+                                                {
+                                                    foreach (var item in Model.ListOfVendor)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clspaymethod">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.PaymentMethodId, "Payment Method")
+                                            <select id="PaymentMethodIds" multiple="multiple" class="chosen-select-no-results form-control PaymentMethodIds" name="PaymentMethodIds">
+                                                @if (Model.ListOfPaymentMethod != null)
+                                                {
+                                                    foreach (var item in Model.ListOfPaymentMethod)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 clsLeaseLoc">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(r => r.LeaseLocationId, "Lease Location")
+                                            <select id="LeaseLocationIds" multiple="multiple" class="chosen-select-no-results form-control LeaseLocationIds" name="LeaseLocationIds">
+                                                @if (Model.ListOfLeaseLocation != null)
+                                                {
+                                                    foreach (var item in Model.ListOfLeaseLocation)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12 col-md-12 clsfamt">
+                                        @Html.LabelFor(r => r.ToAmount, "Amount")
+                                        <h6 class="font-size12 mb-2">(Use "From-To" for a range, or just "From" If it's anything greater than,or just "to" if it's anything less than)</h6>
+                                        <div class="row">
+                                            <div class="col-sm-6 col-md-3 clstamt">
+                                                <div class="form-group position-relative">
+                                                    @Html.TextBoxFor(p => p.FromAmount, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @type = "number", @step = "any" })
+                                                </div>
+                                                <span class="amtlabel">To</span>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3 clstamt">
+                                                <div class="form-group position-relative">
+                                                    @Html.TextBoxFor(p => p.ToAmount, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @type = "number", @step = "any" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12 col-md-12 clsfpayinc">
+                                        @Html.LabelFor(r => r.FromPayIncrease, "Pay Increase")
+                                        <div class="row">
+                                            <div class="col-sm-6 col-md-3 clstpayinc">
+                                                <div class="form-group position-relative">
+                                                    @Html.TextBoxFor(p => p.FromPayIncrease, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @type = "number", @step = "any" })
+                                                </div>
+                                                <span class="amtlabel">To</span>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3 clstpayinc">
+                                                <div class="form-group position-relative">
+                                                    @Html.TextBoxFor(p => p.ToPayIncrease, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @type = "number", @step = "any" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10" id="dvExeuser">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">
+                                Exempted Users
+                                <br />
+                                <h6 class="font-size12">This approval rule will not apply to the users selected below</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row p-3" id="dvExeuserrow">
+                        <div class="col-md-12">
+                            @* <h5 class="font-size12" id="plabel">
+                        Please select department to see the list of exempted users
+                        </h5> *@
+                            <input type="checkbox" id="selectall" name="selectall" /> <label id="lblsel" style="display: inline-block;"><b>Select All</b></label>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:-25px;">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20" id="exemptedUsers">
+                                    @Html.Partial("_DepartmentUsersAdd", Model.WorkFlowExemptedUsersMappingViewModels)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                @if (isListLocation.ToString() == "No")
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/workflowapproval/Index'">Cancel</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/manageworkflowapproval/Index'">Cancel</button>
+                }
+                @if (Model.Id == null)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Add</button>
+                }
+                else
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Update</button>
+                }
+
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/WorkFlowApprovalRequest.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        var _getValue = '@(Model.Id == null ? "isNull" : "notNull")';
+        $(document).ready(function () {
+
+            if (_getValue == "notNull") {
+                if ($("#hdnIsDept").val() == "true") {
+                    $('#selectall').show();
+                    $('#lblsel').show();
+                    //$('#plabel').hide();
+                }
+                if ($("#ApprovalTypeId option:selected").text() == "Add Department") {
+                    $('.clsdepartment').hide();
+                    //$('#dvExeuser').hide();
+                    //$('#dvExeuserrow').hide();
+                    //$('#dvCriteria').hide();
+                }
+            }
+        });
+    </script>
+}
+

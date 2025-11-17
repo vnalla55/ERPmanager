@@ -1,0 +1,202 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+ @using System.Text.Json;
+@using Rogue.Common.Models
+@{
+    ViewData["Title"] = "Photo Gallery";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    PhotoGalleryItemModel photoModel = ViewBag.PhotoModel != null ? ViewBag.PhotoModel : new PhotoGalleryItemModel();
+}
+
+<style type="text/css">
+    .custom-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    .custom-modal-content {
+        background: #fff;
+        padding: 20px 30px;
+        text-align: center;
+    }
+
+    .custom-modal button {
+        margin: 0 10px;
+        padding: 6px 16px;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .hide {
+        display: none;
+    }
+
+    .file-img {
+        margin-right: 15px;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">Photo Upload</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="row mt-3 ">
+        <div class="col-md-10">
+            <div class="bg-white boxshadow h-100 p-3">
+                <div class="row mt-3 mb-2 p-3">
+                    <div class="col-md-6">
+                        <form>
+                            <div class="form-group">
+                                <label for="AFENumber">Project # (AFE)</label>
+                                <select id="AFENumber" name="AFENumber" class="form-control select2 AFENumber" multiple>
+                                    @if (photoModel != null && photoModel.AfeNumberId != null)
+                                    {
+                                        <option value="@photoModel.AfeNumberId" selected>@photoModel.AfeNumber</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ServiceItemId">Service Item #</label>
+                                <select id="ServiceItemId" name="ServiceItemId" class="form-control select2 ServiceItemId" multiple>
+                                    @if (photoModel != null && photoModel.ItemCodeId != null)
+                                    {
+                                        <option value="@photoModel.ItemCodeId" selected>@photoModel.ItemCodeName</option>
+                                    }
+                                </select>
+                                <div class="ItemDescription mt-1">@photoModel.ItemDescription</div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        @if (photoModel != null && string.IsNullOrWhiteSpace(photoModel.ImageName))
+                                        {
+
+                                            <div class="image-upload-section" data-index="0">
+                                                <input type="file" id="file-input-0" style="display:none;" multiple="" onchange="onImagesSelected(this, 0)">
+
+                                                <button type="button" class="btn btn-secondary btn-sm" id="add-img-btn-0" onclick="document.getElementById('file-input-0').click();" title="Add Images">
+                                                    <i class="fas fa-camera"></i> Upload Images
+                                                </button>
+
+                                                <input type="file" id="file-input-camera" style="display:none;" multiple="" onchange="onImagesSelected(this, 0)" accept="image/*" capture="environment">
+                                                <button type="button" class="btn btn-secondary btn-sm" id="add-img-btn-0" onclick="document.getElementById('file-input-camera').click();" title="Open Camera">
+                                                    <i class="fas fa-camera"></i> Open Camera
+                                                </button>
+                                            </div>
+                                        }
+                                        @if (photoModel != null && !string.IsNullOrWhiteSpace(photoModel.ImageName))
+                                        {
+                                            <a class="btn btn-primary btnUpdateGallery" id="btnUpdateGallery">Update Item</a>
+                                        }
+                                    </div>
+                                    <div class="col-md-6">
+
+                                        @if (photoModel == null || string.IsNullOrWhiteSpace(photoModel.ImageName))
+                                        {
+                                            <div style="width: fit-content; margin-left: auto;max-width:120px">
+                                                <a class="btn btn-primary btnSaveGallery right" id="btnSaveGallery">Save</a>
+                                            </div>
+                                        }
+
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        @if (photoModel != null && string.IsNullOrWhiteSpace(photoModel.ImageName))
+                                        {
+
+                                            <div class="image-upload-section mt-4" data-index="0">
+                                                <div id="images-container-0" class="uploaded-images-list">
+                                                </div>
+
+                                                <small class="text-muted">
+                                                    <span id="image-count-0"></span>
+                                                </small>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (photoModel != null && !string.IsNullOrWhiteSpace(photoModel.ImageName))
+                                {
+                                    <br />
+                                    <img src="@photoModel.ImageName" width="150" height="150" />
+                                }
+
+                            </div>
+                            <div class="form-group">
+                            </div>   <div class="form-group">
+                            </div>   <div class="form-group">
+                            </div>   <div class="form-group">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<div id="timestampModal" class="custom-modal" style="display:none">
+    <div class="custom-modal-content">
+        <p>Display TimeStamp?</p>
+        <button id="yesBtn">Yes</button>
+        <button id="noBtn">No</button>
+    </div>
+</div>
+
+<div id="fullPreview" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 9999;">
+    <span id="closePreview" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer;">&times;</span>
+    <div id="forImg" style="position: relative; max-width: 80%; max-height: 80%;">
+        <img id="fullPreviewImage" src="" style="width: 100%; height: auto; display: block;">
+        <div id="addressPreview" style="
+											position: absolute;
+											top: 10px;
+											right: 10px;
+											background-color: rgb(57 51 51 / 53%);
+											padding: 5px 10px;
+											font-size: 14px;
+											z-index: 2;
+											border-radius: 4px;
+											color: white;
+										    text-align: end;
+                                            ">
+        </div>
+    </div>
+
+    <div id="fullPreviewCoords" style="position: absolute; bottom: 20px; width: 100%; text-align: center; color: #ccc; font-size: 14px;">
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/select2.min.js"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="~/js/custome/photogallery.js"></script>
+    <script>
+        $(document).on('click', '.btnUpdateGallery', function (e) {
+            e.preventDefault();
+            updateItem('@ViewBag.DocumentId');
+        });
+    </script>
+}

@@ -1,0 +1,89 @@
+trigger:
+  branches:
+    include:
+      - master
+      - main
+      - develop
+      - feature/*
+
+pr:
+  branches:
+    include:
+      - master
+      - main
+      - develop
+
+pool:
+  name: 'Solom'  # Self-hosted agent pool (no parallelism costs!)
+
+variables:
+  buildConfiguration: 'Release'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_NOLOGO: 1
+  # TELERIK_NUGET_KEY is defined as a pipeline variable (see pipeline settings)
+
+steps:
+- checkout: self
+  displayName: 'Checkout code'
+
+# Skip SDK installation - use agent's installed .NET 6 SDK
+- task: DotNetCoreCLI@2
+  displayName: 'Display dotnet info'
+  inputs:
+    command: 'custom'
+    custom: '--info'
+
+- task: PowerShell@2
+  displayName: 'Configure Telerik NuGet feed'
+  env:
+    TELERIK_KEY: $(TELERIK_NUGET_KEY)
+  inputs:
+    targetType: 'inline'
+    script: |
+      Write-Host "Configuring Telerik NuGet feed..."
+
+      # Debug: Check if key is available
+      if ([string]::IsNullOrEmpty($env:TELERIK_KEY)) {
+        Write-Error "TELERIK_NUGET_KEY is not set!"
+        exit 1
+      }
+      Write-Host "Telerik key is set (length: $($env:TELERIK_KEY.Length) characters)"
+
+      # Remove existing Telerik source if present
+      if (Test-Path nuget.config) {
+        dotnet nuget remove source Telerik --configfile nuget.config 2>$null | Out-Null
+        dotnet nuget remove source telerik --configfile nuget.config 2>$null | Out-Null
+      }
+
+      # Add Telerik source with API key authentication
+      # For Telerik, the entire key should be used as the password with no username
+      dotnet nuget add source "https://nuget.telerik.com/v3/index.json" `
+        --name Telerik `
+        --configfile nuget.config
+
+      # Set credentials separately
+      dotnet nuget update source Telerik `
+        --username "api-key" `
+        --password "$env:TELERIK_KEY" `
+        --store-password-in-clear-text `
+        --configfile nuget.config
+
+      Write-Host "Telerik NuGet feed configured successfully"
+
+      # Verify the source was added
+      dotnet nuget list source --configfile nuget.config
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore NuGet packages'
+  inputs:
+    command: 'restore'
+    projects: '**/*.sln'
+    feedsToUse: 'config'
+    nugetConfigPath: 'nuget.config'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build solution (Release)'
+  inputs:
+    command: 'build'
+    projects: '**/*.sln'
+    arguments: '--configuration $(buildConfiguration) --no-restore'

@@ -1,0 +1,405 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Bid Tickets Billed Out";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isJobTicketUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isChangeOrderUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isCOInvoiceAddPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "ChangeOrder Billing Invoice Add" && m.IsAccess).Any());
+    bool isCOInvoiceUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "ChangeOrder Billing Invoice Update" && m.IsAccess).Any());
+    bool isCOInvoiceViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "ChangeOrder Billing Invoice View" && m.IsAccess).Any());
+    int isCOInvoiceViewPermInt = isCOInvoiceViewPerm == true ? 1 : 0;
+
+}
+<head>
+    <style>
+        #InvoicedTicketsGrid table {
+            min-width: 100%;
+        }
+
+        #BidTicketsBilledOut table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a>  &gt;
+                            <a href="@Url.Action("ChangeOrderBilling", "ChangeOrderRequest")" class="text-danger">Change Order Billing</a>  &gt;
+                            Change Order Tickets Billed Out
+                        </h1>
+                        @*<h1 class="font-size20 text-danger d-inline-block">Change Order Tickets Billed Out</h1>*@
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @*<a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1"><i class="fas fa-filter"></i></a>*@
+                        <a class="ml-1 roundbtn" href="@Url.Action("ChangeOrderBilling","ChangeOrderRequest")" title="Back"><i class="fas fa-arrow-left"></i></a>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-2 text-right">
+            <label><b>Invoice Billing Type</b></label>
+        </div>
+        <div class="col-md-1">
+            <label><b>@TempData["InvoiceType"]</b></label>
+        </div>
+        <div class="col-md-2 text-right">
+            <label><b>Total Amount</b></label>
+        </div>
+        <div class="col-md-1">
+            <label><b>$ @TempData["ProjectAmoount"]</b></label>
+        </div>
+        <div class="col-md-2 text-right">
+            <label><b>Invoice Amount</b></label>
+        </div>
+        <div class="col-md-1">
+            <label><b>$ @TempData["InvoiceTotal"]</b></label>
+        </div>
+        <div class="col-md-2 text-right">
+            <label><b>Remaining Amount</b></label>
+        </div>
+        <div class="col-md-1">
+            <label><b>$ @TempData["RemainigAmount"]</b></label>
+            <input type="hidden" id="RemainigAmount" value="@TempData["RemainigAmount"]" />
+        </div>
+    </div>
+    <div id="parentHorizontalTab" class="mt-3">
+        <ul class="resp-tabs-list hor_1">
+            <li id="ReviewTickets">Review Tickets</li>
+            <li id="InvoicedTickets">Invoiced Tickets</li>
+        </ul>
+
+        <div class="resp-tabs-container hor_1 boxshadow">
+            <div class="p-3">
+                <div class="row align-items-center mb-2">
+                    <div class="col-sm-7 text-sm-left text-left mt-1 mt-sm-0">
+                        <div class="form-inline mb-2">
+                            <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                            <select id="columnChangeOrderBillingReviewTicket" name="columnChangeOrderBillingReviewTicket" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                @* <select id="columnChangeOrderBillingReviewTicket" name="columnChangeOrderBillingReviewTicket" class="form-control selectpicker" required multiple data-selected-text-format="count">*@
+                                @if (ViewBag.ColumnReviewTickets != null && ViewBag.ColumnReviewTickets.Count > 0)
+                                {
+                                    @foreach (var item in ViewBag.ColumnReviewTickets)
+                                    {
+                                        if (item.IsVisible == true)
+                                        {
+                                            <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                        }
+                                        else
+                                        {
+                                            <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Date</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Ticket #</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Change Order Name</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Customer</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Order By</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Supervisor</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">AFE</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Billing Type</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Bid Class</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Bid Item</option>
+                                    @*<option data-icon="fas fa-ellipsis-v" selected="">Job Type</option>*@
+                                }
+                            </select>
+                            <a class="btn btn-primary btn-dark ml-2" onclick="GridReviewTicketsSaveColumn('BidTicketsBilledOut')">Save</a>
+                        </div>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @if (isCOInvoiceAddPerm)
+                        {
+                            <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnChangeOrderGeberateInvoice" onclick="location.href='#'">Generate Invoice</button>
+                        }
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                    </div>
+                </div>
+                <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+                    <div class="row mt-3">
+                        <div class="col-sm-12">
+                            <div class="bg-white boxshadow p-3">
+                                <div class="row gutter-20 align-items-end">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group mb-md-0">
+                                            <label for="exampleInputEmail1" class="">Search</label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                                <div class="input-group-prepend">
+                                                    <a href="#" onclick="Search()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group mb-sm-0 mb-0">
+                                            <input type="hidden" id="ChangeOrderId" value="@ViewBag.ChangeOrderId" />
+                                            <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3 mt-xl-3 mb-2">
+
+                    <div class="col-md-12">
+                        <div class="bg-white boxshadow h-100">
+                            @(Html.Kendo().Grid<Rogue.Common.Models.BidTicketsBilledOutViewModel>
+                                ()
+                                .Name("BidTicketsBilledOut")
+                                .Columns(columns =>
+                                {
+                                    columns.Select().Width(31);
+                                    columns.Bound(c => c.ProjectId).Hidden();
+                                    columns.Bound(c => c.ServiceDate).Width(150).Title("Date").ClientTemplate("#= ServiceDate ? kendo.toString(kendo.parseDate(ServiceDate), 'MM-dd-yyyy') : '' #");
+                                    if (isJobTicketUpdatePerm)
+                                    {
+                                        columns.Bound(c => c.JobTicketNo).Width(120).Title("Ticket #").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                        .ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("Edit", "JobTicket", new { jobTicketId = "#= JobTicketId #", IsViewOnly = false, isListLocation = "No" }) + "' " + "" +
+                                        "" +
+                                        "> #= JobTicketNo #</a>" + "#} #");
+                                    }
+                                    else
+                                    {
+                                        columns.Bound(c => c.JobTicketNo).Width(120).Title("Ticket #");
+                                    }
+                                    if (isChangeOrderUpdatePerm)
+                                    {
+                                        columns.Bound(c => c.ChangeOrderName).Width(200).Title("Change Order Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                        .ClientTemplate("#{ #" + "<a class='cursor-pointer' target='_blank' href='" + Url.Action("Edit", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #", location = "list" }) + "' " + "" +
+                                        "" +
+                                        "> #= ChangeOrderName #</a>" + "#} #").Filterable(true);
+                                    }
+                                    else
+                                    {
+                                        columns.Bound(c => c.ChangeOrderName).Width(200).Title("Change Order Name").HtmlAttributes((new { @class = "text-left" })).Filterable(true);
+                                    }
+                                    columns.Bound(c => c.CustomerName).Width(150).Title("Customer");
+                                    columns.Bound(c => c.OrderBy).Width(150).Title("Order By");
+                                    columns.Bound(c => c.Supervisor).Width(150).Title("Supervisor");
+                                    columns.Bound(c => c.AFENumber).Width(150).Title("AFE");
+                                    columns.Bound(c => c.BillingTypeName).Width(150).Title("Billing Type");
+                                    columns.Bound(c => c.BidClassName).Width(150).Title("Bid Class");
+                                    columns.Bound(c => c.BidItemName).Width(150).Title("Bid Item");
+                                })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.ProjectId))
+                                .Read(read => read.Action("GetBidTicketsBilledOut", "ChangeOrderRequest").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-3">
+                <div class="row mt-3 mt-xl-2 mb-2">
+                    <div class="col-sm-7 text-sm-left text-left mt-1 mt-sm-0">
+                        <div class="form-inline mb-2">
+                            <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                            <select id="columnChangeOrderBillingInvocedTickets" name="columnChangeOrderBillingInvocedTickets" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                @if (ViewBag.ColumnInvoicedTickets != null && ViewBag.ColumnInvoicedTickets.Count > 0)
+                                {
+                                    @foreach (var item in ViewBag.ColumnInvoicedTickets)
+                                    {
+                                        if (item.IsVisible == true)
+                                        {
+                                            <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                        }
+                                        else
+                                        {
+                                            <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Date</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Ticket #</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Change Order Name</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Customer</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Order By</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Supervisor</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">AFE</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Billing Type</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Bid Class</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Bid Item</option>
+                                    <option data-icon="fas fa-ellipsis-v" selected="">Invoice #</option>
+                                    @*<option data-icon="fas fa-ellipsis-v" selected="">Job Type</option>*@
+                                }
+                            </select>
+                            <a class="btn btn-primary btn-dark ml-2" onclick="GridInvoicedTicketsSaveColumn('InvoicedTicketsGrid')">Save</a>
+                        </div>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample2" role="button" aria-expanded="false" aria-controls="multiCollapseExample2" title="Filter"><i class="fas fa-filter"></i></a>
+                    </div>
+                </div>
+                <div class="multi-collapse collapse pb-2" id="multiCollapseExample2" style="">
+                    <div class="row mt-3">
+                        <div class="col-sm-12">
+                            <div class="bg-white boxshadow p-3">
+                                <div class="row gutter-20 align-items-end">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group mb-md-0">
+                                            <label for="exampleInputEmail1" class="">Search</label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" id="SearchTextInvoicedTickets" placeholder="Search...">
+                                                <div class="input-group-prepend">
+                                                    <a href="#" onclick="SearchTextInvoicedTickets()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group mb-sm-0 mb-0">
+                                            <button type="button" onclick="ClearSearchInvoicedTickets()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3 mt-xl-3 mb-2">
+                    <div class="col-md-12">
+                        <div class="bg-white boxshadow h-100">
+                            @(
+                                Html.Kendo().Grid<Rogue.Common.Models.BidTicketsBilledOutViewModel>
+                                    ()
+                                    .Name("InvoicedTicketsGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.ProjectId).Hidden();
+                                        columns.Bound(c => c.ServiceDate).Width(150).Title("Date").ClientTemplate("#= ServiceDate ? kendo.toString(kendo.parseDate(ServiceDate), 'MM-dd-yyyy') : '' #");
+                                        if (isJobTicketUpdatePerm)
+                                        {
+                                            columns.Bound(c => c.JobTicketNo).Width(120).Title("Ticket #").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                            .ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("Edit", "JobTicket", new { jobTicketId = "#= JobTicketId #", IsViewOnly = false, isListLocation = "No" }) + "' " + "" +
+                                            "" +
+                                            "> #= JobTicketNo #</a>" + "#} #");
+                                        }
+                                        else
+                                        {
+                                            columns.Bound(c => c.JobTicketNo).Width(120).Title("Ticket #");
+                                        }
+                                        if (isChangeOrderUpdatePerm)
+                                        {
+                                            columns.Bound(c => c.ChangeOrderName).Width(200).Title("Change Order Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' target='_blank' href='" + Url.Action("Edit", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #", location = "list" }) + "' " + "" +
+                                            "" +
+                                            "> #= ChangeOrderName #</a>" + "#} #").Filterable(true);
+                                        }
+                                        else
+                                        {
+                                            columns.Bound(c => c.ChangeOrderName).Width(120).Title("Change Order Name").HtmlAttributes((new { @class = "text-left" })).Filterable(true);
+                                        }
+                                        if (isCOInvoiceUpdatePerm)
+                                        {
+                                            columns.Bound(c => c.InvoiceNo).Width(80).Title("Invoice #").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                        .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("EditCOInvoice", "ChangeOrderInvoice", new { invoiceId = "#= ProjectInvoiceId #", ChangeOrderId = "#=ChangeOrderId #" }) + "' " + "" +
+                                            "" +
+                                            "> #= InvoiceNo #</a>" + "#} #").Filterable(false);
+                                        }
+                                        else
+                                        {
+                                        columns.Bound(c => c.InvoiceNo).Width(80).Title("Invoice #");
+                                    }
+                                    columns.Bound(c => c.CustomerName).Width(150).Title("Customer");
+                                    columns.Bound(c => c.OrderBy).Width(150).Title("Order By");
+                                    columns.Bound(c => c.Supervisor).Width(150).Title("Supervisor");
+                                    columns.Bound(c => c.AFENumber).Width(150).Title("AFE");
+                                    columns.Bound(c => c.BillingTypeName).Width(150).Title("Billing Type");
+                                    columns.Bound(c => c.BidClassName).Width(150).Title("Bid Class");
+                                    columns.Bound(c => c.BidItemName).Width(150).Title("Bid Item");
+                                    //columns.Bound(c => c.InvoiceNo).Width(150).Title("Invoice #").Filterable(false);
+                                    columns.Bound(u => u.ProjectInvoiceId).Width(100).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isCOInvoiceViewPermInt + "==1) {# <a class='grid-icon' href='#=PrintWithTicketFileName #' target='_balnk' title='Invoice'><i style='cursor: pointer;' class='far fa-file-pdf-o'></i></a> #}# ##").Filterable(false).Sortable(false);
+
+                                })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.ProjectId))
+                                .Read(read => read.Action("GetInvoiceTicketList", "ChangeOrderRequest").Data("ReadParamTransportInvoicedTickets"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="AddChangeOrderInvoice" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Change Order Invoice</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="@Url.Content("~/js/Custome/ChangeOrderBidTicketsBilledOut.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ChangeOrderInvoice.js")" asp-append-version="true"></script>
+}
+

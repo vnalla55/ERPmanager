@@ -1,0 +1,31 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.MenuItemActionModel
+@{ 
+    string RoleName = (ViewData["MenuActionRoleName"] ?? string.Empty) as string;
+
+}
+@using (Html.BeginCollectionItem("MenuItemActionList"))
+{
+    <div class="col-md-3 childrow-@Model.ParentID child">
+        @if (!string.IsNullOrEmpty(RoleName) && ViewData["MenuActionRoleName"].ToString().ToLower() == "super admin")
+        {
+            if (Model.IsChecked == true)
+            {
+                <label>@Html.CheckBoxFor(x => x.IsChecked, new { @class = "child  ChildMenu-" + @Model.MenuItemId, @name = Model.ActionName, @disabled = "disabled" }) @Model.ActionName</label>
+                @Html.HiddenFor(model => model.IsChecked)
+            }
+            else
+            {
+                <label>@Html.CheckBoxFor(x => x.IsChecked, new { @class = "child  ChildMenu-" + @Model.MenuItemId, @name = Model.ActionName, onchange = "CheckUncheckChildMenu(this, " + @Model.MenuItemId + "," + @Model.ParentID + ",'" + @ViewData["MenuActionRoleName"].ToString() + "')" }) @Model.ActionName</label>
+            }
+        }
+        else
+        {
+            <label>@Html.CheckBoxFor(x => x.IsChecked, new { @class = "child  ChildMenu-" + @Model.MenuItemId, @name = Model.ActionName, onchange = "CheckUncheckChildMenu(this, " + @Model.MenuItemId + "," + @Model.ParentID + ",'" + @ViewData["MenuActionRoleName"].ToString() + "')" }) @Model.ActionName</label>
+        }
+        @Html.HiddenFor(p => p.MenuItemActionId)
+        @Html.HiddenFor(p => p.ActionName)
+    </div>
+}
+
+@*<label><input type=checkbox class=child name=mod[7] value=1> Sub Module</label>*@

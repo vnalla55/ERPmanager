@@ -1,0 +1,27 @@
+﻿@model IEnumerable<Rogue.Common.Models.PurchaseOrderInvoiceCommentsViewModel>
+@{
+    Layout = null;
+}
+@foreach (var item in Model.OrderBy(p => p.CommentDate))
+{
+    if (!item.IsCommentFromAdminPanel)
+    {
+        <div class="d-flex justify-content-start mb-4">
+            <div class="msg_cotainer">
+                <span><b>@item.CommentedBy (Vendor)</b></span> <br />
+                @item.Comments <br />
+                <span class="msg_time_send"><b>@item.CommentDate.ToString("MM-dd-yyyy hh:mm tt")</b></span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-end mb-4">
+            <div class="msg_cotainer_send">
+                <span><b> @item.CommentedBy (Admin)</b></span><br />
+                @item.Comments<br />
+                <span class="msg_time_send"><b>@item.CommentDate.ToString("MM-dd-yyyy hh:mm tt")</b></span>
+            </div>
+        </div>
+    }
+}

@@ -1,0 +1,174 @@
+﻿@{
+    ViewBag.Title = "Solo Manager | Payables";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-topspace">
+    <div class="container-fluid">
+
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Payables</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @*<a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>*@
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","Dashboard")" title="Filter"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+        <div class="row gutter-20">
+            <div class="col-sm-12 mt-3">
+                @*<a href="#" class="boxshadow p-2 borderbox font-size14">
+                <i class="fas fa-file-alt"></i> <span>Submit bills</span>
+                </a>
+                <a href="#" class="boxshadow p-2 borderbox font-size14">
+                <i class="fas fa-file"></i> <span>Submit Receipts</span>
+                </a>*@
+            </div>
+        </div>
+        <div class="row mt-3 mt-xl-3 mb-2 gutter-20">
+            <div class="col-sm-12 mb-4">
+                <div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Vendors </div>
+                            <ul class="linklist">
+                                @*<li><a href="">Submit bills</a></li>
+                                <li><a href="#">Submit Receipts</a></li>*@
+                                @*<li><a href="#">Submit Po Request</a></li>
+                                <li><a href="@Url.Action("AddVender", "ManageVender")">Vendors request</a></li>*@
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "managevendor" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddVendor", "ManageVendor",new { isListlocation="Yes" })">Add Vendor</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "managevendor" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "ManageVendor",new { isListlocation="Yes" })">Manage Vendors</a></li>
+                                }
+                                @*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "report" && m.ParentMenuName.ToLower() == "payables" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                <li><a href="@Url.Action("Index", "Report",new { location = "Payables" })">Reports</a></li>
+                                }*@
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Expenses </div>
+                            <ul class="linklist">
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "accounttype" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li> <a href="@Url.Action("Index", "AccountType")">Account Types</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "accountdetailtype" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li> <a href="@Url.Action("Index", "AccountDetailType")">Account Detail Types</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "expensemanagement" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "ExpenseManagement",new { isListlocation="Yes" })">Expense Management</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "equipmentglcode" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "EquipmentGLCode")">GL Codes</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "haulermanagement" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li> <a href="@Url.Action("Index", "HaulerManagement")">Hauler Management</a></li>
+                                }
+                                @*<li><a href="#">Po request Approval page</a></li>*@
+                                @* @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "expensemanagement" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                <li><a href="@Url.Action("AddExpense", "ExpenseManagement",new { isListlocation="No" })">Add Expense</a></li>
+                                }*@
+                                @*<li><a href="#">Pos Archived</a></li>*@
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Requests</div>
+                            <ul class="linklist">
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "expensemanagement" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddExpense", "ExpenseManagement",new { isListlocation="No" })">Add Expense</a></li>
+                                }
+                             @*   @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "accounttype" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="javascript:void(0)" id="btnAddAccountType">Add Account Type</a></li>
+                                }*@
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "equipmentglcode" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddEquipmentGLCode", "EquipmentGLCode",new { isListlocation="No" })">Add GL Code</a></li>
+                                }
+                             @*   @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "accountdetailtype" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="javascript:void(0)" id="btnAddAccountDetailType">Add Account Detail Type</a></li>
+                                }*@
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "haulermanagement" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="javascript:void(0)" id="btnAddHaulerManagement">Add Hauler</a></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="modal fade" id="addAccountType" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Account Type</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="addAccountDetailType" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Account Detail Type</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="addHaulerManagement" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Hauler Management</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/AccountTypeMain.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/AccountType.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/HaulerManagement.js")" asp-append-version="true"></script>
+}

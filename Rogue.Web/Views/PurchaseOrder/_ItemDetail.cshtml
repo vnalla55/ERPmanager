@@ -1,0 +1,112 @@
+﻿@model IEnumerable<Rogue.Common.Models.PurchaseOrderItemListViewModel>
+<style type="text/css">
+    .subTable .table tr td, .subTable .table tr th {
+        border: solid 1px #333;
+        background: #fff;
+    }
+       
+</style>
+<h5 style="margin-bottom:10px">@ViewBag.PoName  [@ViewBag.PoNo]</h5>
+<table class="table tblpoitem table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">Item Name</th>
+            <th scope="col">Item Description</th>
+            <th scope="col">GL Code</th>
+            <th scope="col">Item Class</th>
+            <th scope="col">Item Category</th>
+            <th scope="col">Quantity</th>
+            <th scope="col">Remaining Quantity</th>
+            <th scope="col">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            decimal recieveQty = item.Qty - item.ReceivedQty;
+            <tr>
+                <td><input type="hidden" class="PurchaseOrderDetailId" value="@item.PurchaseOrderDetailId" />@item.ItemName</td>
+                <td>@item.ItemDescription</td>
+                <td>@item.GLCode</td>
+                <td>@item.ItemClassName</td>
+                <td>@item.ItemCategoryName</td>
+                @*   <td><input type="hidden" class="Qty" value="@item.Qty" />@item.ReceivedQty/@item.Qty</td>*@
+                <td>@item.Qty</td>
+                @*<td>@recieveQty</td>*@
+                <td>@item.RemainingQty</td>
+                <td>
+                    @*<a class="cursor-pointer" onclick="GetItemReciveQtyDetail(this,`@item.ItemCodeId`)">Show Items</a>*@
+                    <a class="cursor-pointer" onclick="GetItemReciveQtyDetail(this,`@item.ItemCodeId`)" @*onClick="GetItemDetailRemainingQty('@item.PurchaseOrderId', '@item.ItemCodeId', '@item.ItemDescription')"*@>Show Receipts</a>
+                </td>
+                @*<td><input type="number" class="ReceivedQty form-control" value="@item.ReceivedQty" /></td>*@
+            </tr>
+            <tr class="@item.ItemCodeId" style="display: none; background: rgba(0,0,0,.05);">
+                @*<td style="background-color: white;"></td>*@
+                @*<td class="text-center" colspan="5">
+                        <table class="table tblPoItemQty table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Qty#</th>
+                                    <th scope="col">Receive Date</th>
+                                    <th scope="col">Receive By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var items in item.PurchaseItemDetailReceivedQtyViewModels)
+                                {
+                                    <tr>
+                                        @Html.HiddenFor(p => items.Id, new { @class = "Id" })
+                                        @Html.HiddenFor(p => items.PurchaseOrderId, new { @class = "PurchaseOrderId" })
+                                        @Html.HiddenFor(p => items.ItemCodeId, new { @class = "ItemCodeId" })
+                                        @Html.HiddenFor(p => items.ReceivedBy, new { @class = "ReceivedBy" })
+                                        <td>@i</td>
+                                        <td>
+                                            <div class="input-group datetimepickerReceivedDate" id="datetimepickerReceivedDate">
+                                                <input type="text" value="@items.ReceivedDate" class="form-control ReceivedDate" name="ReceivedDate" id="ReceivedDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@items.ReceivedByName</td>
+                                    </tr>
+                                    i++;
+                                }
+                            </tbody>
+                        </table>
+                    </td>*@
+                @*<td class="text-center subTable" colspan="5">*@
+                <td class="text-center subTable" colspan="8">
+                    <table class="table tblPoItemQty">
+                        <thead>
+                            <tr>
+                                <th scope="col">Receipt #</th>
+                                <th scope="col">Received Quantity</th>
+                                <th scope="col">Received Date</th>
+                                <th scope="col">Received By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var items in item.PurchaseItemDetailReceivedQtyViewModels)
+                            {
+                                <tr>
+                                    @Html.HiddenFor(p => items.Id, new { @class = "Id" })
+                                    @Html.HiddenFor(p => items.PurchaseOrderId, new { @class = "PurchaseOrderId" })
+                                    @Html.HiddenFor(p => items.ItemCodeId, new { @class = "ItemCodeId" })
+                                    @Html.HiddenFor(p => items.ReceivedBy, new { @class = "ReceivedBy" })
+                                    <td>@items.ReceiptNumber</td>
+                                    <td>@items.ReceivedQty</td>
+                                    <td>@items.ReceivedDate.Value.ToString("MM/dd/yyyy")</td>
+                                    <td>@items.ReceivedByName</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+                @*<td style="background-color: white;"></td>*@
+            </tr>
+        }
+    </tbody>
+</table>
+
+

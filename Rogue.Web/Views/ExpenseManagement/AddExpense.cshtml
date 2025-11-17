@@ -1,0 +1,345 @@
+﻿@model Rogue.Common.Models.ExpenseViewModel
+@{
+    if (ViewBag.IsViewOnly)
+        ViewData["Title"] = "Solo Manager | Expense";
+    else if (Model.ExpenseId != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Expense";
+    else
+        ViewData["Title"] = "Solo Manager | Add Expense";
+    var isListLocation = TempData["IsListLocation"];
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+<style type="text/css">
+    .select2-results__option {
+        padding-left: 25px;
+    }
+
+    #dropdown-container .select2-dropdown {
+        min-width: 500px !important;
+    }
+
+
+    .item {
+        display: block;
+    }
+
+    .GLCodeId {
+        float: left;
+        width: 100% !important;
+    }
+
+    .item .error {
+        float: right;
+        margin-top: 40px;
+    }
+
+</style>
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+
+                        @if (ViewBag.IsViewOnly)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Expense</h1>
+                        }
+                        else if (Model.ExpenseId != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Payables")" class="text-danger">Payables</a>  &gt;
+                                <a class="text-danger" href="@Url.Action("Index", "ExpenseManagement")">
+                                    Expense Management
+                                </a> &gt;
+                                Edit Expense
+                            </h1>
+                        }
+                        else
+                        {
+                            @if (isListLocation.ToString() == "No")
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "Payables")" class="text-danger">Payables</a>  &gt;
+                                    Add Expense
+                                </h1>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "Payables")" class="text-danger">Payables</a>  &gt;
+                                    <a class="text-danger" href="@Url.Action("Index", "ExpenseManagement")">
+                                        Expense Management
+                                    </a> &gt;
+                                    Add Expense
+                                </h1>
+                            }
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @if (isListLocation.ToString() == "No")
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","Payables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "ExpenseManagement")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "ExpenseManagement", FormMethod.Post, new { @id = "formExpense", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Payee <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                <select id="PayeeId" class="form-control PayeeId" name="PayeeId" tabindex="11">
+                                                    @if (Model.ListOfPayee != null)
+                                                    {
+                                                        <optgroup label="Customer">Customer</optgroup>
+                                                        foreach (var item in Model.ListOfPayee.Where(p => p.Group.Name == "Customer"))
+                                                        {
+                                                            if (Model.PayeeId == item.Value)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                        <optgroup label="Vendor"></optgroup>
+                                                        foreach (var item in Model.ListOfPayee.Where(p => p.Group.Name == "Vendor"))
+                                                        {
+                                                            if (Model.PayeeId == item.Value)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                        <optgroup label="Employee"></optgroup>
+                                                        foreach (var item in Model.ListOfPayee.Where(p => p.Group.Name == "Employee"))
+                                                        {
+                                                            if (Model.PayeeId == item.Value)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Payment Account</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.PaymentAccountId, new SelectList(Model.ListOfPaymentAccount, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.PaymentAccountId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Payment Date <samp class="text-danger">*</samp></label>
+                                            <div class="input-group" id="datetimepicker1">
+                                                <input type="text" value="@Model.ExpenseDate" class="form-control" name="ExpenseDate" id="ExpenseDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3 d-none">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">GL Type <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                @Html.HiddenFor(p => p.ExpenseId)
+                                                @Html.DropDownListFor(m => m.ExpenseTypeId, new SelectList(Model.ListOfExpenseType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.ExpenseTypeId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Payment Method <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.PaymentMethodId, new SelectList(Model.ListOfPaymentMethod, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.PaymentMethodId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Reason / Note <samp class="text-danger">*</samp></label>
+                                            @Html.TextBoxFor(p => p.Reason, new { @class = "form-control", @maxlength = "250" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Ref no.</label>
+                                            @Html.TextBoxFor(p => p.ReferenceNo, new { @class = "form-control", @maxlength = "250" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Location </label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.DepartmentId, new SelectList(Model.ListOfDepartment, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.ListOfDepartment, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 d-none">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Amount <samp class="text-danger">*</samp></label>
+                                            @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @placeholder = "$", @type = "number", @step = "any" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mt-4">
+                                    <div class="bg-white boxshadow h-100">
+                                        <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                            <div class="row align-items-center">
+                                                <div class="col-12 text-right mt-1 mt-sm-0"><a id="btnAddNewItem" class="btn btn-dark btn-sm ptp3 pbp3">Add New</a> </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <div class="p-3">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-style text-nowrap mbp0" id="maintable">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th width="39%" style="text-align:left">CATEGORY <samp class="text-danger">*</samp></th>
+                                                                    <th width="22%" style="text-align:left">DESCRIPTION</th>
+                                                                    <th width="9%" style="text-align:right">AMOUNT</th>
+                                                                    <th width="12%" style="text-align:left">CUSTOMER</th>
+                                                                    <th width="12%" style="text-align:left">CLASS</th>
+                                                                    <th width="4%" class="text-center">Action</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (Model.ExpenseDetailViewModels.Count > 0)
+                                                                {
+                                                                    @foreach (var item in Model.ExpenseDetailViewModels)
+                                                                    {
+                                                                        { await Html.RenderPartialAsync("_ExpenseLineDetail", item); }
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                       
+                                                    </div>
+                                                    <div class="total-amount text-right">
+                                                        <strong>Total: </strong><span id="totalAmount">0.00</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20 mt-4">
+                                    <div class="col-sm-6">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Upload Expense Receipt</label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control">
+                                                <label class="input-group-prepend">
+                                                    <span class="btn darkgraybg">
+                                                        Browse<input type="file" id="fUpload" name="files" multiple class="form-control" style="display: none;" />
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="documents" class="col-sm-12">
+                                        @for (int i = 0; i < Model.ExpenseReceiptsViewModels.Count; i++)
+                                        {
+                                            <div class="img-box mtp5">
+                                                <a href="#" onClick="removeDiv(this,'@Model.ExpenseReceiptsViewModels[i].ExpenseReceiptId.ToString()');" id="@Model.ExpenseReceiptsViewModels[i].ExpenseReceiptId" class="closeimg"><i class="fas fa-times"></i></a>
+                                                <div class="file-img align-items-center d-table text-center w-100">
+                                                    <div class="d-table-cell align-middle"> <i class="far fa-file-pdf"></i> </div>
+                                                </div>
+                                                <div class="img-name" id=@Model.ExpenseReceiptsViewModels[i].FileName>@Model.ExpenseReceiptsViewModels[i].FileName</div>
+                                            </div>
+                                        }
+                                        <label class="btn btn-primary browsebtn mtp5">
+                                            <div class="d-table text-center w-100">
+                                                <span class="d-table-cell align-middle">
+                                                    <i class="fas fa-plus"></i> <input type="file" name="files" id="singleDoc" style="display: none;">
+                                                </span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                @if (isListLocation.ToString() == "No")
+                {
+                    <button type="button" class="btn btn-primary btn-dark mr-1" onclick="location.href='@Url.Action("Index", "Payables")'">Cancel</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary btn-dark mr-1" onclick="location.href='@Url.Action("Index", "ExpenseManagement")'">Cancel</button>
+                }
+                @if (!ViewBag.IsViewOnly)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='/ExpenseManagement/Index'"*@>@ViewBag.IsAddUpdateText</button>
+                }
+            </div>
+
+
+        </div>
+    }
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ExpenseManagement.js")" asp-append-version="true"></script>
+}

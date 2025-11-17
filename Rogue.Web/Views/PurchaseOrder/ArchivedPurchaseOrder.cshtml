@@ -1,0 +1,238 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Archived Purchase Order";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "DeleteArchivedPO" && m.IsAccess).Any());
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    bool isPOUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+}
+<head>
+    <style>
+        #POArchivedListGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                            Archived Purchase Order
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columnamePOArchivedList" name="columnamePOArchivedList" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnPOArchivedList != null && ViewBag.CloumnPOArchivedList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnPOArchivedList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Request Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">PO Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Action</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Billable</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Item</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Supervisor</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Requestor</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Assigned to</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Location</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Purchase Price ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Tickets billed out</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Net Profit Margin %</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice Received</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Reason</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="POArchivedListGridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (IsAdmin)
+            {
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllDelete()" title="Delete"><i class='fas fa-trash-alt'></i></a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","Purchases")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchTextPOArchived" placeholder="Search...">
+                                    <div class="input-group-prepend"> <a href="#" onclick="SearchPOArchived()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearchPOArchived()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                @(Html.Kendo().Grid<Rogue.Common.Models.POArchivedListViewModel>
+                    ()
+                    .Name("POArchivedListGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.PurchaseOrderId).Hidden();
+                        if (IsAdmin)
+                        {
+                            columns.Bound(c => c.PurchaseOrderId).Width(35).Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                        }
+                        columns.Bound(c => c.RequestDate).Width(150).Title("Request Date").ClientTemplate("#= RequestDate ? kendo.toString(kendo.parseDate(RequestDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                        if (isPOUpdatePerm)
+                        {
+                            columns.Bound(c => c.PurchaseOrderNo).Width(120).Title("PO #").ClientTemplate("#{ #" + "<a target='_blank' class='pointer' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " " +
+                            " " +
+                            "> #= PurchaseOrderNo #</a>" + "#} #").HeaderHtmlAttributes((new { @class = "text-left" }));//.Filterable(f => f.UI("ArchivedPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.PurchaseOrderNo).Width(120).Title("PO #");//.Filterable(f => f.UI("ArchivedPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        columns.Bound(c => c.PORecurringTypeName).Width(150).Title("PO Type").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("ArchivedPOTypeListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.Action).Width(150).Title("Action");//.HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("ArchivedPOActionListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.BillableTypeName).Width(180).Title("Billable").HeaderHtmlAttributes((new { @class = "text-left" }));//.Filterable(f => f.UI("ArchivedPOBillableListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.Item).Width(120).Title("Item").HeaderHtmlAttributes((new { @class = "text-left" }));
+                        //columns.Bound(c => c.Item).Title("Item")
+                        //.ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + " " +
+                        //" " +
+                        //"> #= Item #</a>" + "#} #").HeaderHtmlAttributes((new { @class = "text-center" }));
+                        //columns.Bound(c => c.ItemClass).Title("Item Class");
+                        columns.Bound(c => c.VendorName);//.Width(160).Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("ArchivedPOVendorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.SupervisorName).Width(250).Title("Supervisor").HeaderHtmlAttributes((new { @class = "text-left" }));
+                        columns.Bound(c => c.RequestorName);//.Width(160).Title("Requestor").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("ArchivedPORequestorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                            //columns.Bound(c => c.SupervisorName).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
+                        columns.Bound(c => c.AssignedTo).Width(250).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
+                        columns.Bound(c => c.LeaseLocationName);//.Width(180).Title("Location").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("ArchivedPOLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.PurchasePrice).Width(160).Title("Purchase Price ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(PurchasePrice)) #");
+                        columns.Bound(c => c.TicketsBilledOut).Width(160).Title("Tickets billed out").HeaderHtmlAttributes((new { @class = "text-left" }));
+                        //columns.Bound(c => c.TicketsBilledOut).Title("Tickets billed out").HtmlAttributes((new { @class = "text-right" }))
+                        //.ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemBilledOut(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + " " +
+                        //" " +
+                        //"> #= TicketsBilledOut #</a>" + "#} #").HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" });
+                        columns.Bound(c => c.MarkUpPercentage).Width(180).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" }).ClientTemplate("#{ #" + "<a " + " " +
+                        " " +
+                        "> #= MarkUpPercentageStr # %</a>" + "#} #");
+                        columns.Bound(c => c.InvoiceReceived).Width(180).Title("Invoice Received").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                        //columns.Bound(c => c.POCriteriaStatusText).Title("Status").Filterable(false).HeaderHtmlAttributes((new { @class = "text-center" }));
+                        columns.Bound(c => c.Reason).Width(250).Title("Reason").HeaderHtmlAttributes((new { @class = "text-left" }));
+                        columns.Bound(u => u.PurchaseOrderId).Width(120).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isDeletePermInt + "==1){#<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='DeleteArchivedPurchaseOrder(\"${ PurchaseOrderId }\");'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+
+                    })
+                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                    .Sortable()
+                    .Scrollable()
+                    .Pageable(pageable =>
+                    {
+                        pageable.Refresh(true);
+                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                    })
+                    //.Events(ev => { ev.DataBound("onDataBoundEM"); })
+                    //.AutoBind(false)
+                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                    .Contains("Contains")
+                    .DoesNotContain("Does Not Contain")
+                    .StartsWith("Starts With")
+                    .EndsWith("Ends With")
+                    .IsEqualTo("Is Equal To")
+                    .IsNotEqualTo("Is Not Equal To")
+                    )))
+                    .DataSource(dataSource => dataSource.Ajax()
+                    .Model(model => model.Id(p => p.PurchaseOrderId))
+                    .Read(read => read.Action("GetArchivedPurchaseOrderList", "PurchaseOrder").Data("ReadParamTransportArchivedPurchaseOrder"))
+                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .ServerOperation(true)
+                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                    )
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*<div class="modal fade ml-xl-n3" id="ItemDetail" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Item Detail</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                </div>
+
+                <div class="modal-footer">
+                    <button id="btnUpdateQty" class="ml-2 btn btn-danger">Save</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade ml-xl-n3" id="ItemDetails" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Item Detail</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>*@
+
+
+@section Scripts {
+    @*<script src="@Url.Content("~/js/Custome/Purchase.js")" asp-append-version="true"></script>*@
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ArchivedPO.js")" asp-append-version="true"></script>
+}
+

@@ -1,0 +1,5 @@
+﻿@model IEnumerable<Rogue.Common.Models.JobTicketFleetDetailViewModel>
+@foreach (var item in Model)
+{
+    { await Html.RenderPartialAsync("_AddEditFleet", item); }
+}

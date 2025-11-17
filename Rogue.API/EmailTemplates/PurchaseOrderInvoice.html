@@ -1,0 +1,198 @@
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+    <link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css">
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <meta charset="utf-8">
+    <title></title>
+    <style>
+        body {
+        }
+
+        .padding {
+            padding: 2rem !important
+        }
+
+        .card {
+            margin-bottom: 30px;
+            border: none;
+            -webkit-box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22);
+            -moz-box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22);
+            box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22)
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e6e6f2
+        }
+
+        h3 {
+            font-size: 20px
+        }
+
+        h5 {
+            font-size: 15px;
+            line-height: 26px;
+            color: #3d405c;
+            margin: 0px 0px 15px 0px;
+            font-family: 'Circular Std Medium'
+        }
+
+        .img {
+            height: 150px;
+        }
+
+        .text-dark {
+            color: #3d405c !important
+        }
+    </style>
+</head>
+<body>
+    <section class="content-topspace">
+        <div class="container-fluid">
+            <div class="row mt-3 mt-xl-3 mb-2">
+                <div class="offset-xl-2 col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12 padding">
+                    <div class="card">
+                        <div class="card-header p-4">
+
+                            <!-- <div class="float-right">
+
+                                INVOICE
+                            </div> -->
+                            <table style="border-collapse: collapse;width:100%">
+                                <tr>
+                                    <!--<th><img class="pt-2 d-inline-block img" src="~/images/logo.jpg"></th>-->
+                                    <td>
+                                        <b>@Model.CompanyViewModel.CompanyName</b><br>
+                                        @Model.CompanyViewModel.Address<br>
+                                        @Model.CompanyViewModel.PhoneNo<br>
+                                        @Model.CompanyViewModel.Website<br>
+                                        @Model.CompanyViewModel.Email<br>
+                                    </td>
+                                    <th style="font-size: 55px;"><b>INVOICE</b></th>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12 col-md-8">
+                                    <!-- <div class="col"> -->
+                                    <table style="border: 2px solid black;">
+                                        <tbody>
+                                            <tr><th style="border: 2px solid black;">Bill To</th></tr>
+                                            <tr><td>@Model.CustomerViewModel.CustomerName</td></tr>
+                                            <tr><td>@Model.CustomerViewModel.Address</td></tr>
+                                            <tr><td>@Model.CustomerViewModel.City - @Model.CustomerViewModel.ZipCode</td></tr>
+                                            <tr><td>@Model.CustomerViewModel.State</td></tr>
+                                            <tr><td>@Model.CustomerViewModel.Country</td></tr>
+                                        </tbody>
+                                    </table>
+                                    <!-- </div> -->
+                                </div>
+                                <div class="col-6 col-md-4" style="float:left;">
+                                    <!-- <div class="col"> -->
+                                    <table style="border: 2px solid black;">
+                                        <tbody>
+                                            <tr><th style="border: 2px solid black;">INVOICE # </th><td style="border: 2px solid black;">@Model.InvoiceNo</td></tr>
+                                            <tr><th style="border: 2px solid black;">DATE</th><td style="border: 2px solid black;">@Model.InvoiceDate.ToString("MM/dd/yyyy")</td></tr>
+                                            <tr><th style="border: 2px solid black;">DUE DATE</th><td style="border: 2px solid black;">@Model.DueDate</td></tr>
+                                            <tr><th style="border: 2px solid black;">TERMS</th><td style="border: 2px solid black;">@Model.Terms</td></tr>
+                                        </tbody>
+                                    </table>
+                                    <!-- </div> -->
+                                </div>
+                            </div>
+                            <div class="table-responsive-sm" style="margin-top: 20px;">
+                                <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                    <tr>
+                                        <th style="border: 2px solid black;border-collapse: collapse;">ORDERED BY</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;">LEASE</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;">AFE/LOE/PO</th>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 2px solid black;border-collapse: collapse;">@Model.OrderedByName</td>
+                                        <td style="border: 2px solid black;border-collapse: collapse;">@Model.LeaseLocationName</td>
+                                        <td style="border: 2px solid black;border-collapse: collapse;">@Model.BillingTypeName</td>
+                                    </tr>
+                                </table>
+                            </div>
+
+
+                            <div style="margin-top:50px;">
+                                <div class="table-responsive-sm">
+                                    <table style="border: 2px solid black;border-collapse: collapse;width:100%">
+                                        <tr>
+                                            <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">ITEM</th>
+                                            <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">DESCRIPTION</th>
+                                            <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">SERVICE DATE</th>
+                                            <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">Quantity</th>
+                                            <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">RATE</th>
+                                            <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray;">AMOUNT</th>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 2px solid black;border-collapse: collapse;">@Item</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse;">@Description</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse;">@ServiceDate.Value.ToString("MM/dd/yyyy")</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:center;">@Qty</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:right;">@Rate</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:right;">@Amount</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-4 col-sm-5">
+                                </div>
+                                <div class="col-lg-4 col-sm-5 ml-auto">
+                                    <table class="table table-clear">
+                                        <tbody>
+                                            <tr>
+                                                <td class="left">
+                                                    <strong class="text-dark">SUB TOTAL</strong>
+                                                </td>
+                                                <td class="right">@Model.SubTotal</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="left">
+                                                    <strong class="text-dark">TAX</strong>
+                                                </td>
+                                                <td class="right">@Model.TotalTax</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="left">
+                                                    <strong class="text-dark">TOTAL</strong>
+                                                </td>
+                                                <td class="right">@Model.GrandTotal</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="left">
+                                                    <strong class="text-dark">AMOUNT DUE</strong>
+                                                </td>
+                                                <td class="right">
+                                                    <strong class="text-dark">$@Model.AmountDueTotal</strong>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--<div class="col-md-12">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="p-3 text-center">
+                            <img src="~/images/invoice.svg" alt="" class="img-fluid m-auto">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 mt-3 text-right">-->
+                <!--<button type="submit" class="ml-2 btn btn-danger" onclick="location.href='#'">Update</button>-->
+                <!--</div>-->
+            </div>
+        </div>
+    </section>
+</body>
+</html>

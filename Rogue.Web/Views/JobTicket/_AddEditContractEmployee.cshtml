@@ -1,0 +1,57 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketContractEmployeeViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("JobTicketContractEmployeeViewModels"))
+    {
+        <td>
+            <div class="form-group item">
+                @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfContractEmployee, "Value", "Text"), "-- Select --", new { @onchange = "GetContractEmployeeRate(this);", @class = "form-control listConEmployee", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        @*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @class = "form-control employeeTitle", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.EmployeeTitleId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td> @Html.TextBoxFor(p => p.Hours, "", new { @class = "form-control empHours text-right", @onchange = "CalculationTax(this);",@Type="number" })</td>
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetContractEmployeeRate(this);", @class = "form-control listConEmpCharges", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td>@Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTax(this);",@type="number" })</td>
+        <td>@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply" })  &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label></td>
+        <td>@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control note" })</td>
+        if (Model.Id == 0)
+        {
+            <td class="text-center">
+                @*<a href="#" onclick="EditEmpoloyee(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                @*<a href="#" onclick="AddInToFleetCont(this)" class="grid-icon"><i class="far fa-save"></i></a>*@
+                <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        else
+        {
+            <td class="text-center">
+                @*<a href="#" onclick="EditContractEmpoloyee(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                @*<a href="#" onclick="AddInToFleetCont(this)" class="grid-icon"><i class="far fa-save"></i></a>*@
+                <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        @Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+        @Html.HiddenFor(p => p.EmployeeId, new { @class = "employeeId" })
+        @Html.HiddenFor(p => p.Hours)
+        @Html.HiddenFor(p => p.RefId, new { @class = "refId" })
+        @Html.HiddenFor(p => p.EmployeeChargesTypeId)
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
+        @Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
+        @Html.HiddenFor(p => p.Rate)
+        @Html.HiddenFor(p => p.IsTaxApply)
+        @Html.HiddenFor(p => p.Note)
+
+    }
+</tr>

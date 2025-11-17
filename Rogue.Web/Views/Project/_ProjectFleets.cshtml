@@ -1,0 +1,46 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ProjectFleetDetailViewModel
+@*@{var Markuprate = Model.AdditionalMarkup;}*@
+<tr class="data-item" data-id="@Model.RefId">
+    @using (Html.BeginCollectionItem("ProjectFleets"))
+    {
+        <td>@Model.VendorName</td>
+        <td>@Model.AssetName</td>
+        <td>@Model.RateTypeName</td>
+        <td>@Model.Qty</td>
+        <td width="7%">@Model.RawUnitCost</td>
+        <td width="7%">@Model.TotalCost</td>
+        @*<td>@Html.Raw(Markuprate)</td>*@
+        <td width="7%">@Model.ExtraMarkupPercentage</td>
+        <td width="7%">@Model.UnitPrice</td>
+        <td width="4%" class="text-right">@Model.TaxAmount</td>
+        <td width="7%">@Model.TotalPrice</td>
+        <td class="text-center">
+            <a href="#" onclick="EditFleet(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id, new { @class = "id" })
+        @Html.HiddenFor(p => p.ProjectId, new { @class = "projectId" })
+        @Html.HiddenFor(p => p.RateTypeName)
+        @Html.HiddenFor(p => p.ProjectBidItemDetailId)
+        @Html.HiddenFor(p => p.VendorName)
+        @Html.HiddenFor(p => p.UOMForCustomerAndVendorId)
+        @Html.HiddenFor(p => p.RefId)
+        @Html.HiddenFor(p => p.AssignAssetId)
+        @Html.HiddenFor(p => p.VendorId)
+        @Html.HiddenFor(p => p.Qty)
+        @Html.HiddenFor(p => p.RawUnitCost)
+        @Html.HiddenFor(p => p.TotalCost)
+        @Html.HiddenFor(p => p.UnitPrice)
+        @Html.HiddenFor(p => p.AdditionalMarkupPercentage)
+        @*@Html.HiddenFor(p => p.AdditionalMarkup)*@
+        @Html.HiddenFor(p => p.ExtraMarkupPercentage)
+        @Html.HiddenFor(p => p.TotalPrice)
+        @Html.HiddenFor(p => p.IsTaxApply)
+        @Html.HiddenFor(p => p.TaxAmount)
+        @Html.HiddenFor(p => p.IsRateFromMarkup, new { @class = "isRateFromMarkup" })
+        @Html.HiddenFor(p => p.SubTotal, new { @class = "subTotal" })
+        @Html.HiddenFor(p => p.UOMType, new { @class = "UOMType" })
+        @Html.HiddenFor(p => p.VendorUOMType, new { @class = "VendorUOMType" })
+    }
+</tr>

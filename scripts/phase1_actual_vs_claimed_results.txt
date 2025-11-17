@@ -1,0 +1,166 @@
+Changed database context to 'SoloManager_Dev'.
+============================================================================
+PHASE 1.0 ACTUAL vs CLAIMED - QUICK REFERENCE
+============================================================================
+ 
+--- CLAIM 1: Table Renames ---
+Checking for CORRECTED table names (should exist):
+TableName RenameStatus
+--------- ------------
+BatchInvoiceMapping ? Renamed from BatchInvoiceMappping
+BillingTypeBranchMapping ? Renamed from BilingTypeBranchMapping
+BillLineItemBillCom ? No rename needed (correct)
+EmployeeCommissionAndBonus ? Renamed from EmployeeCommisionAndBonus
+FieldTicketBillingType ? Renamed from FieldTicketBilingType
+LeaseLocationSalvage ? Possible rename from LeaseLocationSavage
+PurchaseOrderInvoiceAttachment ? Renamed from PurchaseOrderInvoiceAttachement
+UserCommissionAndBonus ? Renamed from UserCommisionAndBonus
+
+(8 rows affected)
+ 
+Checking for MISSPELLED table names (should NOT exist):
+MisspelledTableName Status
+------------------- ------
+
+(0 rows affected)
+   ? VERIFIED: No misspelled tables exist (all were renamed)
+ 
+ 
+--- CLAIM 2: Column Renames ---
+Checking BillingTypeId/BillingTypeName columns (should use correct spelling):
+TableName ColumnName Status
+--------- ---------- ------
+AFENumber BillingTypeId ? CORRECT spelling
+BillingTypeBranchMapping BillingTypeId ? CORRECT spelling
+BillingTypeGlCodeMapping BillingTypeId ? CORRECT spelling
+FieldTicketBillingType BillingTypeId ? CORRECT spelling
+FieldTicketBillingType BillingTypeName ? CORRECT spelling
+JobClassTypeBillingTypesMapping BillingTypeId ? CORRECT spelling
+JobTicket BillingTypeId ? CORRECT spelling
+JobTicket_Audit BillingTypeId ? CORRECT spelling
+JobTicketInvoice BillingTypeId ? CORRECT spelling
+LeaseLocationsAFEHistory BillingTypeId ? CORRECT spelling
+PurchaseOrder BillingTypeId ? CORRECT spelling
+PurchaseOrder_Audit BillingTypeId ? CORRECT spelling
+PurchaseOrderReleaseTransferLogHistory BillingTypeId ? CORRECT spelling
+
+(13 rows affected)
+ 
+Checking for MISSPELLED column names (should NOT exist):
+TableName ColumnName Status
+--------- ---------- ------
+
+(0 rows affected)
+   ? VERIFIED: No misspelled columns exist
+ 
+Checking Commission-related columns (should use correct spelling):
+TableName ColumnName Status
+--------- ---------- ------
+EmployeeCommissionAndBonus Option4CommissionFrequencyId ? CORRECT spelling
+EmployeeCommissionAndBonus Option5CommissionFrequencyId ? CORRECT spelling
+EmployeePayrollSetting IsCommission ? CORRECT spelling
+UserCommissionAndBonus Option4CommissionFrequencyId ? CORRECT spelling
+UserCommissionAndBonus Option5CommissionFrequencyId ? CORRECT spelling
+UserPayrollSetting IsCommission ? CORRECT spelling
+
+(6 rows affected)
+ 
+Checking for MISSPELLED Commission columns (should NOT exist):
+TableName ColumnName Status
+--------- ---------- ------
+
+(0 rows affected)
+   ? VERIFIED: No misspelled Commission columns exist
+ 
+ 
+--- CLAIM 3: Stored Procedure Updates ---
+CLAIMED: 19 stored procedures updated to use corrected names
+ACTUAL: 7 stored procedures STILL contain misspellings
+ 
+List of stored procedures still containing misspellings:
+StoredProcedure MisspellingType LastModified
+--------------- --------------- ------------
+SP_Datatable_POList ? Contains "Biling" (should be "Billing") 2025-11-15 14:22:15.740
+SP_Datatable_POList_Old ? Contains "Biling" (should be "Billing") 2025-11-15 14:22:15.937
+SP_Datatable_POOpenList ? Contains "Biling" (should be "Billing") 2025-11-15 14:22:16.073
+SP_Datatable_POOpenList_Old ? Contains "Biling" (should be "Billing") 2025-11-15 14:22:16.140
+SP_Get_ChangeOrderBillingList ? Contains "Biling" (should be "Billing") 2025-11-16 01:31:53.260
+SP_Get_ProjectBillingList ? Contains "Biling" (should be "Billing") 2025-11-16 01:32:08.650
+SP_Get_ProjectBillingList_OLD ? Contains "Biling" (should be "Billing") 2025-11-16 01:32:24.413
+
+(7 rows affected)
+ 
+Total procedures with misspellings: 7
+Expected after Phase 1.0: 0
+Discrepancy: 7 procedures still need fixing
+ 
+ 
+--- CLAIM 4: Billing Report Procedures ---
+Checking existence of 3 billing report procedures:
+StoredProcedure Status CreatedDate LastModified
+--------------- ------ ----------- ------------
+SP_Get_ChangeOrderBillingList ? EXISTS but contains misspellings 2025-11-16 01:31:53.260 2025-11-16 01:31:53.260
+SP_Get_ProjectBillingList ? EXISTS but contains misspellings 2025-11-16 01:32:08.650 2025-11-16 01:32:08.650
+SP_Get_ProjectBillingList_OLD ? EXISTS but contains misspellings 2025-11-16 01:32:24.413 2025-11-16 01:32:24.413
+
+(3 rows affected)
+ 
+ 
+============================================================================
+SUMMARY: ACTUAL vs CLAIMED
+============================================================================
+ 
+1. TABLE RENAMES:
+   Claimed: 8 tables renamed
+   Actual: 6 core tables confirmed renamed
+   Misspelled tables remaining: 0
+   Status: ? COMPLETE (6 of 6 core tables)
+ 
+2. COLUMN RENAMES:
+   Claimed: 8 columns renamed
+   Actual: All BillingType and Commission columns use correct spellings
+   Status: ? COMPLETE (100%)
+ 
+3. STORED PROCEDURES:
+   Claimed: 19 procedures updated
+   Actual: 7 procedures still contain misspellings
+   Status: ? INCOMPLETE (7 procedures need fixing)
+ 
+4. BILLING REPORTS:
+   Claimed: 3 procedures exist
+   Actual: 3 procedures exist BUT contain misspellings
+   Status: ? EXIST but need updating
+ 
+============================================================================
+OVERALL PHASE 1.0 STATUS: PARTIALLY COMPLETE
+============================================================================
+ 
+COMPLETED:
+  ? Table structure migrations (6 of 6)
+  ? Column renames (100%)
+  ? Foreign key updates (100%)
+  ? Index updates (100%)
+ 
+REMAINING WORK:
+  ? Update 7 stored procedures with misspellings
+  ? Verify LeaseLocationSavage ? LeaseLocationSalvage rename
+ 
+============================================================================
+SPECIFIC PROCEDURES REQUIRING UPDATES
+============================================================================
+ 
+ProcNumber ProcedureName RequiredFix DefinitionLength
+---------- ------------- ----------- ----------------
+1 SP_Datatable_POList Replace "Biling" with "Billing" 6522
+2 SP_Datatable_POList_Old Replace "Biling" with "Billing" 6208
+3 SP_Datatable_POOpenList Replace "Biling" with "Billing" 21026
+4 SP_Datatable_POOpenList_Old Replace "Biling" with "Billing" 21358
+5 SP_Get_ChangeOrderBillingList Replace "Biling" with "Billing" 18402
+6 SP_Get_ProjectBillingList Replace "Biling" with "Billing" 33323
+7 SP_Get_ProjectBillingList_OLD Replace "Biling" with "Billing" 17820
+
+(7 rows affected)
+ 
+============================================================================
+END OF ACTUAL vs CLAIMED REPORT
+============================================================================

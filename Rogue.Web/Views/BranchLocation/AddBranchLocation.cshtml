@@ -1,0 +1,303 @@
+﻿@model Rogue.Common.Models.BranchLocationViewModel
+@{
+    if (Model.BranchId > 0)
+        ViewData["Title"] = "Solo Manager | Edit Branch Profile";
+    else
+        ViewData["Title"] = "Solo Manager | Add Branch Profile";
+
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.BranchId > 0)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href=@Url.Action("Index","BranchLocation") class="text-danger">Branch Profiles</a> &gt;
+                                Edit Branch Profile
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.BranchProfileName </span>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href=@Url.Action("Index","BranchLocation") class="text-danger">Branch Profiles</a> &gt;
+                                Add Branch Profile
+                            </h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","BranchLocation") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "BranchLocation", FormMethod.Post, new { @id = "formBranchLocation", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.BranchId)
+                                            @Html.LabelFor(p => p.BranchProfileName, "Branch Profile Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.BranchProfileName, "", new { @class = "form-control", @maxlength = "100" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-8">
+                                        <div class="form-group position-relative">
+                                            <label>Customers </label>
+                                            <div class="form-group">
+                                                <select id="CustomerIds" multiple="multiple" class="chosen-select-no-results form-control CustomerIds" name="CustomerIds">
+                                                    @if (Model.ListOfCustomer != null)
+                                                    {
+                                                        foreach (var item in Model.ListOfCustomer)
+                                                        {
+                                                            if (item.Text != null)
+                                                            {
+                                                                if (item.Selected)
+                                                                {
+                                                                    <option value="@item.Value" selected="selected">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Value">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label>Billing Types </label>
+                                            <select id="BillingTypeIds" multiple="multiple" class="chosen-select-no-results form-control BillingTypeIds" name="BillingTypeIds">
+                                                @if (Model.ListOfBillingType != null)
+                                                {
+                                                    foreach (var item in Model.ListOfBillingType)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                            @Html.ValidationMessageFor(a => a.BillingTypeIds, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label>Job Types </label>
+                                            <select id="JobTypeIds" multiple="multiple" class="chosen-select-no-results form-control JobTypeIds" name="JobTypeIds">
+                                                @if (Model.ListOfJobType != null)
+                                                {
+                                                    foreach (var item in Model.ListOfJobType)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                            @Html.ValidationMessageFor(a => a.JobTypeIds, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label>Item Class </label>
+                                            <select id="ItemClassIds" multiple="multiple" class="chosen-select-no-results form-control ItemClassIds" name="ItemClassIds">
+                                                @if (Model.ListOfItemClass != null)
+                                                {
+                                                    foreach (var item in Model.ListOfItemClass)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                            @Html.ValidationMessageFor(a => a.ItemClassIds, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    @*<div class="col-sm-6 col-md-4">
+                                <div class="form-group position-relative">
+                                <label for="exampleInputEmail1">Select Admin for Branch <samp class="text-danger">*</samp></label>
+                                <div class="form-group">
+                                @Html.DropDownListFor(m => m.BranchAdminId, new SelectList(Model.ListOfAdmin, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(a => a.BranchAdminId, "", new { @style = "color:red" })
+                                </div>
+                                </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                <div class="form-group position-relative">
+                                @Html.LabelFor(p => p.BranchAdminUserEmail, "Branch Admin User Email")
+                                @Html.TextBoxFor(p => p.BranchAdminUserEmail, "", new { @class = "form-control", @maxlength = "50" })
+                                </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                <div class="form-group position-relative">
+                                @Html.LabelFor(p => p.BranchAdminUserName, "Branch Admin User Name")
+                                @Html.TextBoxFor(p => p.BranchAdminUserName, "", new { @class = "form-control", @maxlength = "100" })
+                                </div>
+                                </div>*@
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Address, "Address")
+                                            @Html.TextBoxFor(p => p.Address, "", new { @class = "form-control", @maxlength = "250" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">State</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListofStates, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">County</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.CountyId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.CountyId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">City</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.CityId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @*<div class="col-sm-6 col-md-4">
+                                <div class="form-group position-relative">
+                                @Html.LabelFor(p => p.ZipCode, "Zip Code")
+                                @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control" })
+                                </div>
+                                </div>*@
+
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.ZipCode, "Zip Code")
+                                            @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control", @maxlength = "10" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.PhoneNumber, "Phone Number")
+                                            @Html.TextBoxFor(p => p.PhoneNumber, "", new { @class = "form-control", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "10" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Default Currency</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.DefaultCurrencyId, new SelectList(Model.ListOfDefaultCurrency, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.DefaultCurrencyId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Time Zone</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.TimezoneId, new SelectList(Model.ListOfTimezone, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.TimezoneId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description / Note</label>
+                                            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/BranchLocation/Index'">Cancel</button>
+
+                @if (Model.BranchId > 0)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Update</button>
+                }
+                else
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Add</button>
+                }
+            </div>
+
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/BranchLocation.js")" asp-append-version="true"></script>
+}
+

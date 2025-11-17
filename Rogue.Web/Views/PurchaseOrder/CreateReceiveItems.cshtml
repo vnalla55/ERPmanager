@@ -1,0 +1,136 @@
+﻿@model Rogue.Common.Models.PurchaseOrderReceiveItemsViewModel
+@{
+    if (Model.Id != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Receipt";
+    else
+        ViewData["Title"] = "Solo Manager | Create Receipt";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            @if (Model.Id != Guid.Empty)
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">Edit Receipt</h1>
+                                <span>&nbsp;&nbsp; : @Model.PurchaseOrderNo </span>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">Add Receipt</h1>
+                                <span>&nbsp;&nbsp; : @Model.PurchaseOrderNo </span>
+                            }
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href="#" onclick="GoBack();" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3 mb-2">
+            @using (Html.BeginForm("SaveOrUpdateReceiveItems", "PurchaseOrder", FormMethod.Post, new { @id = "formReceiveItems", enctype = "multipart/form-data", @class = "w-100" }))
+            {
+                <div class="col-md-12">
+                    <div class="accordion" id="accordionExample">
+                        <div class="bg-white boxshadow h-100">
+                            <div class="border-bottom pl-3 pr-3" id="headingOne">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black acstyle ptp10 pbp10" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">Receipt Details <i class="fas fa-chevron-down float-right mt-1"></i> <i class="fas fa-chevron-up float-right mt-1"></i></div>
+                                </div>
+                            </div>
+                            <div class="row collapse show" id="collapseOne" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="row gutter-20">
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.ReceiptNo, "Receipt #")
+                                                    @Html.TextBoxFor(p => p.ReceiptNo, "", new { @class = "form-control", @maxlength = "100" })
+                                                    @Html.HiddenFor(p=>p.Id)
+                                                    @Html.HiddenFor(p=>p.PurchaseOrderId)
+                                                    @Html.HiddenFor(p=>p.PurchaseOrderNo)
+                                                    @Html.HiddenFor(p=>p.InvoiceNo)
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Bill #</label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.InvoiceId, new SelectList(Model.ListOfInvoice, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.InvoiceId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Received Date <samp class="text-danger">*</samp></label>
+                                                    <div class="input-group" id="datetimepicker1">
+                                                        <input type="text" value="@Model.ReceiveDate" class="form-control" name="ReceiveDate" id="ReceiveDate">
+                                                        @*@Html.TextBoxFor(p => p.RequestDate, new { @class = "form-control" })*@
+                                                        <div class="input-group-prepend">
+                                                            <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*@Html.LabelFor(p => p.InvoiceNo, "Invoice #")*@
+                                                    <label>Upload Receipt</label>
+                                                    <input type="file" id="File" class="form-control" name="File" accept=".pdf" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <div class="row align-items-center mb-2">
+                            <div class="col-10">
+                                <p3><b>Items</b></p3>
+                            </div>
+                            <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+                                <a href="javascript:;" id="btnAddNewItem" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tblItems" class="table table-bordered table-style text-nowrap mbp0">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:left" width="35%">Select items</th>
+                                        <th style="text-align:right" width="17%">Received Quantity</th>
+                                        <th style="text-align:right" width="17%">Remaining Quantity</th>
+                                        <th style="text-align:right" width="16%">Total Quantity</th>
+                                        <th style="text-align:center" width="15%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tblItemsBody">
+                                    @foreach (var item in Model.PurchaseOrderReceiveItems)
+                                    {
+                                        { await Html.RenderPartialAsync("_ReceiveItemDetail", item); }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mt-3 text-right">
+                    <button type="button" class="btn btn-primary btn-dark" onclick="GoBack();">Cancel</button>
+                    <button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='job-field-tickets.html'"*@>Save</button>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ReceiveItems.js")" asp-append-version="true"></script>
+}

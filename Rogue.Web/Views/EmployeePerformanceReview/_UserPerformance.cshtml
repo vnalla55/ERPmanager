@@ -1,0 +1,46 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.UserPerformanceReviewDetailViewModel
+    <style>
+        #Description {
+            direction: ltr;
+            width: 34vw;
+            margin: auto;
+            text-align: justify;
+            word-break: break-word;
+            white-space: pre-line;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            -ms-word-break: break-word;
+            word-break: break-word;
+            -ms-hyphens: auto;
+            -moz-hyphens: auto;
+            -webkit-hyphens: auto;
+            hyphens: auto;
+        }
+    </style>
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("UserPerformanceReviews"))
+    {
+    <td style="width:300px"> 
+        <label><b>@Model.Title</b></label><hr style="margin-top:unset !important;margin-bottom:unset !important;" /><br>
+        <p id="Description">@Model.Description</p>
+    </td>
+        <td style="text-align:center;vertical-align:inherit">
+            @Html.RadioButtonFor(m => m.CriteriaValue, "5",new {@class="criteria" })
+        </td>
+        <td style="text-align:center;vertical-align:inherit">
+            @Html.RadioButtonFor(m => m.CriteriaValue, "4", new { @class = "criteria" })
+        </td>
+        <td style="text-align:center;vertical-align:inherit">
+            @Html.RadioButtonFor(m => m.CriteriaValue, "3", new { @class = "criteria" })
+        </td>
+        <td style="text-align:center;vertical-align:inherit">
+            @Html.RadioButtonFor(m => m.CriteriaValue, "2", new { @class = "criteria" })
+        </td>
+        <td style="text-align:center;vertical-align:inherit">
+            @Html.RadioButtonFor(m => m.CriteriaValue, "1", new { @class = "criteria" })
+        </td>
+        @Html.HiddenFor(p => p.Id)
+        @Html.HiddenFor(p => p.CriteriaId)
+    }
+</tr>

@@ -1,0 +1,266 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Lease Location";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isDetailviewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "leaselocation" && m.MenuItemActionName == "DetailView" && m.IsAccess).Any());
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "leaselocation" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isApproveRejectPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "leaselocation" && m.MenuItemActionName == "Approve/Reject" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "leaselocation" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+
+    int isDetailviewPermInt = isDetailviewPerm == true ? 1 : 0;
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isApproveRejectPermInt = isApproveRejectPerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    var IsNAdmin = UserSession.UserRoles.Contains("Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+}
+<head>
+    <style>
+        #LeaseLocationGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+                            Leases
+                        </h1>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-4">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Lease Location Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Customer Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Branch Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">AFE # / Project #</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Address</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">State</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">County</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">City</option>
+                   @*      <option data-icon="fas fa-ellipsis-v" selected="">Latitude</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Longitude</option> *@
+                        <option data-icon="fas fa-ellipsis-v" selected="">Submitted by</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Updated Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            @if (IsAdmin || IsNAdmin)
+            {
+
+                <div class="form-inline mb-2">
+                    <input type="file" id="FileUpload" name="FileUpload" class="form-control" style="width:280px;">
+                    <button type="button" id="btnImportLeaseLoc" class="ml-2 btn btn-danger">Import</button>
+                    <a class="ml-1 roundbtn download" href="#" title="Export" onclick="exportAllPages()"><i class="fas fa-file-export"></i></a>
+                </div>
+            }
+        </div>
+        <div class="col-sm-3 text-sm-right text-left mt-1 mt-sm-0">
+            @if (IsAdmin)
+            {
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllDelete()" title="Delete"><i class='fas fa-trash-alt'></i></a>
+            }
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "leaselocation" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("AddLeaseLocation","LeaseLocation",new { isListlocation="No" })" title="Add New"><i class="fas fa-plus"></i></a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend"> <a href="#" onclick="SearchLeaseLocation()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                @(Html.Kendo().Grid<Rogue.Common.Models.LeaseLocationViewModel>
+                    ()
+                    .Name("LeaseLocationGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.LeaseLocationId).Hidden();
+                        if (IsAdmin)
+                        {
+                            columns.Bound(c => c.LeaseLocationId).Width(30).Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                        }
+                        //columns.Select().Width(30);
+                        //columns.Bound(c => c.LeaseLocationName).Title("Lease Location Name");
+                        if (isUpdatePerm)
+                        {
+                            columns.Bound(c => c.LeaseLocationName).Width(200).Title("Lease Location Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "LeaseLocation", new { leaseid = "#= LeaseLocationId #", IsViewOnly = false, isListLocation = "No" }) + "' " + "" +
+                            "" +
+                            "> #= LeaseLocationName #</a>" + "#} #");//.Filterable(f => f.UI("LeaseLocFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.LeaseLocationName).Width(200).Title("Lease Location Name");//.Filterable(f => f.UI("LeaseLocFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        columns.Bound(c => c.CustomerName).Width(150).Title("Customer Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.BranchName).Width(160).Title("Branch Name").ClientTemplate("#=ShowLeaseLocation(data)#").Filterable(false);
+                        columns.Bound(c => c.AFENumber).Width(160).Title("AFE # / Project #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.Address).Width(280).Title("Address");
+                        columns.Bound(c => c.State).Width(120);//.Title("State").Filterable(f => f.UI("StateFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.County).Width(120);//.Title("County").Filterable(f => f.UI("CountryFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.City).Width(120).Title("City");//.Filterable(f => f.UI("CityFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                      @*   columns.Bound(c => c.Latitude).Width(120).Title("Latitude");
+                        columns.Bound(c => c.Longitude).Width(120).Title("Longitude"); *@
+                        columns.Bound(c => c.CreatedByName).Width(150).Title("Submitted by");//.Filterable(f => f.UI("ByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.UpdatedDate).Width(150).Title("Updated Date").ClientTemplate("#= UpdatedDate ? kendo.toString(kendo.parseDate(UpdatedDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.ApprovedStatus).Width(120).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                        //columns.Bound(u => u.LeaseLocationId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "LeaseLocation", new { leaseid = "#= LeaseLocationId #", IsViewOnly = false, isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "LeaseLocation", new { leaseid = "#= LeaseLocationId #", IsViewOnly = true, isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "#if(ApprovedStatus==1){#<a class='grid-icon text-success' " + " class='k-button k-button-icontext' href='javascript:void(0);' onClick='LeaseApprove(\"${ LeaseLocationId }\",\"2\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onClick='LeaseReject(\"${ LeaseLocationId }\",\"3\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "<span class='grid-icon text-danger' onclick='Delete(\"${ LeaseLocationId }\");'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+                        //old
+                        columns.Bound(u => u.LeaseLocationId).Width(160).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "LeaseLocation", new { leaseid = "#= LeaseLocationId #", IsViewOnly = false, isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + " #if(" + isDetailviewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Views", "LeaseLocation", new { leaseid = "#= LeaseLocationId #", isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a> #}#" + "#if(" + isApproveRejectPermInt + "==1 && " + IsAdminPermInt + "== 1){#" + "#if(ApprovedStatus==1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ LeaseLocationId }\",\"2\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ LeaseLocationId }\",\"3\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='Delete(\"${ LeaseLocationId }\");'><i class='fas fa-trash-alt'></i></span> #}# ##").Filterable(false).Sortable(false);
+                        @*  columns.Bound(u => u.LeaseLocationId).Width(160).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" +
+                "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "LeaseLocation", new { leaseid = "#= LeaseLocationId #", IsViewOnly = false, isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" +
+                " #if(" + isDetailviewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Views", "LeaseLocation", new { leaseid = "#= LeaseLocationId #", isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a> #}#" +
+                "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='Delete(\"${ LeaseLocationId }\");'><i class='fas fa-trash-alt'></i></span> #}# ##")
+                .Filterable(false).Sortable(false); *@
+
+                    })
+                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width:100%;overflow-x:auto;" })
+                    .Sortable()
+                    .Scrollable()
+                    .Pageable(pageable =>
+                    {
+                        pageable.Refresh(true);
+                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                    })
+                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                    .Contains("Contains")
+                    .DoesNotContain("Does Not Contain")
+                    .StartsWith("Starts With")
+                    .EndsWith("Ends With")
+                    .IsEqualTo("Is Equal To")
+                    .IsNotEqualTo("Is Not Equal To")
+                    )))
+                    .DataSource(dataSource => dataSource.Ajax()
+                    .Model(model => model.Id(p => p.LeaseLocationId))
+                    .Read(read => read.Action("GetAllLeaseLocation", "LeaseLocation").Data("ReadParamTransport"))
+                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .ServerOperation(true)
+                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                    )
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="LeaseLocTbl" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Invalid Data</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ViewNote">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Full Note</h5>
+                </div>
+                <button type="button" class="close viewModelClose" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" value="" id="cateId" />
+                <input type="hidden" value="" id="cateName" />
+                <div class="table-container " style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-striped table-bordered table-hover" id="BranchTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Branch Location</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rows will be dynamically added here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn viewModelClose btn-primary btn-dark" data-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/LeaseLocation.js")" asp-append-version="true"></script>
+}

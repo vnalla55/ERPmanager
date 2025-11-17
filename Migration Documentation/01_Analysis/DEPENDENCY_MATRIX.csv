@@ -1,0 +1,52 @@
+Project,Package,CurrentVersion,NET6Version,Status,BreakingChanges,Priority,Notes,AlternativePackage
+Rogue.Web,Microsoft.AspNetCore.Mvc.NewtonsoftJson,3.0.0,6.0.32,UPDATE_REQUIRED,Yes,CRITICAL,Serialization behavior changes,System.Text.Json migration recommended
+Rogue.Web,Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation,3.1.1,6.0.32,UPDATE_REQUIRED,Yes,HIGH,Runtime compilation patterns changed,None
+Rogue.Web,Microsoft.AspNetCore.Session,2.2.0,6.0.32,UPDATE_REQUIRED,Yes,HIGH,Session middleware configuration changes,None
+Rogue.Web,Microsoft.AspNetCore.SignalR,1.1.0,6.0.32,UPDATE_REQUIRED,Yes,MEDIUM,Hub registration pattern changes,None
+Rogue.Web,Microsoft.VisualStudio.Web.CodeGeneration.Design,3.1.5,6.0.16,UPDATE_REQUIRED,No,LOW,Development-only package,None
+Rogue.Web,AspNetCoreHero.ToastNotification,1.1.0,1.1.0,COMPATIBLE,No,LOW,Third-party package - verify compatibility,None
+Rogue.Web,BeginCollectionItemCore,1.0.8,1.0.8,COMPATIBLE,No,LOW,Third-party package - verify compatibility,None
+Rogue.Web,BouncyCastle.Cryptography,2.4.0,2.4.0,COMPATIBLE,No,LOW,Current version supports .NET 6,None
+Rogue.Web,ClosedXML,0.96.0,0.102.3,UPDATE_AVAILABLE,No,MEDIUM,Performance and bug fixes available,None
+Rogue.Web,CsvHelper,27.2.1,33.0.1,UPDATE_AVAILABLE,Minor,MEDIUM,API improvements in newer versions,None
+Rogue.Web,iTextSharp,5.5.13.3,5.5.13.4,UPDATE_AVAILABLE,No,LOW,Legacy package - consider iText 7,iText 7
+Rogue.Web,Magick.NET-Q16-AnyCPU,13.3.0,13.10.0,UPDATE_AVAILABLE,No,MEDIUM,Performance improvements available,None
+Rogue.Web,Newtonsoft.Json,13.0.3,13.0.3,COMPATIBLE,No,LOW,Current version compatible,System.Text.Json
+Rogue.Web,NPOI,2.6.0,2.7.1,UPDATE_AVAILABLE,No,MEDIUM,Bug fixes and .NET 6 optimizations,None
+Rogue.Web,PdfPig,0.1.8,0.1.9,UPDATE_AVAILABLE,No,LOW,Minor version update available,None
+Rogue.Web,PDFsharp,6.1.1,6.2.0,UPDATE_AVAILABLE,No,MEDIUM,Performance improvements,None
+Rogue.Web,Rotativa.AspNetCore,1.2.0,1.2.0,VERIFY_NEEDED,Unknown,MEDIUM,Third-party PDF generation - verify .NET 6 support,None
+Rogue.Web,Serilog.Extensions.Logging.File,2.0.0,3.0.0,UPDATE_REQUIRED,Yes,MEDIUM,Configuration pattern changes,None
+Rogue.Web,SkiaSharp,3.116.1,3.116.1,COMPATIBLE,No,LOW,Current version supports .NET 6,None
+Rogue.Web,Telerik.UI.for.AspNet.Core,2023.3.1114,2024.3.1114,UPDATE_REQUIRED,Yes,CRITICAL,Major version with .NET 6 compatibility fixes,None
+Rogue.Web,Tesseract,5.2.0,5.2.0,COMPATIBLE,No,LOW,OCR functionality - current version compatible,None
+Rogue.Web,Tesseract.Drawing,5.2.0,5.2.0,COMPATIBLE,No,LOW,Drawing extension for Tesseract,None
+Rogue.API,Microsoft.AspNetCore.Authentication.JwtBearer,3.1.15,6.0.32,UPDATE_REQUIRED,Yes,CRITICAL,Token validation parameter changes,None
+Rogue.API,Microsoft.AspNetCore.Mvc.NewtonsoftJson,3.1.15,6.0.32,UPDATE_REQUIRED,Yes,CRITICAL,Serialization behavior changes,System.Text.Json
+Rogue.API,Azure.Identity,1.13.2,1.13.2,COMPATIBLE,No,LOW,Current version supports .NET 6,None
+Rogue.API,Google.Cloud.Translation.V2,3.4.0,3.4.0,COMPATIBLE,No,LOW,Google SDK - current version compatible,None
+Rogue.API,Hangfire.AspNetCore,1.8.4,1.8.14,UPDATE_REQUIRED,Minor,HIGH,Security updates and .NET 6 improvements,None
+Rogue.API,Hangfire.Core,1.8.4,1.8.14,UPDATE_REQUIRED,Minor,HIGH,Core library updates for .NET 6,None
+Rogue.API,Hangfire.SqlServer,1.8.4,1.8.14,UPDATE_REQUIRED,Minor,HIGH,SQL Server storage improvements,None
+Rogue.API,IppDotNetSdkForQuickBooksApiV3,14.6.4,14.6.4,COMPATIBLE,No,LOW,QuickBooks SDK - .NET Standard 2.0 compatible,None
+Rogue.API,iTextSharp,5.5.13.3,5.5.13.4,UPDATE_AVAILABLE,No,LOW,Legacy package - consider iText 7,iText 7
+Rogue.API,Magick.NET-Q16-AnyCPU,13.3.0,13.10.0,UPDATE_AVAILABLE,No,MEDIUM,Performance improvements available,None
+Rogue.API,Microsoft.Graph,5.68.0,5.68.0,COMPATIBLE,No,LOW,Microsoft Graph SDK compatible,None
+Rogue.API,PdfSharp,6.1.1,6.2.0,UPDATE_AVAILABLE,No,MEDIUM,Performance improvements,None
+Rogue.API,SendGrid,9.29.3,9.29.3,COMPATIBLE,No,LOW,Current version supports .NET 6,None
+Rogue.API,Serilog.Extensions.Logging.File,2.0.0,3.0.0,UPDATE_REQUIRED,Yes,MEDIUM,Configuration pattern changes,None
+Rogue.API,SkiaSharp,3.116.1,3.116.1,COMPATIBLE,No,LOW,Current version supports .NET 6,None
+Rogue.API,Snickler.EFCore,2.0.0,2.0.0,VERIFY_NEEDED,Unknown,MEDIUM,Third-party EF Core extension - verify compatibility,None
+Rogue.API,Swashbuckle.AspNetCore,6.1.4,6.8.1,UPDATE_AVAILABLE,No,MEDIUM,OpenAPI improvements and .NET 6 optimizations,None
+Rogue.API,Swashbuckle.AspNetCore.Newtonsoft,6.1.4,6.8.1,UPDATE_AVAILABLE,No,MEDIUM,Newtonsoft.Json integration improvements,None
+Rogue.API,System.Drawing.Common,9.0.1,9.0.1,INCOMPATIBLE,Yes,HIGH,Linux compatibility issues - requires replacement,SkiaSharp or ImageSharp
+Rogue.API,Tesseract,5.2.0,5.2.0,COMPATIBLE,No,LOW,OCR functionality - current version compatible,None
+Rogue.API,Tesseract.Drawing,5.2.0,5.2.0,COMPATIBLE,No,LOW,Drawing extension for Tesseract,None
+Rogue.API,TimeZoneConverter,3.5.0,6.0.1,UPDATE_AVAILABLE,No,MEDIUM,Timezone handling improvements for .NET 6,None
+Rogue.Common,Microsoft.EntityFrameworkCore,3.1.15,6.0.33,UPDATE_REQUIRED,Yes,CRITICAL,Major breaking changes - migration required,None
+Rogue.Common,Microsoft.EntityFrameworkCore.SqlServer,3.1.15,6.0.33,UPDATE_REQUIRED,Yes,CRITICAL,SQL Server provider breaking changes,None
+Rogue.Common,Microsoft.AspNetCore.Http.Features,5.0.6,6.0.32,UPDATE_REQUIRED,Minor,MEDIUM,HTTP feature abstractions updates,None
+Rogue.Common,Microsoft.AspNetCore.Mvc.ViewFeatures,2.2.0,6.0.32,UPDATE_REQUIRED,Yes,HIGH,View feature breaking changes,None
+Rogue.Common,Microsoft.Extensions.Configuration.Json,5.0.0,6.0.0,UPDATE_REQUIRED,Minor,MEDIUM,Configuration provider updates,None
+Rogue.Common,Newtonsoft.Json,13.0.1,13.0.3,UPDATE_AVAILABLE,No,LOW,Minor version update,System.Text.Json
+Rogue.Common,TimeZoneConverter,3.5.0,6.0.1,UPDATE_AVAILABLE,No,MEDIUM,Timezone handling improvements for .NET 6,None

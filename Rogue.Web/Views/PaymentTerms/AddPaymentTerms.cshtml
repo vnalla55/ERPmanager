@@ -1,0 +1,94 @@
+﻿@model Rogue.Common.Models.ConfigPaymentTermViewModel
+@{
+    if(Model.Id !=Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Add Payment Terms";
+    else
+        ViewData["Title"] = "Solo Manager | Add Payment Terms";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.Id != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "PaymentTerms")" class="text-danger">Payment Terms</a>  &gt;
+
+                                Edit  Payment Terms
+                            </h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "PaymentTerms")" class="text-danger">Payment Terms</a>  &gt;
+
+                                Add Payment Terms
+                            </h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","PaymentTerms")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "PaymentTerms", FormMethod.Post, new { @id = "formPaymentTerms", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.LabelFor(p => p.Name, "Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.Name, "", new { @class = "form-control", @maxlength = "200" })
+                                            @Html.ValidationMessageFor(a => a.Name, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <label for="net ">
+                                            NetDue
+                                        </label>
+                                        <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @Html.TextBoxFor(p => p.NetDue, new { @class = "form-control", })
+                                            @Html.ValidationMessageFor(a => a.NetDue, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mt-3 text-right">
+                                   
+                                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/PaymentTerms/Index'">Cancel</button>
+                                   
+                                    @if (!ViewBag.IsViewOnly)
+                                    {
+                                        <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/PaymentTerms.js")" asp-append-version="true"></script>
+}

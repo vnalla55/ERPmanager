@@ -1,0 +1,237 @@
+﻿@model Rogue.Common.Models.AssignAssetsViewModel
+@using HtmlHelpers.BeginCollectionItemCore;
+@{
+    Layout = null;
+    var index = ViewBag.count;
+    var next = index + 1;
+    var previous = index - 1;
+    var totalItem = ViewBag.ttlItem;
+}
+@using (Html.BeginCollectionItem("AssignAssets"))
+{
+
+    <!doctype html>
+    <html lang="en">
+
+    <head>
+        <style>
+            .box {
+                height: 10%;
+                border: 1px solid black;
+            }
+
+            .bx1 {
+                background-color: lightgray;
+            }
+
+            .buton {
+                text-align: center;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container MainDiv" id="div_@index">
+            <div class="container-fluid">
+                <div class="row">
+
+                    <div class="col-md-12">
+
+                       @*  <div class="row box">
+                            <div class="col-sm bx1">
+                                Item
+                            </div>
+                            <div class="col-sm">
+                                @Html.HiddenFor(p => p.PurchaseOrderId)
+                                @Html.HiddenFor(p => p.PurchaseOrderDetailId)
+                                @Html.HiddenFor(p => p.ItemCodeId)
+                                @Html.HiddenFor(p => p.AssetCategoryId)
+                                @Html.HiddenFor(p => p.ItemDescription)
+                                @Model.ItemDescription
+                            </div>
+                            <div class="col-sm bx1">
+                                Received date
+                            </div>
+                            <div class="col-sm">
+                                @Html.HiddenFor(p => p.ReceivedDate)
+                                @Model.ReceivedDate
+                            </div>
+                        </div> *@
+                        <div class="row box">
+                            <div class="col-sm bx1">
+                                Item Name
+                            </div>
+                            <div class="col-sm">
+                                @Html.HiddenFor(p => p.PurchaseOrderId)
+                                @Html.HiddenFor(p => p.PurchaseOrderDetailId)
+                                @Html.HiddenFor(p => p.ItemCodeId)
+                                @Html.HiddenFor(p => p.AssetCategoryId)
+                                @Html.HiddenFor(p => p.ItemDescription)
+                                @Model.ItemName
+                            </div>
+                            <div class="col-sm bx1">
+                                Received date
+                            </div>
+                            <div class="col-sm">
+                                @Html.HiddenFor(p => p.ReceivedDate)
+                                @Model.ReceivedDate
+                            </div>
+                        </div>
+
+                        <div class="row box">
+                            <div class="col-sm bx1">
+                                Item Class
+                            </div>
+                            <div class="col-sm">
+                                @Html.HiddenFor(p => p.ItemClassName)
+                                @Model.ItemClassName
+                            </div>
+                            <div class="col-sm bx1">
+                                No. of Item
+                            </div>
+                            <div class="col-sm">
+                                @Html.HiddenFor(p => p.SelectedItemCount)
+                                @Model.SelectedItemCount
+                            </div>
+                        </div>
+
+                        <div class="row"></div>
+                        <div class="form-group row mt-3">
+                            <label for="Make" class="col-sm-2 col-form-label">Make</label>
+                            <div class="col-sm-4">
+                                @Html.TextBoxFor(p => p.Make, "", new { @class = "form-control", @placeholder = "Make", @maxlength = "150" })
+                            </div>
+
+                            <label for="Serial/Vin" class="col-sm-2 col-form-label">Serial/Vin</label>
+                            <div class="col-sm-4">
+                                @Html.TextBoxFor(p => p.SerialNoOrVin, "", new { @class = "form-control", @placeholder = "Serial/Vin", @maxlength = "200" })
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="model" class="col-sm-2 col-form-label">Model</label>
+                            <div class="col-sm-4">
+                                @Html.TextBoxFor(p => p.Model, "", new { @class = "form-control", @placeholder = "Model", @maxlength = "150" })
+                            </div>
+
+                            <label for="warranty" class="col-sm-2 col-form-label">Warranty</label>
+                            <div class="col-sm-4">
+                                @Html.TextBoxFor(p => p.Warranty, "", new { @class = "form-control", @placeholder = "Warranty", @maxlength = "250" })
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="model" class="col-sm-2 col-form-label">Cost <samp class="text-danger">*</samp></label>
+                            <div class="col-sm-4">
+                                @Html.TextBoxFor(p => p.Cost, "{0:0.00}", new { @class = "form-control DecimalsTwoFixedCost Cost", @placeholder = "Cost", @Type = "number", @step = "any" })
+                            </div>
+
+                            <label for="warranty" class="col-sm-2 col-form-label">Purchased From</label>
+                            <div class="col-sm-4">
+                                @Html.TextBoxFor(p => p.PurchasedFrom, "", new { @class = "form-control", @placeholder = "Purchased From", @maxlength = "200" })
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="assetclass" class="col-sm-2 col-form-label">Asset Category</label>
+                            <div class="col-sm-4 form-group">
+                                @Html.DropDownListFor(m => m.AssetCategoryId, new SelectList(Model.ListOfAssetCategory, "Value", "Text"), "-- Select --", new { @disabled = "disabled", @class = "form-control AssetCategoryId" })
+                            </div>
+
+                            <label for="deparment" class="col-sm-2 col-form-label">Department</label>
+                            <div class="col-sm-4 form-group">
+                                @Html.DropDownListFor(m => m.DepartmentId, new SelectList(Model.ListOfDepartment, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="assetclass" class="col-sm-2 col-form-label">Branch Location</label>
+                            <div class="col-sm-4 form-group">
+                                @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                            </div>
+
+
+                            <label for="deparment" class="col-sm-2 col-form-label">Location or Assign to</label>
+                            <div class="col-sm-4 form-group">
+                                <label>
+                                    @Html.RadioButtonFor(model => model.IsAssetLocation, true, new { @class = "IsAssetLocation_" + index, onchange = "LocationOrAssignTo(" + @index + ")" }) Asset Location
+                                </label>
+                                <label>
+                                    @Html.RadioButtonFor(model => model.IsAssetLocation, false, new { @class = "IsAssetLocation_" + index, onchange = "LocationOrAssignTo(" + @index + ")" }) Assign to
+                                </label>
+                            </div>
+
+
+                        </div>
+                        <div class="form-group row">
+                            <label for="assetclass" class="col-sm-2 col-form-label">Billable Asset <samp class="text-danger">*</samp></label>
+                            <div class="col-sm-4 form-group">
+                                @Html.DropDownListFor(m => m.BillableAsset, new SelectList(Model.ListOfBillableAsset, "Value", "Text"), new { @class = "form-control BillableAsset" })
+                                @Html.ValidationMessageFor(a => a.BillableAsset, "", new { @style = "color:red" })
+                            </div>
+                            @*<div class="col-6 AssignTo" style="display:none;">*@
+                            <div class="col-6 AssignTo_@index" style="@(Model.IsAssetLocation? "display:none;" : "display:block;")">
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">Assign to <samp class="text-danger">*</samp></label>
+                                    <div class="col-sm-8 form-group">
+                                        @Html.DropDownListFor(m => m.AssignTo, new SelectList(Model.ListOfSupervisor, "Value", "Text"), "-- Select --", new { @class = "form-control VAssignTo AssignTo_" + index })
+                                        @Html.ValidationMessageFor(a => a.AssignTo, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 AssetLocation_@index" style="@(Model.IsAssetLocation? "display:block;" : "display:none;")">
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">Asset Location <samp class="text-danger">*</samp></label>
+                                    <div class="col-sm-8 form-group">
+                                        @Html.DropDownListFor(m => m.AssetLocationId, new SelectList(Model.ListOfAssetLocation, "Value", "Text"), "-- Select --", new { @class = "form-control VAssetLocation AssetLocation_" + index })
+                                        @Html.ValidationMessageFor(a => a.AssetLocationId, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+            </div>
+            <div class="text-right">
+                <button class="btn btn-primary btn-dark btnBack">Cancel</button>
+                @if (previous != 0)
+                {
+                    <button type="button" onclick="Previous('div_@previous')" class="btn btn-warning" id="btnPrev">Prev</button>
+                }
+
+                @if (totalItem != index)
+                {
+                    <button type="button" onclick="Next('div_@index','div_@next')" class="btn btn-primary" id="btnNext">Next</button>
+                }
+                @if (totalItem == index)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+                }
+            </div>
+        </div>
+    </body>
+
+</html>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".DecimalsTwoFixedCost").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(2);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

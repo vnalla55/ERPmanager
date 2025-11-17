@@ -1,0 +1,334 @@
+﻿@model Rogue.Common.Models.ChangeOrderRequestDetailViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Add/Edit Bid Jobs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var DetailData = Model.changeOrderRequestBidItemListViewModels.GroupBy(p => p.BidClassId).ToList();
+    var location = TempData["location"];
+}
+<style type="text/css">
+    .tblBidJob tr {
+        background-color: transparent !important;
+    }
+
+    button#btnViewRate {
+        background: #dc3545 !important;
+    }
+
+    .tblBidJob {
+        border: 1px solid #dee2e6 !important;
+    }
+
+    .table.tblBidJob td, .table.tblBidJob th {
+        border: 1px solid #dee2e6 !important;
+    }
+
+    button#btnAddNewJobItem {
+        padding: 6px 30px !important;
+    }
+
+    .costbox b, .costbox .ttlRowCost, .costbox .ttlTotalPrice {
+        padding: 10px;
+        display: block;
+    }
+</style>
+<div class="container-fluid">
+    @using (Html.BeginForm("UpdateChangeOrderRequestStatus", "ChangeOrderRequest", FormMethod.Post, new { @id = "formBidJob" }))
+    {
+        <input type="hidden" asp-for="RedirectLocation" value="@location" />
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Add/Edit Job Bids</h1>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group position-relative">
+                                @Html.LabelFor(p => p.TemplateBidId, "Select Template")
+                                @Html.DropDownListFor(m => m.TemplateBidId, new SelectList(Model.ListOfTemplate, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <input type="hidden" id="hdnChangeOrderId" name="name" value="@Model.ChangeOrderId" />
+                        <input type="hidden" name="name" value="@Model.ChangeOrderId" />
+                        @Html.HiddenFor(p => p.ChangeOrderId)
+                        @Html.HiddenFor(p => p.TemplateChangeOrderId)
+                        @Html.HiddenFor(p => p.TotalPriceToCustomer)
+                        @Html.HiddenFor(p => p.TotalRawUnitCost)
+                        @Html.HiddenFor(p => p.SubTotalPrice)
+                        @Html.HiddenFor(p => p.SubTotalRawUnitCost)
+                        <input type="hidden" id="hdnTemplateProjectId" name="name" value="@Model.TemplateChangeOrderId" />
+                        <div class="col-sm-2 text-sm-right text-left mt-1 mt-sm-0">
+                            <button class="btn btn-primary btn-dark" title="Add new bid job" id="btnAddNewJobItemCO">    Add New   </button>
+                            <a class="ml-1 roundbtn" href="@Url.Action(Convert.ToString(location),"ChangeOrderRequest")"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3 mb-2">
+            @if (DetailData != null && DetailData.Count() > 0)
+            {
+                <div class="col-md-12">
+                    @foreach (var data in DetailData)
+                    {
+                        <div class="mbp15"><b>@Model.changeOrderRequestBidItemListViewModels.Where(p => p.BidClassId == data.Key).FirstOrDefault().BidClassNo - @Model.changeOrderRequestBidItemListViewModels.Where(p => p.BidClassId == data.Key).FirstOrDefault().BidClassName</b></div>
+
+                        <div class="table-responsive">
+                            <table class="bg-white table table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th width="30%">Bid Item</th>
+                                        <th class="text-right" width="11%">Quantity</th>
+                                        @*<th width="15%">Unit</th>*@
+                                        <th class="text-right" width="12%">Unit Price</th>
+                                        <th class="text-right" width="12%">Raw Unit Cost</th>
+                                        <th class="text-right" width="12%">Total Price (to customers)</th>
+                                        <th width="10%" class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.changeOrderRequestBidItemListViewModels.Count; i++)
+                                    {
+                                        @if (Model.changeOrderRequestBidItemListViewModels[i].BidClassId == data.Key)
+                                        {
+                                            <tr>
+                                                <td>@Model.changeOrderRequestBidItemListViewModels[i].BidItemNo - @Model.changeOrderRequestBidItemListViewModels[i].BidItemName</td>
+                                                <td class="text-right">@Model.changeOrderRequestBidItemListViewModels[i].BidItemQty</td>
+                                                @*<td></td>*@
+                                                <td class="text-right">@Model.changeOrderRequestBidItemListViewModels[i].UnitPrice.ToString("0.00")</td>
+                                                <td class="ruc text-right">@Model.changeOrderRequestBidItemListViewModels[i].RawUnitCost.ToString("0.00")</td>
+                                                <td class="price text-right">@Model.changeOrderRequestBidItemListViewModels[i].TotalPrice.ToString("0.00")</td>
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].ChangeOrderId, new { @class = "hdnChangeId" })
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidClassId, new { @class = "hdnBidClassId" })
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidItemId, new { @class = "hdnBidItemId" })
+
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].Id, new { @class = "jobBidId" })
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].ChangeOrderId)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidClassId)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidItemId)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidClassNo)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidClassName)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidItemNo)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidItemName)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].BidItemQty)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].UnitPrice)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].RawUnitCost)
+                                                @Html.HiddenFor(p => p.changeOrderRequestBidItemListViewModels[i].TotalPrice)
+                                                <td class="text-center">
+                                                    <a href="#" onclick="EditChangeOrderBidJob(this)" class="grid-icon" title="Edit Job Bid"><i class="far fa-edit"></i></a>
+                                                    @if (Model.changeOrderRequestBidItemListViewModels[i].ApprovedStatus == (int)ApprovedStatusEnum.Pending)
+                                                    {
+                                                        <a href="#" onclick="DeleteChangeOrderBidJobRow(this)" class="grid-icon" title="Delete Job Bid"><i class="far fa-trash-alt"></i></a>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        @*<td></td>*@
+                                        <td class="text-right"><b>Sub Total</b></td>
+                                        <td class="ttlRuc text-right"><b></b></td>
+                                        <td class="ttlprice text-right"><b></b></td>
+                                        <td>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    }
+
+                </div>
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-sm-4"></div>
+                        <div class="col-sm-6">
+                            <div class="costbox">
+                                <div class="row border">
+                                    <div class="col-md-3"><b>Total Raw Unit Cost</b></div>
+                                    <div class="col-md-3 border text-right ttlRowCost">0</div>
+                                    <div class="col-md-3 border"><b>Total Price (to customers)</b></div>
+                                    <div class="col-md-3 border text-right ttlTotalPrice">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-12">
+                    <p style="text-align:center; position: relative"><b>Click on add button to add new bid job.</b></p>
+                </div>
+            }
+            <div class="container mt-4">
+                <div class="row">
+                    <div class="col-sm-4 text-right">
+                        <div style="padding-top:6px;">Save As Template -</div>
+                    </div>
+                    <div class="col-sm-4">
+                        @Html.DropDownListFor(m => m.SaveAsTemplate, new SelectList(Model.ListOfSaveAsTemplate, "Value", "Text"), "- Select -", new { @class = "form-control" })
+                    </div>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(p => p.TemplateName, "", new { @class = "form-control", @placeholder = "", @maxlength = "150" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-center">
+
+                @if (Model.IsSaveAsDraft == false)
+                {
+                    <button type="submit" id="IsSaveAsDraft" class="btn btn-primary btn-dark mr-1">Save As Draft</button>
+                }
+                <button type="submit" id="IsSave" class="ml-2 btn btn-danger">Submit</button>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    <script src="~/js/easyResponsiveTabs.js"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/js/select2.min.js"></script>
+    <link href="~/css/select2.min.css" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/ChangeOrderBidJob.js")" asp-append-version="true"></script>
+    <script>
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+                $name.text($tab.text());
+                $info.show();
+            }
+        });
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".chosen-select").chosen({
+                no_results_text: "Oops, nothing found!"
+            });
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            })
+            
+            if ('@ViewBag.Message' != 'null' && '@ViewBag.Message' != '') {
+                toastr.success('@ViewBag.Message', "Success");
+            }
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        $(document).on("change", "#SaveAsTemplate", function (e) {
+            if ($(this).val() == "Yes") {
+                if ($("#TemplateName").hasClass("templateName")) { } else { $("#TemplateName").addClass("templateName") }
+            }
+            else {
+                if ($("#TemplateName").hasClass("templateName")) { $("#TemplateName").removeClass("templateName") } else { }
+            }
+        });
+
+        var issaveAsDraft = false;
+        $(document).on("click", "#IsSaveAsDraft", function (e) {
+            $("#IsSaveAsDraft").val(true);
+            issaveAsDraft = true;
+        });
+
+        $('table').each(function (index, tr) {
+            var Rawsum = 0;
+            var Pricesum = 0;
+            $(tr).find(".ruc").each(function (index, td) {
+                Rawsum += parseFloat($(td).text())
+            });
+            $(tr).find(".price").each(function (index, td) {
+                Pricesum += parseFloat($(td).text())
+            });
+            $(tr).find(".ttlRuc").text(parseFloat(Rawsum).toFixed(2));
+            $(tr).find(".ttlprice").text(parseFloat(Pricesum).toFixed(2));
+
+            var TotalRawsum = 0;
+            var TotalPricesum = 0;
+            $(".ttlRuc").each(function (index, el) {
+                TotalRawsum += parseFloat($(el).text())
+            });
+            $(".ttlprice").each(function (index, el) {
+                TotalPricesum += parseFloat($(el).text())
+            });
+            $(".ttlRowCost").text(parseFloat(TotalRawsum).toFixed(2));
+            $(".ttlTotalPrice").text(parseFloat(TotalPricesum).toFixed(2));
+
+            $("#TotalRawUnitCost").val(parseFloat(TotalRawsum).toFixed(2));
+            $("#TotalPriceToCustomer").val(parseFloat(TotalPricesum).toFixed(2));
+        });
+
+        $(document).on("submit", "#formBidJob", function (e) {
+            JobBidValidation();
+            e.preventDefault();
+            var form = $(this);
+            form.ajaxSubmit({
+                beforeSubmit: function (arr, $form, options) {
+                    if (!form.valid()) {
+                        return false;
+                    }
+                    else {
+                        arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
+                        return true;
+                    }
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        window.location.href = "/ChangeOrderRequest/Index";
+                        toastr.success(res.Message, "Success");
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.success("Server get error response.", "Success");
+                }
+            });
+            return false;
+        });
+
+        function JobBidValidation() {
+            $("#formBidJob").validate({
+                ignore: "",
+                rules: {
+                    BidClassId: { required: true },
+                    BidItemId: { required: true },
+                    BidItemQty: { required: true, min: 1 }
+                },
+                highlight: function (element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function (element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+
+            jQuery.validator.addClassRules('templateName', {
+                required: true
+            });
+        }
+    </script>
+}
+
+

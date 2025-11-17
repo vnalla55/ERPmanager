@@ -1,0 +1,59 @@
+﻿@model Rogue.Common.Models.ItemTaxRatesDetailViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateVendorTaxRate", "ItemCodes", FormMethod.Post, new { @id = "formVendorTaxRate" }))
+{
+
+
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Vendor Name<samp class="text-danger">*</samp>
+        </label>
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.VendorId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Tax Name<samp class="text-danger">*</samp>
+        </label>
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.TaxId, new SelectList(Model.ListOfTax, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.TaxId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            <input asp-for="VendorTextEditedRecordNotShowed" value="1" hidden />
+            @Html.HiddenFor(p => p.Id)
+            @Html.HiddenFor(p => p.ItemCodeId)
+            @Html.HiddenFor(p => p.UniqueId, new { @class = "UniqueId" })
+            @Html.LabelFor(p => p.TaxRatePercentage, "Tax Rate (%)")<samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.TaxRatePercentage, "{0:0.000}", new { @class = "form-control VTRate", @placeholder = "", @maxlength = "20", @Type = "number", @step = "any" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".VTRate").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(3);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

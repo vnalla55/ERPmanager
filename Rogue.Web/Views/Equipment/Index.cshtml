@@ -1,0 +1,141 @@
+﻿@{
+    ViewData["Title"] = "Solo Manager | Equipment List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">Equipment List</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+
+                        <a class="roundbtn filter" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                        <a class="ml-1 roundbtn" href="@Url.Action("AddEquipment","Equipment")" title="Add New"><i class="fas fa-plus"></i></a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1">Filter 1</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0">
+                                <label for="exampleInputEmail1">Filter 2</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="submit" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-style text-nowrap mbp0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>PO #</th>
+                                <th>Vendor</th>
+                                <th>Supervisor</th>
+                                <th>Foreman</th>
+                                <th>Account</th>
+                                <th>Location</th>
+                                <th>Cost ($)</th>
+                                <th>Billing Rate ($)</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Socket Set</td>
+                                <td>P001</td>
+                                <td>Home Depot</td>
+                                <td>Stephen</td>
+                                <td>Stephen B</td>
+                                <td>Parsley Energy</td>
+                                <td>Truck 158  </td>
+                                <td>$ 300</td>
+                                <td>$ 15</td>
+                                <td class="text-center"><a href="@Url.Action("AddEquipment","Equipment")" class="grid-icon"><i class="far fa-edit"></i></a><a href="#" class="grid-icon"><i class="far fa-eye"></i></a></td>
+                            </tr>
+                            <tr>
+                                <td>Monitors</td>
+                                <td>P002</td>
+                                <td>Home Depot</td>
+                                <td>Stephen</td>
+                                <td>Stephen B</td>
+                                <td>Rogue</td>
+                                <td>Yard</td>
+                                <td>$ 300</td>
+                                <td>$ 15</td>
+                                <td class="text-center"><a href="@Url.Action("AddEquipment","Equipment")" class="grid-icon"><i class="far fa-edit"></i></a><a href="#" class="grid-icon"><i class="far fa-eye"></i></a></td>
+                            </tr>
+                            <tr>
+                                <td>Air Compressor</td>
+                                <td>P003</td>
+                                <td>Home Depot</td>
+                                <td>Stephen</td>
+                                <td>Stephen B</td>
+                                <td>Rogue</td>
+                                <td>Yard</td>
+                                <td>$ 300</td>
+                                <td>$ 15</td>
+                                <td class="text-center"><a href="@Url.Action("AddEquipment","Equipment")" class="grid-icon"><i class="far fa-edit"></i></a><a href="#" class="grid-icon"><i class="far fa-eye"></i></a></td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+        });
+
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+    </script>
+}

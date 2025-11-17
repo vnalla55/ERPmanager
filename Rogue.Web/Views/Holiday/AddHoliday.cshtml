@@ -1,0 +1,125 @@
+﻿@model Rogue.Common.Models.HolidayMasterViewModel
+@{
+    if(Model.Id !=0)
+        ViewData["Title"] = "Solo Manager | Edit Holiday";
+    else
+        ViewData["Title"] = "Solo Manager | Add Holiday";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.Id != 0)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "holiday")" class="text-danger">Manage Holidays</a>  &gt;
+
+                            Edit Holiday</h1>
+                            <span>&nbsp;&nbsp; : @Model.Name </span>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "holiday")" class="text-danger">Manage Holidays</a>  &gt;
+
+                            Add Holiday</h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","Holiday") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "Holiday", FormMethod.Post, new { @id = "formHoliday", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.LabelFor(p => p.Name, "Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.Name, "", new { @class = "form-control", @maxlength = "250" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="Date">Date</label>
+                                            <samp class="text-danger">*</samp>
+                                            @*<div class="input-group" id="datetimepickerED">*@
+                                            <div class="input-group" id="datetimepickerHolidaydate">
+                                                <input type="text" value="@Model.Date" class="form-control" name="Date" id="Date">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @*<div class="row">
+                            <div class="col-12">
+                                <div class="p-3">
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <input type="file" id="FileUpload" name="FileUpload" class="form-control ">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <button type="button" id="btnImport" class="btn btn-info">Import New</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.ActionLink("Download Sample", "DownloadFile", "Holiday", new { }, new { @class = "btn btn-dark form-group float-sm-left mr-3" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>*@
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Holiday/Index'">Cancel</button>
+                @if (Model.Id == 0)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Add</button>
+                }
+                else
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Update</button>
+                }
+
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/Holiday.js")" asp-append-version="true"></script>
+}
+

@@ -1,0 +1,253 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Purchase Order";
+    Layout = "~/Areas/Vendor/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .brackword {
+        direction: ltr;
+        max-width: 41vw;
+        /*margin: auto;*/
+        text-align: justify;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+        -ms-word-break: break-word;
+        word-break: break-word;
+        -ms-hyphens: auto;
+        -moz-hyphens: auto;
+        -webkit-hyphens: auto;
+        hyphens: auto;
+    }
+
+   /* a.grid-icon {
+        color: #2a99e7 !important;
+    }*/
+
+    .pointer {
+        cursor: pointer;
+    }
+
+    span.grid-icon {
+        color: #2a99e7 !important;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <h1 class="font-size20 text-danger d-inline-block">Purchase Order</h1>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchPOList()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label for="exampleInputEmail1">Filter 1</label>
+                                    <input class="form-control" type="text">
+                                </div>
+                            </div>*@
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive text-nowrap">
+                    <table class="table table-bordered table-style">
+                        <tr>
+                            <td>
+                                @(Html.Kendo().Grid<Rogue.Common.Models.VendorPurchaseOrders>()
+                                    .Name("PurchaseOrderGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                        columns.Select().Width(31);
+                                        columns.Bound(c => c.PurchaseOrderNo).Title("PO#");
+                                        columns.Bound(c => c.PORecurringTypeName).Title("PO# Type");
+                                        columns.Bound(c => c.CreatedDate).Title("Request Date").Filterable(false).ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.CreadtedByName).Title("Request By");
+                                        columns.Bound(c => c.PaymentMethodName).Title("Payment Method");
+                                        columns.Bound(c => c.LeaseLocationName).Title("Location / Unit");
+                                        columns.Bound(c => c.BranchLocationName).Title("Branch Location");
+                                        columns.Bound(c => c.GrandTotal).Title("PO# Amount").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" }).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(GrandTotal)) #");
+                                        columns.Bound(c => c.InvoiceNo).Title("Vendor Invoice #");
+                                        columns.Bound(c => c.InvoiceAmount).Title("Invoice Amount").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(InvoiceAmount)) #");
+                                        columns.Bound(c => c.ApprovedStatus).Title("PO Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= ApprovedBy #' class='ml-1' data-original-title='Approved By: #= ApprovedBy #'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                        //                            columns.Bound(c => c.InvoiceCommentsCount).Title("Invoice Comments")
+                                        //.ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\")' " + "" +
+                                        //    "" +
+                                        //    "> #= Item #</a>" + "#} #");
+                                        //columns.Bound(c => c.InvoiceCommentsCount).Title("Invoice Comments")
+                                        //.ClientTemplate("#if(IsInvoiceUploded){ #" + "<a class='pointer' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                        //"" +
+                                        // ">Comments( #= InvoiceCommentsCount # )</a>" + "#} #").Filterable(false).Sortable(false);
+                                        //columns.Bound(c => c.ApprovedStatus).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= ApprovedBy #' class='ml-1' data-original-title='Approved By: #= ApprovedBy #'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                        columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon pointer' " + " class='k-button k-button-icontext' href='" + Url.Action("PurchaseOrderDetail", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", invoiceId = "#= InvoiceId #" }) + "' title='View'><i class='far fa-eye'></i></a> <a class='grid-icon pointer' " + " class='k-button k-button-icontext' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #"}) + "' title='Detail View'><i class='far fa-eye'></i></a> #if(InvoiceApprovedStatus!=2){ #" + "<a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ GrandTotal }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}###").Filterable(false).Sortable(false);
+                                        //columns.Bound(u => u.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { InvoiceId = "#= InvoiceId #" }) + "'" + " class='k-button k-button-icontext'  title = 'Download'><i class='far fa-file'></i></a>" + "##").Filterable(false).Sortable(false);
+                                        columns.Bound(c => c.InvoiceApprovedStatus).Title("Invoice Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsInvoiceUploded){if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= InvoiceApprovedBy #' class='ml-1' data-original-title='Approved By: #= ApprovedBy #'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #'><i class='fas fa-info-circle'></i></span>" + "#}} #").Filterable(f => f.UI("StatusFilterInv").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                        columns.Bound(u => u.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsInvoiceUploded){ #" + "<a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { InvoiceId = "#= InvoiceId #" }) + "'" + " class='k-button k-button-icontext'  title = 'Download Invoice'><i class='far fa-file'></i></a>" + "<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                        "" +
+                                         "><i class='fas fa-comments'></i></a>" + "<a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#} #").Filterable(false).Sortable(false);
+                                    })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.PurchaseOrderId))
+                                .Read(read => read.Action("GetAllPurchaseOrder", "PurchaseOrder").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="UploadINV" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Invoice</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade ml-xl-n3" id="CommentDetail" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Invoice Comments</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade ml-xl-n3" id="Comment" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color:#9cd6e4;">
+                <h5 class="modal-title" id="exampleModalLongTitle">Comment</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="container">
+                <div class="modal-body">
+
+                    <div class="row">
+                        <div class="col-12">
+                            <span class="brackword" id="txtComment"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade ml-xl-n3" id="AddComment" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color:#9cd6e4;">
+                <h5 class="modal-title" id="exampleModalLongTitle">Add Comment</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            @using (Html.BeginForm("SaveComment", "PurchaseOrder", FormMethod.Post, new { @id = "formAddComment", enctype = "multipart/form-data" }))
+            {
+                <div class="container">
+                    <div class="modal-body">
+                        @*<div class="row">
+                                <div class="col-12">
+                                    <input type="hidden" id="InvoiceId" name="InvoiceId" />
+                                    <textarea id="Comment" name="Comment"></textarea>
+                                </div>
+                            </div>*@
+                        <div class="col-md-12">
+                            <div class="form-group position-relative">
+                                <input type="hidden" id="InvoiceId" name="InvoiceId" />
+                                <label for="exampleInputEmail1">Comments</label>
+                                <textarea class="form-control" maxlength="500" rows="4" id="Comment" name="Comment"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="ml-2 btn btn-danger">Save</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts
+{
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.form/3.51/jquery.form.min.js"></script>*@
+<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="@Url.Content("~/js/Custome/Vendor/Purchase.js")" asp-append-version="true"></script>
+}
+

@@ -1,0 +1,36 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketPerDiemRequestViewModel
+
+@{
+    var Views = ViewData["ViewOnly"];
+}
+
+<tr class="data-item tr-PerdiemRequest">
+    @using (Html.BeginCollectionItem("JobTicketPerDiemRequestViewModels"))
+    {
+        <td><a href="#">@Model.EmployeeName</a></td>
+        <td>@Model.Date</td>
+        <td>@Model.PerDiemName</td>
+        <td>@Model.PayDiemRate</td>
+        <td>@Model.BillableRate</td>
+        <td>@Model.UOM</td>
+
+        if (Convert.ToBoolean(Views) != true)
+        {
+            <td class="text-center">
+                <a href="javascript:void(0)" onclick="EditPerDiemList(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+                <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        <input class="HiddenDate" type="hidden">
+        @Html.HiddenFor(p => p.PerDiemRequestId, new { @class = "PerDiemRequestId" })
+        @Html.HiddenFor(p => p.Id, new { @class = "Id" })
+        @Html.HiddenFor(p => p.EmployeeName, new { @class = "EmployeeName" })
+        @Html.HiddenFor(p => p.EmployeeId, new { @class = "employeeId" })
+        @Html.HiddenFor(p => p.Date, new { @class = "Date" })
+        @Html.HiddenFor(p => p.PerDiemName, new { @class = "PerDiemName" })
+        @Html.HiddenFor(p => p.PayDiemRate, new { @class = "PayDiemRate" })
+        @Html.HiddenFor(p => p.BillableRate, new { @class = "BillableRate" })
+        @Html.HiddenFor(p => p.UOM, new { @class = "UOM" })
+    }
+</tr>

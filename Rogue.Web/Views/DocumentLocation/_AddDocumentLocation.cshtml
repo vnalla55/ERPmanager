@@ -1,0 +1,20 @@
+﻿@model Rogue.Common.Models.DocumentLocationViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "DocumentLocation", FormMethod.Post, new { @id = "formDocumentLocation" }))
+{
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.Id)
+            @Html.LabelFor(p => p.DocumentLocationName, "Document Location Name")
+            @Html.TextBoxFor(p => p.DocumentLocationName, "", new { @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

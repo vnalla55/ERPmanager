@@ -1,0 +1,169 @@
+Changed database context to 'SoloManager_Dev'.
+============================================================================
+PHASE 1.0 DATABASE VERIFICATION REPORT
+Checking what actually exists vs what was claimed in migration
+============================================================================
+ 
+============================================================================
+SECTION 1: TABLE EXISTENCE CHECK - CORRECTED vs MISSPELLED NAMES
+============================================================================
+ 
+1. FieldTicketBillingType Status:
+   ? CORRECTED table exists: FieldTicketBillingType
+   ? MISSPELLED table removed: FieldTicketBilingType
+ 
+2. BatchInvoiceMapping Status:
+   ? CORRECTED table exists: BatchInvoiceMapping
+   ? MISSPELLED table removed: BatchInvoiceMappping
+ 
+3. UserCommissionAndBonus Status:
+   ? CORRECTED table exists: UserCommissionAndBonus
+   ? MISSPELLED table removed: UserCommisionAndBonus
+ 
+4. EmployeeCommissionAndBonus Status:
+   ? CORRECTED table exists: EmployeeCommissionAndBonus
+   ? MISSPELLED table removed: EmployeeCommisionAndBonus
+ 
+5. BillingTypeBranchMapping Status:
+   ? CORRECTED table exists: BillingTypeBranchMapping
+   ? MISSPELLED table removed: BilingTypeBranchMapping
+ 
+6. PurchaseOrderInvoiceAttachment Status:
+   ? CORRECTED table exists: PurchaseOrderInvoiceAttachment
+   ? MISSPELLED table removed: PurchaseOrderInvoiceAttachement
+ 
+7. LeaseLocationSavage Status:
+   ? Table MISSING: LeaseLocationSavage
+   ? POSSIBLE CORRECTED version exists: LeaseLocationSalvage
+ 
+8. BillLineItemBillCom Status:
+   ? Table exists: BillLineItemBillCom
+ 
+============================================================================
+SECTION 2: COLUMN NAME VERIFICATION
+============================================================================
+ 
+Checking for BillingTypeId (corrected) vs BilingTypeId (misspelled):
+TableName ColumnName DataType Status
+--------- ---------- -------- ------
+AFENumber BillingTypeId uniqueidentifier ? CORRECTED spelling
+BillingTypeBranchMapping BillingTypeId uniqueidentifier ? CORRECTED spelling
+BillingTypeGlCodeMapping BillingTypeId uniqueidentifier ? CORRECTED spelling
+FieldTicketBillingType BillingTypeId uniqueidentifier ? CORRECTED spelling
+FieldTicketBillingType BillingTypeName nvarchar ? CORRECTED spelling
+JobClassTypeBillingTypesMapping BillingTypeId uniqueidentifier ? CORRECTED spelling
+JobTicket BillingTypeId uniqueidentifier ? CORRECTED spelling
+JobTicket_Audit BillingTypeId uniqueidentifier ? CORRECTED spelling
+JobTicketInvoice BillingTypeId uniqueidentifier ? CORRECTED spelling
+LeaseLocationsAFEHistory BillingTypeId uniqueidentifier ? CORRECTED spelling
+PurchaseOrder BillingTypeId uniqueidentifier ? CORRECTED spelling
+PurchaseOrder_Audit BillingTypeId uniqueidentifier ? CORRECTED spelling
+PurchaseOrderReleaseTransferLogHistory BillingTypeId uniqueidentifier ? CORRECTED spelling
+
+(13 rows affected)
+ 
+Checking for CommissionAmount (corrected) vs CommisionAmount (misspelled):
+TableName ColumnName DataType Status
+--------- ---------- -------- ------
+EmployeeCommissionAndBonus Option4CommissionFrequencyId int ? CORRECTED spelling
+EmployeeCommissionAndBonus Option5CommissionFrequencyId int ? CORRECTED spelling
+EmployeePayrollSetting IsCommission bit ? CORRECTED spelling
+UserCommissionAndBonus Option4CommissionFrequencyId int ? CORRECTED spelling
+UserCommissionAndBonus Option5CommissionFrequencyId int ? CORRECTED spelling
+UserPayrollSetting IsCommission bit ? CORRECTED spelling
+
+(6 rows affected)
+ 
+============================================================================
+SECTION 3: STORED PROCEDURE VERIFICATION
+============================================================================
+ 
+Checking for stored procedures with misspelled references:
+StoredProcedure SpellingStatus MisspellingType
+--------------- -------------- ---------------
+SP_Datatable_POList ? Contains "Biling" (misspelled) Contains Biling
+SP_Datatable_POList_Old ? Contains "Biling" (misspelled) Contains Biling
+SP_Datatable_POOpenList ? Contains "Biling" (misspelled) Contains Biling
+SP_Datatable_POOpenList_Old ? Contains "Biling" (misspelled) Contains Biling
+SP_Get_ChangeOrderBillingList ? Contains "Biling" (misspelled) Contains Biling
+SP_Get_ProjectBillingList ? Contains "Biling" (misspelled) Contains Biling
+SP_Get_ProjectBillingList_OLD ? Contains "Biling" (misspelled) Contains Biling
+
+(7 rows affected)
+ 
+Total stored procedures with misspellings:
+TotalProcsWithMisspellings
+--------------------------
+7
+
+(1 row affected)
+ 
+============================================================================
+SECTION 4: BILLING REPORT PROCEDURES VERIFICATION
+============================================================================
+ 
+1. SP_Get_ChangeOrderBillingList:
+   ? Exists
+ 
+2. SP_Get_ProjectBillingList:
+   ? Exists
+ 
+3. SP_Get_ProjectBillingList_OLD:
+   ? Exists
+ 
+============================================================================
+SECTION 5: DETAILED TABLE COLUMN ANALYSIS
+============================================================================
+ 
+Columns in FieldTicketBillingType (if exists):
+ColumnName DataType
+---------- --------
+BillingTypeId uniqueidentifier
+BillingTypeName nvarchar
+CodeName nvarchar
+Note nvarchar
+CreatedBy uniqueidentifier
+CreatedDate datetime
+UpdatedBy uniqueidentifier
+UpdatedDate datetime
+Status int
+IsSystemRecord bit
+
+(10 rows affected)
+ 
+Columns in FieldTicketBilingType (misspelled - should NOT exist):
+   Table does not exist (GOOD - should be removed)
+ 
+============================================================================
+SECTION 6: FOREIGN KEY REFERENCES TO MISSPELLED TABLES
+============================================================================
+ 
+Checking for foreign keys still referencing misspelled table names:
+ForeignKeyName ParentTable ReferencedTable Status
+-------------- ----------- --------------- ------
+
+(0 rows affected)
+   ? No foreign keys referencing misspelled tables
+ 
+============================================================================
+SECTION 7: INDEX REFERENCES TO MISSPELLED TABLES
+============================================================================
+ 
+Checking for indexes on misspelled tables:
+TableName IndexName IndexType Status
+--------- --------- --------- ------
+
+(0 rows affected)
+   ? No indexes on misspelled tables
+ 
+============================================================================
+VERIFICATION SUMMARY
+============================================================================
+ 
+Tables with CORRECTED names present: 6 of 6 expected
+Tables with MISSPELLED names still present: 0 (should be 0)
+Stored procedures with misspellings: 7 (19 claimed to be fixed)
+ 
+============================================================================
+END OF VERIFICATION REPORT
+============================================================================

@@ -1,0 +1,197 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Payment Info";
+    Layout = "~/Areas/Vendor/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <h1 class="font-size20 text-danger d-inline-block">Payment Info</h1>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchPaymentInfo()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label for="exampleInputEmail1">Filter 1</label>
+                                    <input class="form-control" type="text">
+                                </div>
+                            </div>*@
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive text-nowrap">
+                    <table class="table table-bordered table-style">
+                        <tr>
+                            <td>
+                                @(Html.Kendo().Grid<Rogue.Common.Models.PurchaseOrderPaymentInfo>()
+                                    .Name("PaymentInfoGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                        columns.Select().Width(31);
+                                        columns.Bound(c => c.PurchaseOrderNo).Title("PO#");
+                                        columns.Bound(c => c.PORecurringTypeName).Title("PO# Type");
+                                        columns.Bound(c => c.InvoiceReceivedDate).Title("Invoice Received Date").Filterable(false).ClientTemplate("#= InvoiceReceivedDate ? kendo.toString(kendo.parseDate(InvoiceReceivedDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.InvoiceDate).Title("Invoice Date").Filterable(false).ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.PaymentTermNote).Title("Payment Term");
+                                        columns.Bound(c => c.PaymentDeliveryDate).Title("Payment Delivery Date").Filterable(false).ClientTemplate("#= PaymentDeliveryDate ? kendo.toString(kendo.parseDate(PaymentDeliveryDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.PaymentMethodName).Title("Payment Type");
+                                        columns.Bound(c => c.PaidStatus).Title("Paid Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PaidStatus==1) { #" + "<span class='badge badge-warning '>Paid</span>" + "<span data-toggle='tooltip' data-placement='top'  class='ml-1'><i class='fas fa-info-circle'></i></span>" + "#} else if(PaidStatus==2) { #" + "<span class='badge badge-dark'>UnPaid</span>" + "#}#").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                        columns.Bound(c => c.ApprovedStatus).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= ApprovedBy #' class='ml-1' data-original-title='Approved By: #= ApprovedBy #'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+
+                                        //columns.Bound(c => c.ApprovedStatus).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= ApprovedBy #' class='ml-1' data-original-title='Approved By: #= ApprovedBy #'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                    })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.PurchaseOrderId))
+                                .Read(read => read.Action("GetAllPaymentInfo", "PaymentInfo").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts
+{
+    <script>
+        function ReadParamTransport() {
+            var SearchText = document.getElementById('SearchText').value;
+            return {
+                SearchText: SearchText,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+
+        function ClearSearchPOList() {
+            $("#SearchText").val('');
+            ClearAllFilters("PaymentInfoGrid");
+        }
+
+        function SearchPaymentInfo() {
+            if (document.getElementById('SearchText').value != null && document.getElementById('SearchText').value.trim() != '') {
+                $("#PaymentInfoGrid").data("kendoGrid").dataSource.page(1);
+            }
+        }
+
+        function StatusFilterPOList(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Name",
+                dataValueField: "Value",
+                dataSource: {
+                    transport: {
+                        read: "PaymentInfo/StatusFilters"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+
+        function StatusFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Name",
+                dataValueField: "Value",
+                dataSource: {
+                    transport: {
+                        read: "PaymentInfo/StatusFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+
+
+        $("#SearchText").keypress(function (event) {
+            if (event.which == 13) {
+                SearchPaymentInfo();
+            }
+        });
+
+        function ClearSearch() {
+            $("#SearchText").val('');
+            ClearAllFilters("PaymentInfoGrid");
+        }
+
+        function ClearAllFilters(gridName) {
+            if ($("form.k-filter-menu button[type='reset']").length > 0) {
+                $("form.k-filter-menu button[type='reset']").trigger("click");
+            } else if (gridName != undefined && gridName != null && gridName != '') {
+                //$("#" + gridName).data("kendoGrid").dataSource.read();
+                if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+                    $("#" + gridName).data("kendoGrid").dataSource.page(1);
+                } else {
+                    $("#" + gridName).data("kendoGrid").dataSource.read();
+                }
+            }
+        }
+
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+    </script>
+}
+

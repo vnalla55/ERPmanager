@@ -1,0 +1,145 @@
+﻿@model Rogue.Common.Models.BidItemViewModel
+@{
+    if (Model.BidItemId != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Project Bid Item";
+    else
+        ViewData["Title"] = "Solo Manager | Add Project Bid Item";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isListLocation = TempData["IsListLocation"];
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+
+                        @if (ViewBag.IsViewOnly)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Project Bid Item</h1>
+                            @Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+                        }
+                        else if (Model.BidItemId != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a>  &gt;
+                                <a href="@Url.Action("Index", "ProjectBidItem")" class="text-danger">Project Bid Item</a>  &gt;
+                                Edit Project Bid Item &nbsp;
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.BidItemName </span>
+                        }
+                        else
+                        {
+                            @if (isListLocation.ToString() == "No")
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a>  &gt;
+                                    <a href="@Url.Action("Index", "ProjectBidItem")" class="text-danger">Project Bid Item</a>  &gt;
+                                    Add Project Bid Item
+                                </h1>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a>  &gt;
+                                    Add Project Bid Item
+                                </h1>
+                            }
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @if (isListLocation.ToString() == "No")
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","ProjectBidItem")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "Projects")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @using (Html.BeginForm("SaveOrUpdate", "ProjectBidItem", FormMethod.Post, new { @id = "formBidItem", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">Bid Item Details</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.BidItemId)
+                                            @Html.LabelFor(p => p.BidItemNo, "Project Bid Item #")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.BidItemNo, "", new { @class = "form-control", @maxlength = "50" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.BidItemName, "Project Bid Item Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.BidItemName, "", new { @class = "form-control", @maxlength = "200" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Project Bid Class</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.BidClassId, new SelectList(Model.ListOfBidClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.BidClassId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="p-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Description / Note</label>
+                                    @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                @if (isListLocation.ToString() == "No")
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ProjectBidItem/Index'">Cancel</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Projects/Index'">Cancel</button>
+                }
+                @if (!ViewBag.IsViewOnly)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                }
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/BidItem.js")" asp-append-version="true"></script>
+}
+

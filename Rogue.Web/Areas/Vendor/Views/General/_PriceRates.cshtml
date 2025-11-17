@@ -1,0 +1,76 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ItemPriceCostInfoViewModel
+
+<tr>
+    @using (Html.BeginCollectionItem("ItemPriceCostInfoViewModels"))
+    {
+        <td><a href="#">@Model.ItemDescription</a></td>
+        <td class="p-0">
+            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                    @*<td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.RentalHourlyRate, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "Rental Hourly" })
+                    </td>
+                    <td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.RentalDailyRate, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "Rental Daily" })
+                    </td>
+                </tr>
+                <tr>
+                    <td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.RentalWeeklyRate, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "Rental Weekly" })
+                    </td>
+                    <td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.RentalMonthlyRate, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "Rental Monthly" })
+                    </td>
+                </tr>*@
+            </table>
+        </td>
+        <td>
+            @*@Html.TextBoxFor(p => p.PurchaseRate, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "EA" })*@
+        </td>
+        <td class="p-0">
+            @*@Html.TextBoxFor(p => p.LeaseUnitDays, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "EA" })*@
+        </td>
+        @*<td>
+                @Html.TextBoxFor(p => p.LeaseUnitDays, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "28 Days" })
+            </td>*@
+
+        <td class="p-0">
+            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                    @*<td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.SalesTax, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "Sales Tax" })
+                    </td>
+                    <td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.StateTax, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "State Tax" })
+                    </td>*@
+                </tr>
+                <tr>
+                    @*<td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.CitySalesTax, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "City Sales Tax" })
+                    </td>
+                    <td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.AdditionalFees, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "Additional Fees" })
+                    </td>*@
+                </tr>
+                <tr>
+                    @*<td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.TerpTax, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "Terp Tax" })
+                    </td>
+                    <td class="p-1 border-0">
+                        @Html.TextBoxFor(p => p.EnvironmentalFees, new { @class = "form-control form-control-sm grid-input-max-w-sm d-inline-block", @placeholder = "Enver Fee" })
+                    </td>*@
+                </tr>
+            </table>
+        </td>
+        @*<td>
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>*@
+        @*<td class="text-center"> <a href="#" onclick="PriceCostAppreje(@Model.PriceCostInfoId,2)" class="grid-icon text-success" title="Approve"><i class="fas fa-check"></i></a> <a href="#" onclick="ViewVendor('+@Model.VendorId+','+@Model.ItemCodeId+')" class="grid-icon" title="View Vendor"><i class="far fa-eye"></i></a>  <a href="#" onclick="PriceCostAppreje(@Model.PriceCostInfoId, 3, this)" class="grid-icon" title="Reject"><i class="far fa-times-circle"></i></a>  </td>*@
+        @Html.HiddenFor(p => p.PriceCostInfoId)
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "Id" + Model.ItemCodeId })
+        @Html.HiddenFor(p => p.ApprovedStatus)
+        @Html.HiddenFor(p => p.VendorId, new { @class = "VendorId" })
+        @Html.HiddenFor(p => p.VendorName, new { @class = "VendorName" })
+    }
+</tr>

@@ -1,0 +1,197 @@
+﻿@using Rogue.Common.Models
+@model Rogue.Common.Models.ItemCategoryViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Item Category";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    #parentCategoryContainer .select2-container {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .option-text {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .parent-label {
+        color: #666; /* Optional: change color for clarity */
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "purchases")" class="text-danger">Purchases</a>  &gt;
+                            <a class="text-danger" href="@Url.Action("Index", "itemcategory")">
+                                Item Category
+                            </a> &gt;
+                            Item Category View
+                        </h1>
+                        <span>&nbsp;&nbsp; : @Model.ItemCategoryName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","ItemCategory") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "ItemCategory", FormMethod.Post, new { @id = "formItemCategory", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.ItemCategoryId)
+                                            @Html.LabelFor(p => p.ItemCategoryName, "Category Name")
+                                            @Html.TextBoxFor(p => p.ItemCategoryName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            @Html.CheckBoxFor(p => p.IsSubCategory)
+                                            <label for="IsSubCategory">Make this as Sub Category</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                      <div class="col-sm-10 col-xl-8" id="parentCategoryContainer" style="display:none;">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Parent Category</label>
+                                                <samp class="text-danger">*</samp>
+                                                <div class="form-group">
+                                                    @functions {
+                                                    async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null)
+                                                    {
+                                                        foreach (var item in categories)
+                                                        {
+                                                            // Indentation for each level using non-breaking spaces
+                                                            string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                            string currentParentLabel = parentName == null ? /* item.CategoryName */ string.Empty : $"Sub of {parentName}";
+                                                            //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                            // Render the option element with data attributes for self and parent labels
+                                                            <text>
+                                                                @if (Convert.ToString(Model.ParentCategoryId).ToLower() == Convert.ToString(item.Id))
+                                                                {
+                                                                    <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                                        @Html.Raw(indent)@item.CategoryName
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                                        @Html.Raw(indent)@item.CategoryName
+                                                                    </option>
+                                                                }
+                                                            </text>
+
+                                                            // Recursively render child items
+                                                            var childItems = Model.ListOfCategory.Where(x => x.ParentId == item.Id);
+                                                            if (childItems.Any())
+                                                            {
+                                                                await RenderOptions(childItems, selectedId, level + 1, item.CategoryName);
+                                                            }
+                                                        }
+                                                        await Task.CompletedTask;
+                                                    }
+                                                }
+
+                                                <select id="ParentCategoryId" class="form-control ParentCategoryId" name="ParentCategoryId">
+                                                    <option value="">-- Select --</option>
+                                                    @{
+                                                            var rootItemscat = Model.ListOfCategory.Where(x => x.ParentId == null);
+                                                            await RenderOptions(rootItemscat, Model.ParentCategoryId);
+                                                        }
+                                                    </select>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description</label>
+                                            @Html.TextAreaFor(m => m.CategoryDescription, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-3 text-right">
+            <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ItemCategory/Index'">Cancel</button>
+        </div>
+    </div>
+    }
+</div>
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+            toggleParentCategory();
+            $('#IsSubCategory').change(function () {
+                toggleParentCategory();
+            });
+
+            var f = document.forms['formItemCategory'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+
+        });
+
+
+        if ($("#ParentCategoryId").length > 0) {
+            $("#ParentCategoryId").select2({
+                templateResult: function (option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+                    // Get the parent label from the data attribute
+                    var parentLabel = $(option.element).data('parent-label');
+                    var $option = $(
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span>' + option.text + '</span>' +
+                        '<span style="color: #666;">' + parentLabel + '</span>' +
+                        '</div>'
+                    );
+                    return $option;
+                },
+                templateSelection: function (option) {
+                    return option.text;
+                }
+            });
+        }
+
+        function toggleParentCategory() {
+            if ($('#IsSubCategory').is(':checked')) {
+                $('#parentCategoryContainer').show();
+                $("#parentCategoryContainer select").addClass('IsParentRequired');
+            } else {
+                $('#parentCategoryContainer').hide();
+                $("#parentCategoryContainer select").removeClass('IsParentRequired');
+                $("#ParentCategoryId").val('')
+            }
+        }
+    </script>
+}
+

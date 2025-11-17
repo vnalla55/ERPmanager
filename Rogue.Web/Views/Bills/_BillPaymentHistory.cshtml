@@ -1,0 +1,33 @@
+﻿@model IEnumerable<Rogue.Common.Models.POInvoicePaymentInfoViewModel>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">Bill No.</th>
+            <th scope="col">PO No.</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Payment Date</th>
+            <th scope="col">Due Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    <a class="pointer" target="_blank" href="@Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = item.InvoiceDetailId })">
+                        @item.BillNo
+                    </a>
+                </td>
+                <td>
+                    <a class="pointer" target="_blank" href="@Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = item.PurchaseOrderId ,isListlocation = "No"})">
+                        @item.PONo
+                    </a>
+                </td>
+                <td>@item.Amount</td>
+                <td>@item.PaymentDate.ToString("MM/dd/yyyy")</td>
+                <td>@(item.DueDate.HasValue? @item.DueDate.Value.ToString("MM/dd/yyyy"):"")</td>
+            </tr>
+        }
+    </tbody>
+</table>

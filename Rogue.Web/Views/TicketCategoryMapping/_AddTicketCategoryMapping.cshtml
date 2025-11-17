@@ -1,0 +1,82 @@
+﻿@using Rogue.Common.Models;
+@model Rogue.Common.Models.PriceSheetMasterViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "TicketCategoryMapping", FormMethod.Post, new { @id = "formPriceSheet" }))
+{
+    <div class="col-md-12 mb-3">
+        <span>@Model.JobTicketCategoryName </span>
+    </div>
+    <div class="col-md-12  mb-3">
+        <div class="dropdown">
+            <button class="btn btn-primary dropdown-toggle csmCategory" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Select Categories
+            </button>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                @functions {
+                void RenderCategoryTree(List<CategorySelectListItem> categories, List<long> selectedCategoryIds, long parentId = 0)
+                {
+                    var children = categories.Where(c => c.ParentId == parentId).ToList();
+                    if (!children.Any()) return;
+                    <ul class="list-unstyled ml-3">
+                        @foreach (var category in children)
+                        {
+                            var isChecked = selectedCategoryIds.Contains(category.Id) ? "checked" : "";
+                            var hasChildren = categories.Any(c => c.ParentId == category.Id);
+
+                            <li>
+                                @if (hasChildren)
+                                {
+                                    <span class="toggle-icon">▶</span>
+                                }
+                                else
+                                {
+                                    <span class="toggle-icon" style="visibility: hidden;">▶</span>
+                                }
+
+                                <input type="checkbox"
+                                       class="category-checkbox"
+                                       value="@category.Id"
+                                       data-parent="@category.ParentId"
+                                       @isChecked />
+
+                                <strong>@category.CategoryName</strong>
+
+                                @{
+                                    RenderCategoryTree(categories, selectedCategoryIds, category.Id);
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+            <input type="text" id="categorySearchInput" class="form-control mb-2" placeholder="Search categories..." />
+            <ul class="list-unstyled">
+                @{
+                        RenderCategoryTree(Model.ListOfItemCategory, Model.CategoryIds);
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="selected-categories d-none">
+        <span>Selected: </span><span id="selectedCategories">None</span>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Associate Job Ticket Category<samp class="text-danger">*</samp>
+        </label>
+        <div class="form-group">
+            @Html.HiddenFor(p => p.Id)
+            @Html.DropDownListFor(m => m.JobTicketCategoryId, new SelectList(Model.ListOfJobTicketCategoryName, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.JobTicketCategoryId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

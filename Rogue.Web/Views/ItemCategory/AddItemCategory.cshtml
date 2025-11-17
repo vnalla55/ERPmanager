@@ -1,0 +1,263 @@
+﻿@using Newtonsoft.Json
+@using Rogue.Common.Models;
+@model Rogue.Common.Models.ItemCategoryViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Item Category";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isListLocation = TempData["IsListLocation"];
+}
+<style>
+    /*  #parentGLCodeContainer .select2-container {
+                display: block !important;
+                width: 100% !important;
+            } */
+
+    #parentCategoryContainer .select2-container {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .option-text {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .parent-label {
+        color: #666; /* Optional: change color for clarity */
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.ItemCategoryId > 0)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "purchases")" class="text-danger">Purchases</a>  &gt;
+                                <a class="text-danger" href="@Url.Action("Index", "itemcategory")">
+                                    Item Category
+                                </a> &gt;
+                                Edit Item Category
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.ItemCategoryName </span>
+                        }
+                        else
+                        {
+                            @if (isListLocation.ToString() == "Yes")
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "purchases")" class="text-danger">Purchases</a>  &gt;
+                                    Add Item Category
+                                </h1>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "purchases")" class="text-danger">Purchases</a>  &gt;
+                                    <a class="text-danger" href="@Url.Action("Index", "itemcategory")">
+                                        Item Category
+                                    </a> &gt;
+                                    Add Item Category
+                                </h1>
+                            }
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @if (isListLocation.ToString() == "No")
+                        {
+                            <a class="ml-1 roundbtn" href=@Url.Action("Index","ItemCategory") title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "Purchases")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "ItemCategory", FormMethod.Post, new { @id = "formItemCategory", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-8 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.ItemCategoryId)
+                                            @Html.LabelFor(p => p.ItemCategoryName, "Category Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.ItemCategoryName, "", new { @class = "form-control", @maxlength = "100" })
+                                            <span id="name-duplicate-error" class="text-danger" style="display:none;"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                @* <div class="col-sm-12 col-md-6">
+                            <div class="col-sm-12 col-md-6" id="parentGLCodeContainer">
+                            <div class="form-group position-relative">
+                            <label for="exampleInputEmail1">GL Code</label>
+                            <samp class="text-danger">*</samp>
+                            <div class="form-group">
+                            @functions {
+                            async Task RenderOptions(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
+                            {
+                            foreach (var item in glCodes)
+                            {
+                            // Indentation for each level using non-breaking spaces
+                            string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                            string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                            //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                            // Render the option element with data attributes for self and parent labels
+                            <text>
+                            @if (Model.GLCodeId == item.Id)
+                            {
+                            <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                            @Html.Raw(indent)@item.GLCode
+                            </option>
+                            }
+                            else
+                            {
+                            <option value="@item.Id" data-parent-label="@currentParentLabel">
+                            @Html.Raw(indent)@item.GLCode
+                            </option>
+                            }
+                            </text>
+
+                            // Recursively render child items
+                            var childItems = Model.ListOfGlCode.Where(x => x.ParentId == item.Id);
+                            if (childItems.Any())
+                            {
+                            await RenderOptions(childItems, selectedId, level + 1, item.GLCode);
+                            }
+                            }
+                            await Task.CompletedTask;
+                            }
+                            }
+
+                            <select id="GLCodeId" class="form-control GLCodeId" name="GLCodeId">
+                            <option value="">-- Select --</option>
+                            @{
+                            var rootItems = Model.ListOfGlCode.Where(x => x.ParentId == null);
+                            await RenderOptions(rootItems, Model.GLCodeId);
+                            }
+                            </select>
+                            </div>
+
+                            </div>
+                            </div>
+                            </div> *@
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            @Html.CheckBoxFor(p => p.IsSubCategory)
+                                            <label for="IsSubCategory">Make this as Sub Category</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-10 col-xl-8" id="parentCategoryContainer" style="display:none;">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Parent Category</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @functions {
+                                                async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null)
+                                                {
+                                                    foreach (var item in categories)
+                                                    {
+                                                        // Indentation for each level using non-breaking spaces
+                                                        string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                        string currentParentLabel = parentName == null ? /* item.CategoryName */ string.Empty : $"Sub of {parentName}";
+                                                        //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                        // Render the option element with data attributes for self and parent labels
+                                                        <text>
+                                                            @if (Convert.ToString(Model.ParentCategoryId).ToLower() == Convert.ToString(item.Id))
+                                                            {
+                                                                <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                                    @Html.Raw(indent)@item.CategoryName
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                                    @Html.Raw(indent)@item.CategoryName
+                                                                </option>
+                                                            }
+                                                        </text>
+
+                                                        // Recursively render child items
+                                                        var childItems = Model.ListOfCategory.Where(x => x.ParentId == item.Id);
+                                                        if (childItems.Any())
+                                                        {
+                                                            await RenderOptions(childItems, selectedId, level + 1, item.CategoryName);
+                                                        }
+                                                    }
+                                                    await Task.CompletedTask;
+                                                }
+                                            }
+
+                                            <select id="ParentCategoryId" class="form-control ParentCategoryId" name="ParentCategoryId">
+                                                <option value="">-- Select --</option>
+                                                @{
+                                                        var rootItemscat = Model.ListOfCategory.Where(x => x.ParentId == null);
+                                                        await RenderOptions(rootItemscat, Model.ParentCategoryId);
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description</label>
+                                            @Html.TextAreaFor(m => m.CategoryDescription, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                @if (isListLocation.ToString() == "No")
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ItemCategory/Index'">Cancel</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Purchases/Index'">Cancel</button>
+                }
+                <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+            </div>
+        </div>
+    }
+</div>
+<script type="text/javascript">
+    const existingCategories = @Html.Raw(JsonConvert.SerializeObject(Model.ListOfCategory.Select(x => new {
+        name = x.CategoryName,
+        parentId = x.ParentId,
+        isDeleted = false // Only active categories are passed; if needed, update from model
+    })));
+</script>
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/ItemCategory.js")" asp-append-version="true"></script>
+}
+
+

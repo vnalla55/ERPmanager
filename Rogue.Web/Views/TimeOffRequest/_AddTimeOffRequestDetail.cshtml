@@ -1,0 +1,40 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.TimeOffRequestDetailViewModel
+<tr class="tr-data">
+    @using (Html.BeginCollectionItem("TimeOffRequestDetailViewModels"))
+    {
+        <td style="width:25%">
+            @Model.TimeOfDay.ToString("MM/dd/yyyy")
+        </td>
+        <td style="width:25%">
+            <div class="input-group StarttimePicker">
+                @Html.TextBoxFor(p => p.StartTime, "", new { @class = "form-control txtStartTime", @type = "text", @autocomplete = "off" })
+                <div class="input-group-prepend">
+                    <a class="input-group-text"><i class="far fa-clock-o"></i></a>
+                </div>
+            </div>
+        </td>
+        <td style="width:25%">
+            <div class="input-group EndtimePicker">
+            @Html.TextBoxFor(p => p.EndTime, "", new { @class = "form-control txtEndTime", @type = "text", @autocomplete = "off" })
+            <div class="input-group-prepend">
+                <a  class="input-group-text"><i class="far fa-clock-o"></i></a>
+            </div>
+        </div>
+            
+        </td>
+        <td style="width:25%">
+            <span class="txtSubTotal">@Model.GetSubTotal</span>
+            <input type="hidden" class="subTotalHour" value="@Model.SubTotal.Hours">
+            <input type="hidden" class="subTotalMinute" value="@Model.SubTotal.Minutes">
+        </td>
+        @Html.HiddenFor(p => p.Id)
+        @Html.HiddenFor(p => p.TimeOfDay)
+        @Html.HiddenFor(p => p.StartTime)
+        @Html.HiddenFor(p => p.EndTime)
+        @Html.HiddenFor(p => p.SubTotal)
+    }
+</tr>
+
+
+

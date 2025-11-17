@@ -1,0 +1,183 @@
+﻿@{
+    ViewData["Title"] = "Solo Manager | PO Billing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">PO Billing</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                        <a class="ml-1 roundbtn" href="@Url.Action("PurchaseOrderList","PurchaseOrder")" title="Back"><i class="fas fa-arrow-left"></i></a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1">Filter 1</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0">
+                                <label for="exampleInputEmail1">Filter 2</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="submit" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-style text-nowrap mbp0">
+                        <thead>
+                            <tr>
+                                <th class="text-center"><input type="checkbox" class="" id="customCheck1"></th>
+                                <th>PO#</th>
+                                <th>Billable</th>
+                                <th>Billed</th>
+                                <th>Invoice Status</th>
+                                <th>Vendor</th>
+                                <th>Supervisor</th>
+                                <th>Order By</th>
+                                <th>Cost to Vendor</th>
+                                <th>Total Price </th>
+                                <th>Job Ticket #</th>
+                                <th>Combined Invoice Cost</th>
+                                <th>Invoice Date</th>
+                                <th>Invoice #</th>
+                                <th>Invoice Cost</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-center"><input type="checkbox" class="" id="customCheck1"></td>
+                                <td>12-12-2020</td>
+                                <td><a href="@Url.Action("PurchaseOrderList","PurchaseOrder")">PO1</a></td>
+                                <td>Yes</td>
+                                <td><span class="badge badge-warning">Pending</span></td>
+                                <td>Home Depot</td>
+                                <td>Bob Gonzales</td>
+                                <td>Bob Gonzales</td>
+                                <td>$ 500,000</td>
+                                <td>$ 00</td>
+                                <td><a href="#">15522</a> </td>
+                                <td>$ 00</td>
+                                <td>12-12-2020</td>
+                                <td>I1001</td>
+                                <td>$ 00</td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("PurchaseOrderList","PurchaseOrder")" class="grid-icon"><i class="far fa-edit"></i></a>
+                                    <a href="#" class="grid-icon"><i class="far fa-eye"></i></a>
+                                    <a href="#" class="grid-icon text-success"><i class="fas fa-check"></i></a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><input type="checkbox" class="" id="customCheck1"></td>
+                                <td>12-12-2020</td>
+                                <td><a href="@Url.Action("PurchaseOrderList","PurchaseOrder")">PO2</a></td>
+                                <td>No</td>
+                                <td><span class="badge badge-success">Paid</span></td>
+                                <td>Home Depot</td>
+                                <td>Bob Gonzales</td>
+                                <td>Bob Gonzales</td>
+                                <td>$ 600,000</td>
+                                <td>$ 00</td>
+                                <td><a href="#">15523</a> </td>
+                                <td>$ 00</td>
+                                <td>12-12-2020</td>
+                                <td>I1002</td>
+                                <td>$ 00</td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("PurchaseOrderList","PurchaseOrder")" class="grid-icon"><i class="far fa-edit"></i></a>
+                                    <a href="#" class="grid-icon"><i class="far fa-eye"></i></a>
+                                    <a href="#" class="grid-icon text-success"><i class="fas fa-check"></i></a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><input type="checkbox" class="" id="customCheck1"></td>
+                                <td>12-12-2020</td>
+                                <td><a href="@Url.Action("PurchaseOrderList","PurchaseOrder")">PO3</a></td>
+                                <td>No</td>
+                                <td><span class="badge badge-success">Paid</span></td>
+                                <td>Home Depot</td>
+                                <td>Bob Gonzales</td>
+                                <td>Bob Gonzales</td>
+                                <td>$ 700,000</td>
+                                <td>$ 00</td>
+                                <td><a href="#">15524</a> </td>
+                                <td>$ 00</td>
+                                <td>12-12-2020</td>
+                                <td>I1003</td>
+                                <td>$ 00</td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("PurchaseOrderList","PurchaseOrder")" class="grid-icon"><i class="far fa-edit"></i></a>
+                                    <a href="#" class="grid-icon"><i class="far fa-eye"></i></a>
+                                    <a href="#" class="grid-icon text-success"><i class="fas fa-check"></i></a>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script>
+		$(document).ready(function() {
+			$(".filter").click(function() {
+				$(this).toggleClass("active");
+			});
+
+		});
+$(function () {
+  $('[data-toggle="tooltip"]').tooltip()
+})
+
+		$(function() {
+			$('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'MM/DD/YYYY'
+			});
+		});
+
+    </script>
+
+}
+

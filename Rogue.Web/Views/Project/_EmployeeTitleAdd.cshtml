@@ -1,0 +1,16 @@
+﻿@*@model IEnumerable<Rogue.Common.Models.ProjectEmployeeMappingViewModel>
+    <div class="col-sm-4 col-md-4 col-lg-4">
+    <div class="row">
+    <B>@ViewBag.EmployeTitle</B>
+    </div>
+    @foreach (var item in Model)
+    {
+    @Html.Partial("_EmployeeTitle",item)
+    }
+    </div>*@
+
+@model IEnumerable<Rogue.Common.Models.ProjectEmployeeMappingViewModel>
+@foreach (var item in Model)
+{
+    @Html.Partial("_EmpTitle",item)
+}

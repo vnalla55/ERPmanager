@@ -1,0 +1,225 @@
+﻿@model Rogue.Common.Models.CompanyViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Company Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .upload-logo {
+        margin-top: 15px;
+    }
+
+        .upload-logo .input-file {
+            position: relative;
+            display: inline-block;
+            margin: 0px;
+            padding: 0px;
+        }
+
+            .upload-logo .remove-file,
+            .upload-logo .input-file span {
+                position: relative;
+                display: inline-block;
+                margin: 0 0 0px;
+                padding: 0 20px;
+                min-width: 100px;
+                font-size: 14px;
+                vertical-align: middle;
+                color: rgb(255 255 255);
+                text-align: center;
+                border-radius: 4px;
+                background-color: #419152;
+                line-height: 35px;
+                box-sizing: border-box;
+                border: none;
+                cursor: pointer;
+                outline: none;
+                text-decoration: none;
+                transition: background-color 0.2s;
+            }
+
+            .upload-logo .input-file input[type=file] {
+                position: absolute;
+                z-index: -1;
+                opacity: 0;
+                display: block;
+                width: 0;
+                height: 0;
+            }
+            /* Hover/Active */
+            .upload-logo .remove-file:hover,
+            .upload-logo .input-file:hover span {
+                background-color: #59be6e;
+            }
+
+    .imgrounded {
+        width: 225px;
+        height: 225px;
+        overflow: hidden;
+        border-radius: 50%;
+        border: solid 1px #eee;
+        position: relative;
+        text-align: center;
+        line-height: 225px;
+        margin: 0 auto 5px;
+    }
+
+        .imgrounded img {
+            position: inherit;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: auto;
+            width: 100%;
+            max-width: 200px;
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+            padding: 10px;
+        }
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                Company Profile
+                            </h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href=@Url.Action("Index","HR") title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @using (Html.BeginForm("SaveOrUpdate", "CompanyProfile", FormMethod.Post, new { @id = "formCompanyProfile", enctype = "multipart/form-data" }))
+        {
+            <div class="row mt-3 mb-2">
+                <div class="col-md-12">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <div class="p-3">
+                                    <div class="row gutter-20 justify-content-center">
+                                        @Html.HiddenFor(p => p.CompanyId)
+                                        <div class="col-sm-12 col-md-12">
+                                            <div class="form-group position-relative text-center">
+                                                <div class="row gutter-20 justify-content-center">
+                                                    <div class="col-sm-12 col-md-3">
+                                                        <div class="imgrounded"><img src="@Model.LogoImageUrl" class="img-fluid logodelete" id="logooutput" /></div>
+                                                        @Html.HiddenFor(p => p.LogoImageUrl)
+                                                        <strong>Logo dimension:</strong>&nbsp;<span>220 x 54 pixels</span>
+                                                    </div>
+                                                </div>
+                                                <div class="upload-logo">
+                                                    <label class="input-file">
+                                                        <input type="file" name="logofile" id="logofile" accept="image/*" onchange="loadFile(event)">
+                                                        <span>Add Logo</span>
+                                                    </label>
+                                                    <button type="button" class="ml-2 btn btn-danger removelogo">Delete Logo</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-12 col-md-12">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Company Name <samp class="text-danger">*</samp></label>
+                                                <div class="form-group">
+                                                    @Html.TextBoxFor(m => m.CompanyName, "", new { @class = "form-control", @maxlength = "150" })
+                                                    @Html.ValidationMessageFor(a => a.CompanyName, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Address <samp class="text-danger">*</samp></label>
+                                                @Html.TextBoxFor(p => p.Address, "", new { @class = "form-control", @maxlength = "250" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-6">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Email <samp class="text-danger">*</samp></label>
+                                                @Html.TextBoxFor(p => p.Email, "", new { @class = "form-control", @maxlength = "50" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 col-md-6">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.PhoneNo, "Phone Number")
+                                                @*@Html.TextBoxFor(p => p.PhoneNo, "", new { @class = "form-control", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "20" })*@
+                                                @Html.TextBoxFor(p => p.PhoneNo, "", new { @class = "form-control"/*,@pattern=@"^(\d{3}|\(\d{3}\))[\s\-]?\d{3}[\s\-]?\d{4}$"*/, @maxlength = "10", @onkeypress = "return /[0-9]/i.test(event.key)" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 col-md-6">
+                                            <div class="form-group position-relative">
+                                                <label for="">State</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListofStates, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-6">
+                                            <div class="form-group position-relative">
+                                                <label for="">County</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.CountryId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.CountryId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-6">
+                                            <div class="form-group position-relative">
+                                                <label for="">City</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.CityId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-6">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.ZipCode, "Zip Code")
+                                                @*@Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "15" })*@
+                                                @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control",/* @pattern="^[0-9]{5}(?:-[0-9]{4})?$",*/ @maxlength = "10" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-6">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.Industry, "Industry")
+                                                @Html.TextBoxFor(p => p.Industry, "", new { @class = "form-control", @maxlength = "255" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-6">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.Website, "Website")
+                                                @Html.TextBoxFor(p => p.Website, "", new { @class = "form-control", @maxlength = "100" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 mt-3 text-right">
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/HR'">Back</button>
+                    <button type="submit" class="ml-2 btn btn-danger">Save</button>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts
+{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/companyprofile.js")" asp-append-version="true"></script>
+}

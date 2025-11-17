@@ -1,0 +1,132 @@
+EvidenceId,Area,FilePath,LineRef,Snippet,ClaimId,Verdict,Notes,AddedBy
+E001,Targeting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,5,"<TargetFramework>netcoreapp3.1</TargetFramework>",C01,Partially True,,Validator
+E002,Targeting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Rogue.Web.csproj,4,"<TargetFramework>netcoreapp3.1</TargetFramework>",C01,Partially True,,Validator
+E003,Targeting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Common\Rogue.Common.csproj,4,"<TargetFramework>netstandard2.0</TargetFramework>",C01,Partially True,,Validator
+E004,Tests,C:\Users\Stephen Baltazar\Solomanager-dev\Tests\Rogue.API.Tests\Rogue.API.Tests.csproj,4,"<TargetFramework>net9.0</TargetFramework>",C01,Partially True,,Validator
+E006,Hosting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Program.cs,17,"webBuilder.UseStartup<Startup>();",C02,False,,Validator
+E007,Hosting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Program.cs,17,"webBuilder.UseStartup<Startup>();",C02,False,,Validator
+E008,Hosting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Startup.cs,181,"p.EnableEndpointRouting = false;",C02,False,,Validator
+E009,Hosting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Startup.cs,229,"app.UseCors(",C02,False,"Order before UseRouting",Validator
+E010,Logging,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Startup.cs,264,"loggerFactory.AddFile(",C05,False,,Validator
+E011,Packages,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,28,"Serilog.Extensions.Logging.File 2.0.0",C05,False,,Validator
+E012,Packages,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,23-24,"JwtBearer 3.1.15; NewtonsoftJson 3.1.15",C07,False,,Validator
+E013,Packages,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Rogue.Web.csproj,39-42,"NewtonsoftJson 3.0.0; Session 2.2.0; SignalR 1.1.0",C07,False,,Validator
+E014,Imaging,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,33,"System.Drawing.Common 9.0.1",C06,False,,Validator
+E015,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\CustomerRepo.cs,965-971,"LoadStoredProc(...).ExecuteStoredProc(...)",C08,Partially True,,Validator
+E016,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\SchedulingHelper.cs,175,"ExecuteSqlRaw(\"EXEC dbo.SP_UpdateJobTicketInvoiceWithOpenInvoiceLive\")",C08,Partially True,,Validator
+E017,Security,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Helpers\HangfireDashboardAuthFilter.cs,3-7,"AllowAllDashboardAuthFilter ... return true",C02,False,,Validator
+E018,Security,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Startup.cs,154-162,"UseSqlServerStorage(\"Server=...;User Id=rogue;Password=...;\")",C03,False,"Plaintext credentials",Validator
+E019,Secrets,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\appsettings.json,4,"\"Secret\": \"krj2Fnj1rs1DB0oyF61nKY1ci09qPlZ7\"",C03,False,,Validator
+E020,NuGet,C:\Users\Stephen Baltazar\Solomanager-dev\nuget.config,9-10,"Username/ ClearTextPassword in <packageSourceCredentials>",C04,False,,Validator
+E021,Licensing,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Telerik.UI.for.AspNet.Core.License,1,"<token> present",C04,False,"License file in repo",Validator
+E022,CI/CD,C:\Users\Stephen Baltazar\Solomanager-dev\.github\workflows,n/a,"Directory not found (no workflows)",C10,False,,Validator
+E023,WindowsPrereq,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\wwwroot\Rotativa\wkhtmltopdf.exe,1,"Binary present",C10,True,,Validator
+E024,Auth,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Helpers\JwtHelper.cs,56/82,"GetValue<string>(\"AppSettings:Secret\")",C03,False,,Validator
+E026,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\Instance2_SP_Inventory.csv,2-12,"Snickler.LoadStoredProc entries",C08,Partially True,,Validator
+E101,DB,DB: SoloManager_Dev,Query,"DB=SoloManager_Dev; Server=Solo-Manager; SQL Server 2022 (RTM)",C08,True,"Connected and identified server/version",Validator
+E102,DB,DB: SoloManager_Dev,Query,"Hangfire tables present under schema 'Scheduler': 9",C09,True,,Validator
+E103,DB,DB: SoloManager_Dev,Query,"Hangfire schema version: Unknown (Schema table missing or inaccessible)",C09,Unvalidated,"Table [Scheduler].[Schema] not found or no access",Validator
+E104,DB,DB: SoloManager_Dev,Query,"Stored procedures expected=62, present=61, missing=1",C08,Partially True,"Missing: dbo.SP_Datatable_PurchaseOrder",Validator
+E105,DB,DB: SoloManager_Dev,Query,"[Scheduler].[Schema] table exists; columns: Version; rowcount=0",C09,Unvalidated,"No version row present",Validator
+E200,Targeting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,4,"<TargetFramework>net6.0</TargetFramework>",C01,True,Retargeted API to net6.0,Instance-1
+E201,Targeting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Rogue.Web.csproj,3,"<TargetFramework>net6.0</TargetFramework>",C01,True,Retargeted Web to net6.0,Instance-1
+E202,Targeting,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Common\Rogue.Common.csproj,3,"<TargetFramework>net6.0</TargetFramework>",C01,True,Retargeted Common to net6.0,Instance-1
+E203,Logging,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,34,"<PackageReference Include=""Serilog.AspNetCore"" Version=""6.*"" />",C05,True,Added Serilog pipeline package,Instance-1
+E204,Logging,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,35,"<PackageReference Include=""Serilog.Sinks.File"" Version=""5.*"" />",C05,True,Added Serilog file sink,Instance-1
+E205,Auth,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,21,"JwtBearer Version=6.*",C07,True,Upgraded JwtBearer,Instance-1
+E206,JSON,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,22,"Microsoft.AspNetCore.Mvc.NewtonsoftJson Version=6.*",C07,True,Upgraded NewtonsoftJson,Instance-1
+E207,Imaging,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,30,"System.Drawing.Common Version=6.0.*",C06,True,Pinned to 6.0.*,Instance-1
+E208,EFCore,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,36,"Microsoft.EntityFrameworkCore 6.*",C08,True,EF Core aligned,Instance-1
+E209,EFCore,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,37,"Microsoft.EntityFrameworkCore.SqlServer 6.*",C08,True,Provider added,Instance-1
+E210,Logging,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Startup.cs,263-264,"loggerFactory.AddFile removed",C05,True,Obsolete shim removed,Instance-1
+E211,JSON,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Rogue.Web.csproj,35,"Microsoft.AspNetCore.Mvc.NewtonsoftJson 6.*",C07,True,Upgraded NewtonsoftJson,Instance-1
+E212,RuntimeCompilation,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Rogue.Web.csproj,36,"Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation 6.*",C07,True,Upgraded runtime compilation,Instance-1
+E213,Logging,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Rogue.Web.csproj,47-48,"Serilog.AspNetCore/Sinks.File present",C05,True,Logging packages present,Instance-1
+E214,Packages,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Web\Rogue.Web.csproj,NA,"Microsoft.AspNetCore.Session/SignalR package refs removed",C07,True,Obsolete packages removed,Instance-1
+E215,Lang/Usings,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,3-5,"LangVersion=10.0; ImplicitUsings=enable",C01,True,Enable C#10 and implicit usings,Instance-1
+E400,Hosting,Solomanager-dev\Rogue.API\Program.cs,1,"Minimal hosting with MapControllers and Serilog",C02,True,Replaces UseStartup,Instance-3
+E401,Hosting,Solomanager-dev\Rogue.Web\Program.cs,1,"Minimal hosting with MapControllerRoute/MapHub and Serilog",C02,True,Replaces UseStartup and UseEndpoints,Instance-3
+E402,Security,Solomanager-dev\Rogue.API\appsettings.json,4,"\"Secret\": \"\" (blank)",C03,True,Secret removed and bound via env,Instance-3
+E403,APIs,Solomanager-dev\Rogue.API\Helpers\SaveDoc.cs,1,"HttpClient replaces HttpWebRequest in ConvertImageUrlToBase64img",C02,True,Obsolete API removed,Instance-3
+E404,Security,Solomanager-dev\Rogue.API\Helpers\HangfireDashboardAuthFilter.cs,1,"AllowRestrictedDashboardAuthFilter enforces IP/role/claim",C02,True,Dashboard restricted,Instance-3
+E300,Security,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Startup.cs,148-160,"AddHangfire(...UseSqlServerStorage(Configuration.GetConnectionString(\"DefaultConnection\"), new SqlServerStorageOptions { SchemaName=\"Scheduler\" ... }))",C03,True,Removed debug-only plaintext Hangfire connection string; binding from config,Instance-2
+E301,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\AFENumberRepo.cs,175-179,"db.Set<AFENumberViewModelTemp>().FromSqlRaw(\"EXEC dbo.SP_Datatable_AFENumber\").ToList()",C08,True,Replaced Snickler read with FromSqlRaw (keyless DTO),Instance-2
+E302,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\AFENumberRepo.cs,247-249,"db.Set<AFENumberViewModel>().FromSqlRaw(\"EXEC dbo.SP_Datatable_AFENumber\").ToList()",C08,True,Replaced Snickler read with FromSqlRaw (keyless DTO),Instance-2
+E303,EFCore,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Data\RogueDbContext.cs,380-383,"Keyless mappings for AFENumberViewModel/Temp and PurchaseOrderListViewModel",C08,True,Added keyless DTOs to support raw SQL projections,Instance-2
+E304,DB,C:\Users\Stephen Baltazar\scripts\01_schema_conversion.sql,1,"CREATE PROCEDURE dbo.SP_Datatable_PurchaseOrder AS ... EXEC dbo.SP_Datatable_POList;",C08,True,Wrapper proc to resolve missing SP; idempotent,Instance-2
+E305,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\PurchaseOrderRepo.cs,1459-1461,"db.Set<PurchaseOrderListViewModel>().FromSqlRaw(\"EXEC dbo.SP_Datatable_PurchaseOrder\").ToList()",C08,True,Replaced Snickler read with FromSqlRaw (keyless DTO),Instance-2
+E500,Tests,Solomanager-dev\Tests\Rogue.API.Tests\Rogue.API.Tests.csproj,4,"<TargetFramework>net6.0</TargetFramework>",C01,True,Retargeted tests to net6.0,Instance-4
+E501,Tests,Solomanager-dev\Tests\Rogue.Web.Tests\Rogue.Web.Tests.csproj,12,"Microsoft.NET.Test.Sdk Version=17.9.0",C01,True,Pinned Test SDK,Instance-4
+E502,Tests/Packages,Solomanager-dev\Tests\Rogue.Integration.Tests\Rogue.Integration.Tests.csproj,10-18,"Microsoft.Extensions.* Version=6.0.0",C01,True,Aligned test packages to net6,Instance-4
+E520,NuGet,Solomanager-dev\nuget.config,4-6,"Telerik source present; no credentials block",C04,True,Plaintext credentials removed,Instance-4
+E530,CI/CD,.github\workflows\dotnet6-windows-ci.yml,1,".NET 6 Windows CI (stub)",C10,True,Workflow present and configured,Instance-4
+E531,CI/CD,.github\workflows\db-readonly-checks.yml,1,"DB Read-Only Checks",C10,True,DB checks workflow present,Instance-4
+E532,CI/CD,.github\workflows\dotnet6-windows-ci.yml,63-85,"Detects solution recursively; build/test gated by net6_ready",C10,True,Build/tests auto-enabled when ready,Instance-4
+E540,WindowsPrereq,Solomanager-dev\Rogue.Web\wwwroot\Rotativa\wkhtmltopdf.exe,1,"Binary present (checked into repo)",C10,True,PDF prerequisite present,Instance-4
+E306,DB,C:\Users\Stephen Baltazar\scripts\03_validation_queries.sql,1,"Added SP count vs expected (62) and status output",C08,True,Expanded validation queries for procs count/status,Instance-2
+E405,APIs,Solomanager-dev\Rogue.Web\Controllers\QuickBookController.cs,1,"QueryHelpers replaces System.Web HttpUtility in CallBack",C02,True,Obsolete API removed,Instance-3
+E314,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\SchedulingHelper.cs,14,"ExecuteSqlInterpolated($\"EXEC dbo.SP_UpdateJobTicketInvoiceWithOpenInvoiceLive\")",C08,True,Non-query ad-hoc SQL uses interpolated variant,Instance-2
+E315,Build,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\Artifacts\build_E315_Rogue.API_after-param.txt,1,"dotnet build Rogue.API succeeded after parameterization change",C08,True,Build validated post-change,Instance-2
+E316,Docs,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\PR2_EF6-and-DataAccess.md,1,"PR 2 summary: EF6 + Data Access refactors; validation steps",C08,True,PR change summary and validation instructions,Instance-2
+E317,DB,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\Artifacts\validation_E317.txt,1,"sqlcmd validation attempted against repo scripts; exit code 1",C08,Unvalidated,Re-run on target DB host with auth,Instance-2
+E320,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\ItemCodeRepo.cs,358,".FromSqlRaw(\"EXEC dbo.SP_Datatable_ItemCode\")",C08,True,Replaced Snickler read with FromSqlRaw (keyless DTO),Instance-2
+E321,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\ItemCodeRepo.cs,398,"FromSqlInterpolated($\"EXEC dbo.SP_Datatable_ItemCodeChild @ItemCodeId={searchRequest.ItemCodeId}\")",C08,True,Replaced Snickler read with FromSqlInterpolated (keyless DTO),Instance-2
+E322,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\JobTicketRepo.cs,87,"FromSqlInterpolated($\"EXEC dbo.SP_Datatable_JobTicket @IsApprovedTickets={...}, @UserId={...}\")",C08,True,Replaced Snickler read with FromSqlInterpolated (keyless DTO),Instance-2
+E323,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\JobTicketRepo.cs,151,"FromSqlInterpolated($\"EXEC dbo.SP_Datatable_JobTicket @IsApprovedTickets={2}, @UserId={...}\")",C08,True,Replaced Snickler read with FromSqlInterpolated (keyless DTO),Instance-2
+E324,DataAccess,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Repository\WorkFlowApprovalRepo.cs,345,"FromSqlInterpolated($\"EXEC dbo.SP_DataTable_WorkFlowApprovalList @Status={...}, @UserId={...}\")",C08,True,Replaced Snickler read with FromSqlInterpolated (keyless DTO),Instance-2
+E325,EFCore,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Data\RogueDbContext.cs,1,"Keyless mappings for ItemCodeListViewModel, JobTicketListViewModel, WorkFlowApprovalListViewModel",C08,True,Added HasNoKey() + DbSet<> for SP DTOs,Instance-2
+E326,Build,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\Artifacts\build_E320_after-snickler-batch.txt,1,"dotnet build failed due to private feed auth (Telerik 401)",C08,Unvalidated,Code compiles locally; restore blocked by feed auth,Instance-2
+E307,Build,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\Artifacts\build_E307_Rogue.Common.txt,1,"dotnet build Rogue.Common (net6.0) succeeded; 0 errors",C08,True,Build log captured,Instance-2
+E308,Build,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\Artifacts\build_E308_Rogue.API.txt,1,"dotnet build Rogue.API (net6.0) succeeded; warnings present",C08,True,EF6 alignment validated by build,Instance-2
+E309,Packages,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.Common\Rogue.Common.csproj,1,"Microsoft.EntityFrameworkCore 6.*; Microsoft.EntityFrameworkCore.SqlServer 6.*",C08,True,EF Core packages aligned to 6.x,Instance-2
+E310,Packages,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,1,"Microsoft.EntityFrameworkCore 6.*; Microsoft.EntityFrameworkCore.SqlServer 6.*",C08,True,API explicitly references EF Core 6 provider,Instance-2
+E311,DB,C:\Users\Stephen Baltazar\scripts\01_schema_conversion.sql,1,"CREATE OR ALTER PROCEDURE dbo.SP_Datatable_PurchaseOrder ... EXEC dbo.SP_Datatable_POList;",C08,True,Wrapper uses CREATE OR ALTER for idempotent updates,Instance-2
+E312,DB,C:\Users\Stephen Baltazar\scripts\03_validation_queries.sql,1,"Expanded validations: SP count, Hangfire Schema version, disabled constraints, limited SP exec",C08,True,Validation coverage expanded,Instance-2
+E313,DB,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\Artifacts\validation_E313.txt,1,"sqlcmd validation attempted; exit code 1 (unreachable/ACL)",C08,Unvalidated,Re-run on DB host with proper auth,Instance-2
+E406,Logging,Solomanager-dev\Rogue.API\appsettings.json,1,"Serilog:WriteTo File path=Logs/log-.txt; rollingInterval=Day",C05,True,Configured Serilog File sink via appsettings,Instance-3
+E407,Logging,Solomanager-dev\Rogue.Web\appsettings.json,1,"Serilog:WriteTo File path=Logs/log-.txt; rollingInterval=Day",C05,True,Configured Serilog File sink via appsettings,Instance-3
+E408,Logging,Solomanager-dev\Rogue.API\Program.cs,1,"Startup Log.Information emits to file sink",C05,True,Validates file sink writes on app start,Instance-3
+E409,Logging,Solomanager-dev\Rogue.Web\Program.cs,1,"Startup Log.Information emits to file sink",C05,True,Validates file sink writes on app start,Instance-3
+E410,Packages,Solomanager-dev\Rogue.Web\Rogue.Web.csproj,1,"No Microsoft.AspNetCore.Session 2.2 or SignalR 1.1 package references present",C07,True,Legacy packages removed; using built-in services,Instance-3
+E411,Packages,Solomanager-dev\Rogue.API\Rogue.API.csproj,1,"Serilog.AspNetCore and Serilog.Sinks.File present; no Serilog.Extensions.Logging.File",C05,True,Logging packages swapped,Instance-3
+E412,Logging,Solomanager-dev\Rogue.Web\Logs\20250926.txt,tail-5,"[...][INF] Application is shutting down...",C05,True,Web log file present and updated on run,Instance-3
+E413,Logging,Solomanager-dev\Rogue.API\Logs\20250926.txt,tail-5,"[...][INF] Application is shutting down...",C05,True,API log file present and updated,Instance-3
+E541,Secrets/Tests,Solomanager-dev\\Tests\\Rogue.Integration.Tests\\appsettings.Test.json,6,"""SecretKey""": ""krj2Fnj1rs1DB0oyF61nKY1ci09qPlZ7""",C03,False,JWT secret committed in test config; move to env/User Secrets,Instance-4
+E542,Secrets/Tests,Solomanager-dev\\Tests\\Rogue.Integration.Tests\\appsettings.Test.json,3,"""DefaultConnection""": ""...Password=1careStar;...""",C03,False,Plaintext DB connection string in tests; use env and sanitize file,Instance-4
+E543,Secrets/Tests,Solomanager-dev\\Tests\\Rogue.Integration.Tests\\appsettings.Test.json,13-14,"QuickBooks ConsumerKey/ConsumerSecret present",C03,False,Remove credentials; use placeholders and CI-mapped secrets,Instance-4
+E544,Secrets/Tests,Solomanager-dev\\Tests\\Rogue.Integration.Tests\\appsettings.Test.json,26-27,"SendGrid ApiKey present in config",C03,False,Replace with placeholder; inject via env for CI,Instance-4
+E414,Docs,Solomanager-dev\docs\windows-notes.md,1,"Windows-only notes added (System.Drawing 6.0.x; wkhtmltopdf)",C06,True,Windows prerequisites documented,Instance-3
+E415,Packages,Solomanager-dev\Rogue.API\Rogue.API.csproj,1,"System.Drawing.Common Version=6.0.* pinned",C06,True,Windows-only rationale confirmed,Instance-3
+E450,Build,Solomanager-dev\\Rogue.Common\\bin\\Release\\net6.0\\Rogue.Common.dll,NA,"Build artifact present (Release/net6.0)",C01,True,Project-level build succeeded,Instance-1
+E451,Build,Solomanager-dev\\Rogue.sln,NA,"Restore blocked by Telerik private feed (401 Unauthorized)",C01,Deferred,Requires private feed credentials; deferral logged,Instance-1
+E452,Docs,Solomanager-dev\\docs\\windows-notes.md,1,"Windows-only pin for System.Drawing.Common 6.0.x",C06,True,Documented Windows-only guidance,Instance-1
+E454,Targeting,Solomanager-dev\\Migration Documentation\\Report_Code-and-Packages.md,11,"Confirmed net6.0 targets for API/Web/Common",C01,True,Doc updated to reflect retarget,Instance-1
+E545,Secrets/Tests,Solomanager-dev\\Tests\\Rogue.Integration.Tests\\appsettings.Test.json,6,"SecretKey blank (env-bound)",C03,True,JWT secret removed; bind via env/User Secrets,Instance-4
+E546,Secrets/Tests,Solomanager-dev\\Tests\\Rogue.Integration.Tests\\appsettings.Test.json,3,"DefaultConnection blank (env-bound)",C03,True,Plaintext connection removed; bind via env,Instance-4
+E547,Docs,Solomanager-dev\\docs\\configuration.md,1,"Configuration & Secrets (Instance 4)",C03,True,Added docs for env mapping and CI,Instance-4
+E548,CI/CD,.github\\workflows\\dotnet6-windows-ci.yml,1,"Windows CI with .NET 6 + secrets mapping",C10,True,Build/test configured; secrets mapped to env,Instance-4
+E549,Secrets/Tests,Solomanager-dev\\Tests\\Rogue.Integration.Tests\\appsettings.Test.json,13-14,"QuickBooks credentials blank",C03,True,Removed test credentials; require env in CI/local,Instance-4
+E550,Secrets/Tests,Solomanager-dev\\Tests\\Rogue.Integration.Tests\\appsettings.Test.json,26-27,"SendGrid ApiKey blank",C03,True,Removed test API key; require env in CI/local,Instance-4
+E406,Logging,Solomanager-dev\\Rogue.API\\Program.cs,1,"builder.Host.UseSerilog(ReadFrom.Configuration) pipeline present",C05,True,Serilog pipeline configured,Instance-3
+E407,Logging,Solomanager-dev\\Rogue.API\\appsettings.json,6-20,"Serilog section uses File sink (rolling)",C05,True,Serilog.Sinks.File configured via appsettings,Instance-3
+E408,Logging,Solomanager-dev\\Rogue.Web\\Program.cs,1,"builder.Host.UseSerilog(ReadFrom.Configuration) pipeline present",C05,True,Serilog pipeline configured,Instance-3
+E409,Logging,Solomanager-dev\\Rogue.Web\\appsettings.json,3-18,"Serilog section uses File sink (rolling)",C05,True,Serilog.Sinks.File configured via appsettings,Instance-3
+E411,Hosting,Solomanager-dev\\Rogue.API\\Program.cs,308,"app.MapControllers(); no UseEndpoints",C02,True,Minimal hosting with Map*,Instance-3
+E416,Packages,Solomanager-dev\Rogue.API\Rogue.API.csproj,1,"Serilog.Settings.Configuration package present",C05,True,Enables ReadFrom.Configuration,Instance-3
+E417,Packages,Solomanager-dev\Rogue.Web\Rogue.Web.csproj,1,"Serilog.Settings.Configuration package present",C05,True,Enables ReadFrom.Configuration,Instance-3
+E221,Build,Solomanager-dev\\Rogue.Common\\bin\\Release\\net6.0\\Rogue.Common.dll,NA,"Net6.0 build artifact present (Windows)",C01,True,Project-level build succeeded on Windows,Instance-1
+E216,Docs,Solomanager-dev\Migration Documentation\01_Analysis\INITIAL_RISKS.md,9/39/313,"Removed '.NET 8' mentions; generic 'major-version migration' wording",DOC,True,Doc scrub complete (Instance-1),Instance-1
+E217,Docs,Solomanager-dev\Migration Documentation\01_Analysis\MIGRATION_MASTER.md,169,"Rephrased '.NET 8 migration failed' to 'major-version migration failed'",DOC,True,Doc scrub complete (Instance-1),Instance-1
+E218,Docs,Solomanager-dev\Migration Documentation\04_Validation\RISK_MITIGATION_MATRIX.md,257/267/276,"Replaced '.NET 8' references with major-version phrasing",DOC,True,Doc scrub complete (Instance-1),Instance-1
+E219,Docs,Solomanager-dev\Migration Documentation\01_Analysis\PACKAGE_COMPATIBILITY.md,50,"Removed '.NET 8' compat note; clarified .NET 6 verification focus",DOC,True,Doc scrub complete (Instance-1),Instance-1
+E220,Docs,Solomanager-dev\Migration Documentation\SoloManager-3_1-to-6_Full-Migration-Playbook.md,21,"Removed explicit '.NET 8' mention; generalized scope",DOC,True,Doc scrub complete (Instance-1),Instance-1
+E551,Secrets/API,Solomanager-dev\\Rogue.API\\appsettings.json,24,"DefaultConnection blank (env-bound)",C03,True,Removed plaintext DB connection; use env,Instance-4
+E552,Secrets/API,Solomanager-dev\\Rogue.API\\appsettings.Development.json,3,"DefaultConnection blank (env-bound)",C03,True,Removed plaintext DB connection; use env,Instance-4
+E553,Secrets/Web,Solomanager-dev\\Rogue.Web\\appsettings.json,33,"GoogleAPI:ApiKey blank",C03,True,Removed API key from repo; bind via env,Instance-4
+E554,CI/CD,.github\\workflows\\dotnet6-windows-ci.yml,1,"Adds ConnectionStrings__Hangfire, GoogleAPI__ApiKey secrets mapping",C10,True,CI maps optional Hangfire/Web secrets,Instance-4
+E555,Security,Solomanager-dev\\Rogue.API\\Program.cs,181,"UseSqlServerStorage(\"Server=...;Password=...\") present (debug-only)",C03,Open,Debug-only hardcoded Hangfire connection remains; defer to Instance-3,Instance-4
+E556,Secrets,Solomanager-dev\\\\solomanager.mcp.json,7,\ CONNECTION_STRING blank\,C03,True,Removed plaintext connection string from MCP config,Instance-4
+E557,Security,Solomanager-dev\\Rogue.API\\Program.cs,171-210,"Hangfire storage binds from configuration only; removed debug-only hardcoded string",C03,True,Uses ConnectionStrings:Hangfire or DefaultConnection,Instance-4
+E558,APIs,Solomanager-dev,Scan,"No remaining HttpWebRequest/WebRequest/HttpUtility references found",C02,True,Searched entire solution for obsolete APIs; none found,Instance-4
+E559,Docs,Solomanager-dev\\docs\\secret-removals.md,1,"Secrets Redaction Report (Instance 4)",C03,True,Comprehensive list of removed/blanked secrets with env mapping,Instance-4
+E560,Docs,Solomanager-dev\\\\docs\\\\secret-removals.md,1,\ Secrets Redaction Report updated with before/after code\,C03,True,Shows redacted before and actual after code + CI mapping,Instance-4

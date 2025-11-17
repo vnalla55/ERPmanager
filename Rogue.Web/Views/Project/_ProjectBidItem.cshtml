@@ -1,0 +1,31 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ProjectBidItemListViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("projectBidItemListViewModels"))
+    {
+        <td>@Model.BidItemNo - @Model.BidItemName</td>
+        <td>@Model.BidItemQty</td>
+        <td></td>
+        <td>@Model.UnitPrice</td>
+        <td class="ruc">@Model.RawUnitCost</td>
+        <td class="price">@Model.TotalPrice</td>
+        <input type="hidden" id="hdnProId" value=@Model.ProjectId />
+        <input type="hidden" id="hdnBidClassId" value=@Model.BidClassId />
+        <input type="hidden" id="hdnBidItemId" value=@Model.BidItemId />
+        <td>
+            <a href="#" onclick="EditBidJob(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id)
+        @Html.HiddenFor(p => p.ProjectId)
+        @Html.HiddenFor(p => p.BidClassId)
+        @Html.HiddenFor(p => p.BidClassNo)
+        @Html.HiddenFor(p => p.BidClassName)
+        @Html.HiddenFor(p => p.BidItemId)
+        @Html.HiddenFor(p => p.BidItemNo)
+        @Html.HiddenFor(p => p.BidItemName)
+        @Html.HiddenFor(p => p.BidItemQty)
+        @Html.HiddenFor(p => p.UnitPrice)
+        @Html.HiddenFor(p => p.RawUnitCost)
+        @Html.HiddenFor(p => p.TotalPrice)
+    }
+</tr>

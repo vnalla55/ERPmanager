@@ -1,0 +1,206 @@
+﻿@model Rogue.Common.Models.VendorPODetailViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Purchase Order Details";
+    Layout = "~/Areas/Vendor/Views/Shared/_Layout.cshtml";
+    var backColor = Model.InvoiceApprovedStatus == 0 ? "" : Model.InvoiceApprovedStatus == 1 ? "#ffc107" : Model.InvoiceApprovedStatus == 2 ? "#28a745" : Model.InvoiceApprovedStatus == 3 ? "#dc3545" : "";
+}
+<style>
+    /*Internal Css*/
+    th {
+        background-color: lightgray;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <h1 class="font-size20 text-danger d-inline-block">Purchase Order Details</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @*Start Code Hear*@
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <div class="col-sm-6 text-sm-left">
+                <h4>PO Details</h4>
+            </div>
+            <div class="col-sm-6 text-sm-right">
+                <button class="btn btn-primary btn-dark" onclick="UploadInvoice(`@Model.PurchaseOrderId`, @Model.GrandTotal, `@Model.InvoiceAmount`, `@Model.InvoiceId`, `@Model.InvoiceNo`)">Upload Invoice</button>
+            </div>
+        </div>
+        <table class="table table-bordered mt-2">
+            <thead>
+                <tr>
+                    <th scope="col">PO#</th>
+                    <td scope="col">@Model.PurchaseOrderNo</td>
+                    <th scope="col">Request Date</th>
+                    <td scope="col">@Model.RequestDate.ToString("MM/dd/yyyy")</td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="col">Request By</th>
+                    <td scope="col">@Model.RequestName</td>
+                    <th scope="col">Payment Method</th>
+                    <td scope="col">@Model.PaymentMethodName</td>
+                </tr>
+                <tr>
+                    <th scope="col">Location / Unit</th>
+                    <td scope="col">@Model.LeaseLocationName</td>
+                    <th scope="col">Yard Location</th>
+                    <td scope="col">@Model.BranchLocationName</td>
+                </tr>
+                <tr>
+                    <th scope="col">Invoice #</th>
+                    <td scope="col">@Model.InvoiceNo</td>
+                    <th scope="col">Invoice Amount</th>
+                    <td scope="col">@Model.InvoiceAmount</td>
+                </tr>
+                <tr>
+                    <th scope="col">Invoice Status</th>
+                    <td style="background-color:@backColor;" scope="col">@Model.InvoiceApprovedStatusText</td>
+                    <th scope="col">Note</th>
+                    <td scope="col">@Model.Note</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="row">
+            <div class="col-sm-12 text-sm-left">
+                <h4>
+                    Items Details
+                </h4>
+            </div>
+        </div>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Unit Price ($)</th>
+                    <th scope="col">Total ($)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.VendorPOItemsDetailsViewModels)
+                {
+                    <tr>
+                        <td>@item.ItemDescription</td>
+                        <td>@item.Qty</td>
+                        <td>@item.UnitPrice</td>
+                        <td>@item.Total</td>
+                    </tr>
+                }
+
+                <tr>
+                    <th scope="col"></th>
+                    <th scope="col"></th>
+                    <th scope="col"></th>
+                    <th scope="col"></th>
+                </tr>
+
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td><b>SubTotal</b></td>
+                    <td>@Model.SubTotal</td>
+                </tr>
+
+                @foreach (var item in Model.PurchaseOrderTaxDetailRequests)
+                {
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td><b>@item.TaxName</b></td>
+                        <td>@item.TaxValue</td>
+                    </tr>
+                }
+
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td><h2>Grand Total</h2></td>
+                    <td><h2><b>@Model.GrandTotal</b></h2></td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="row">
+            <div class="col-sm-12 text-sm-center">
+                <button class="btn btn-primary btn-dark" onclick="location.href='/Vendor/PurchaseOrder/Index'">Okay</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="UploadINV" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Invoice</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="~/js/easyResponsiveTabs.js"></script>
+    <script>
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+                $name.text($tab.text());
+                $info.show();
+            }
+        });
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".chosen-select").chosen({
+                no_results_text: "Oops, nothing found!"
+            });
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            })
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+        function UploadInvoice(id, PoAmount, Amount, invId, invNo) {
+            if (invNo == "null") {
+                invNo = "";
+            }
+            if (Amount == "0")
+                Amount = PoAmount;
+            var _url = '/Vendor/PurchaseOrder/UploadInvoice';
+            $.ajax({
+                url: _url,
+                type: 'POST',
+                data: { id: id, amount: Amount, invoiceId: invId, invoiceNo: invNo },
+                success: function (result) {
+                    $("#UploadINV").modal('show');
+                    $("#UploadINV .modal-body").html(result);
+                },
+                error: function (jqXHR) {
+                },
+                complete: function (jqXHR, status) {
+                }
+            });
+        }
+    </script>
+}

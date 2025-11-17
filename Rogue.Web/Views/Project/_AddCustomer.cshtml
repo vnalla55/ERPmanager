@@ -1,0 +1,146 @@
+﻿@model Rogue.Common.Models.CustomerViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveCutomer", "Project", FormMethod.Post, new { @id = "formAddCust" }))
+{
+    
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.HiddenFor(p => p.CustomerId)
+                    @Html.LabelFor(p => p.CustomerName, "Name")
+                    <samp class="text-danger">*</samp>
+                    @Html.TextBoxFor(p => p.CustomerName, "", new { @class = "form-control", @maxlength = "200" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.Phone, "Phone")
+                    @Html.TextBoxFor(p => p.Phone, "", new { @class = "form-control", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "10" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.Email, "Email")
+                    @Html.TextBoxFor(p => p.Email, "", new { @class = "form-control", @maxlength = "100" })
+                </div>
+            </div>
+
+            <div class="col-sm-12">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Description / Note</label>
+                    @Html.TextAreaFor(m => m.Description, new { @rows = "2", @class = "form-control" })
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.Address, "Address")
+                    @Html.TextBoxFor(p => p.Address, "", new { @class = "form-control", @maxlength = "250" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="">State</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListofStates, "Value", "Text"), "-- Select --", new { @class = "form-control CStateId" })
+                        @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="">County</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.CountyId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control CCountyId" })
+                        @Html.ValidationMessageFor(a => a.CountyId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="">City</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control CCity" })
+                        @Html.ValidationMessageFor(a => a.CityId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.ZipCode, "Zip Code")
+                    @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control", @maxlength = "10" })
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Show UOM Time In Invoice</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark active">
+                                @Html.RadioButtonFor(model => model.IsShowUOMStartEndDateInInvoice, true) Yes
+                            </label>
+                            <label class="btn  btn-outline-dark">
+                                @Html.RadioButtonFor(model => model.IsShowUOMStartEndDateInInvoice, false) No
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-4">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Overtime Rate</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark active">
+                                @Html.RadioButtonFor(model => model.OvertimeRateEnabled, true) Yes
+                            </label>
+                            <label class="btn  btn-outline-dark">
+                                @Html.RadioButtonFor(model => model.OvertimeRateEnabled, false) No
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-1 col-md-2">
+                <div class="form-group position-relative">
+                    <label class="d-none d-sm-block">&nbsp;</label>
+                    @Html.TextBoxFor(p => p.OvertimeRate, "", new { @class = "form-control text-right", @type = "number", @step = "any" })
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-12">
+                <div class="form-group position-relative">
+                    <label for="">Customer Sales Tax Type</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.CustomerSalesTaxTypeId, new SelectList(ViewBag.CustomerSalesTaxTypeList, "Value", "Text"), "-- Select --", new { @class = "form-control CCustomerSalesTaxTypeId" })
+                        @Html.ValidationMessageFor(a => a.CustomerSalesTaxTypeId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            @{
+                var IsCustomeTax = Model.CustomerSalesTaxTypeId == 4 ? "" : "d-none";
+            }
+            <div class="col-sm-6 col-md-6 CdivddlCusTax @IsCustomeTax">
+                <div class="form-group position-relative">
+                    <label for="">Select Custom Tax Name</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.CustomTaxRatesId, new SelectList(Model.ListOfCustomTaxRates, "Value", "Text"), "-- Select --", new { @class = "form-control CCustomTaxRatesId" })
+                        @Html.ValidationMessageFor(a => a.CustomTaxRatesId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6 divCusTax @IsCustomeTax">
+                <div class="form-group position-relative">
+                    <label for="">&nbsp;</label>
+                    <label class="ClblCusTax mt-2">@Model.TaxPercentage %</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+        <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+    </div>
+}
+

@@ -1,0 +1,22 @@
+﻿@model IEnumerable<Rogue.Common.Models.VendorItemTaxDetailListViewModel>
+
+<h2>Item Name: @ViewBag.ItemName</h2>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">Tax Name</th>
+            <th scope="col">Tax Rate(%)</th>
+            <th scope="col">Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TaxName</td>
+                <td>@item.TaxRatePercentage</td>
+                <td>@item.ApprovedStatusText</td>
+            </tr>
+        }
+    </tbody>
+</table>

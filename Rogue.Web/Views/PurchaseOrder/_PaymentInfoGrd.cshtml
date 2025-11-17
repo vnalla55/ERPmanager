@@ -1,0 +1,43 @@
+﻿@using Kendo.Mvc.UI;
+
+<td>
+    @(Html.Kendo().Grid<Rogue.Common.Models.POInvoicePaymentInfoViewModel>
+        ()
+        .Name("PaymentInfoGrd")
+        .Columns(columns =>
+        {
+            columns.Bound(c => c.PaymentInfoId).Hidden();
+            columns.Bound(c => c.PaymentDate).ClientTemplate("#= PaymentDate ? kendo.toString(kendo.parseDate(PaymentDate), 'MM-dd-yyyy') : '' #");
+            columns.Bound(c => c.PaymentMethod);
+            //columns.Bound(c => c.Status);
+            columns.Bound(c => c.ApprovedStatus).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark' style='cursor: pointer;'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' style='cursor: pointer;' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle' style='cursor: pointer;'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' style='cursor: pointer;' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' style='cursor: pointer;' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+            columns.Bound(c => c.Amount).Title("Amount ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
+            columns.Bound(c => c.ConfirmationNo);
+            columns.Bound(c => c.DueDate).ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #");
+            columns.Bound(c => c.ReferenceNumber);
+            //columns.Bound(u => u.PaymentInfoId).Title("Action").Width("8%").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "<span class='grid-icon text-danger pointer' style='cursor: pointer;' onclick='EditPaymentInfo(\"${ PaymentInfoId }\");'><i class='far fa-edit'></i></span>" + "" + "<span class='grid-icon text-danger pointer' style='cursor: pointer;' onclick='deletePaymentInfo(\"${ PaymentInfoId }\");'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+            columns.Bound(u => u.PaymentInfoId).Title("Action").Width("8%").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "<span class='grid-icon text-danger pointer' style='cursor: pointer;' onclick='EditPaymentInfo(\"${ PaymentInfoId }\");' title='Edit'><i class='far fa-edit'></i></span>" + "#if(ApprovedStatus==1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PaymentInfoApprove(\"${ PaymentInfoId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PaymentInfoReject(\"${ PaymentInfoId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "<span class='grid-icon text-danger pointer' style='cursor: pointer;' onclick='deletePaymentInfo(\"${ PaymentInfoId }\");' title='Delete'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+        })
+        .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+        .Sortable()
+        .Pageable(pageable =>
+        {
+            pageable.Refresh(true);
+            pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+        })
+        .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+        .Contains("Contains")
+        .DoesNotContain("Does Not Contain")
+        .StartsWith("Starts With")
+        .EndsWith("Ends With")
+        .IsEqualTo("Is Equal To")
+        .IsNotEqualTo("Is Not Equal To")
+        )))
+        .DataSource(dataSource => dataSource.Ajax()
+        .Model(model => model.Id(p => p.PaymentInfoId))
+        .Read(read => read.Action("GetPaymentInfoList", "PurchaseOrder").Data("ReadParamPaymentInfoTransport"))
+        .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+        .ServerOperation(true)
+        ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+        )
+</td>

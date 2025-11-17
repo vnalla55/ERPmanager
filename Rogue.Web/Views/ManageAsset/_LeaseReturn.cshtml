@@ -1,0 +1,58 @@
+﻿@model Rogue.Common.Models.LeaseReturnAssetViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateLeaseReturnAsset", "ManageAsset", FormMethod.Post, new { @id = "formLeaseReturnAsset" }))
+{
+    <div class="col-md-12">
+        @for (int i = 0; i < Model.AssignAssetIds.Count; i++)
+        {
+            @Html.HiddenFor(model => Model.AssignAssetIds[i])
+        }
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Lease End</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.LeaseEndDate" class="form-control" name="LeaseEndDate" id="LeaseEndDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1"><b>Return to :</b></label>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group position-relative">
+                    <label for="">Branch Location</label> <samp class="text-danger">*</samp>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.BranchLocationList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.BranchLocationId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group position-relative">
+                    <label for="">Asset Location</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.AssetLocationId, new SelectList(Model.AssetLocationList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.AssetLocationId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Note</label>
+            @Html.TextAreaFor(m => m.Notes, new { @rows = "4", @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

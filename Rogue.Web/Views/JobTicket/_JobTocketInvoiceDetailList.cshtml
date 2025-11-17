@@ -1,0 +1,192 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketInvoiceDetailViewModel
+@{
+    int i = ViewBag.Index;
+    var backGroundColor = "none";
+    if (!Model.IsBundleItem || Model.IsBundle)
+    {
+        backGroundColor = "none";
+    }
+    else
+    {
+
+        backGroundColor = "#e9ecef !important";
+    }
+}
+
+<tr class="data-item" style="background-color:@backGroundColor" data-bundle-id="@Model.BundleId" data-id="@Model.Id">
+    @using (Html.BeginCollectionItem("JobTicketInvoiceDetailViewModels"))
+    {
+        if (!Model.IsBundleItem || Model.IsBundle)
+        {
+            <td id="RowIndex" style="text-align:right" width="2%">
+                @i
+            </td>
+        }
+        else
+        {
+            <td id="RowIndex" width="2%"></td>
+        }
+        <td style="width:9%">
+            <div class="input-group serviceDate" id="datetimepicker1">
+                @Html.TextBoxFor(p => p.SeviceDate, "", new { @class = "form-control" })
+                @*@Html.TextBoxFor(p => p.RequestDate, new { @class = "form-control" })*@
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </td>
+        <td width="24%">
+            @if (!Model.IsBundleItem || Model.IsBundle)
+            {
+                <div id="dropdown-container">
+                    @* @Html.DropDownListFor(m => m.ItemId, new SelectList(Model.ListOfItemCode, "id", "text"), "-- Select --", new { @class = "form-control lstItem ItemId ItemIdSelect2", @style = "width:100%" })
+            @Html.ValidationMessageFor(a => a.ItemId, "", new { @style = "color:red" })*@
+                    <select class="form-control lstItem ItemId ItemIdSelect2" name="ItemIds" onchange="SetItemIdValue(this)">
+                        <option value="00000000-0000-0000-0000-000000000000">-- Select --</option>
+                      @*   @if (Model.InvoiceFileType != (int)InvoiceFileTypeEnum.FieldTicketSummary)
+                        { *@
+                            @if (Model.ItemId != null && !string.IsNullOrEmpty(Model.ItemName))
+                            {
+                                <option selected value="@Model.ItemId">@Model.ItemName</option>
+                            }
+                        @* } *@
+                    </select>
+                </div>
+            }
+            else
+            {
+                <div id="dropdown-container" style="margin-left:20px">
+                    <select class="form-control lstItem ItemId ItemIdSelect2" name="ItemIds" onchange="SetItemIdValue(this)">
+                        <option value="00000000-0000-0000-0000-000000000000">-- Select --</option>
+                        @if (Model.InvoiceFileType != (int)InvoiceFileTypeEnum.FieldTicketSummary)
+                        {
+                            @if (Model.ItemId != null && !string.IsNullOrEmpty(Model.ItemName))
+                            {
+                                <option selected value="@Model.ItemId">@Model.ItemName</option>
+                            }
+                        }
+                    </select>
+                </div>
+            }
+        </td>
+        @*  <td style="text-align:left" width="10%">
+    @Html.TextBoxFor(p => p.SKU, "", new { @class = "form-control" })
+    </td>*@
+        @*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
+        <td style="text-align:left" width="20%">
+            @Html.TextAreaFor(p => p.ItemDescription, new { @class = "form-control ItemDescription auto-resize" ,@oninput="autoResize(this)", @onfocus="expandOnFocus(this)"})
+        </td>
+        <td width="8%" style="text-align:left">
+            @if (Model.IsBundle)
+            {
+                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%", disabled = "disabled" })
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%" })
+            }
+
+            @Html.ValidationMessageFor(a => a.UOMId, "", new { @style = "color:red" })
+            @*@Model.UOMName*@
+        </td>
+        if (!Model.IsBundle)
+        {
+            <td width="7%">
+                @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Quantity", @onblur = "TotalCalculation(this)" })
+            </td>
+            <td width="7%" style="text-align:left">
+                @Html.TextBoxFor(p => p.UnitPrice, "{0:0.00}", new { @class = "form-control text-right POItemPlaces UnitPrice", @onblur = "TotalCalculation(this)" })
+            </td>
+            <td width="7%" style="text-align:right">
+                @Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Total", @onblur = "TotalCalculation(this)" })
+            </td>
+@*             <td width="5%" style="text-align:right">
+                @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
+            </td> *@
+            <td width="8%" style="text-align:right">
+                @if (@Model.IsStandalone)
+                {
+                    <div class="d-flex">
+                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply mr-1", @onchange = "taxCheck(this)" })
+                        @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @readonly = "readonly", @onblur = "TotalCalculation(this)" })
+                    </div>
+                }
+                else
+                {
+                    @* <label class="taxamount">@Model.Tax.ToString("0.00")</label> *@
+                    @* @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" }) *@
+                    <div class="d-flex">
+                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply mr-1", @onchange = "taxCheck(this)" })
+                        @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @readonly = "readonly", @onblur = "TotalCalculation(this)" })
+                    </div>
+                }
+            </td>
+        }
+        else
+        {
+            <td width="7%">
+                @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control text-right POItemPlaces BQuantity", @onblur = "TotalCalculation(this)", @readonly = "readonly" })
+            </td>
+            <td width="7%" style="text-align:left">
+                @Html.TextBoxFor(p => p.UnitPrice, "{0:0.00}", new { @class = "form-control text-right POItemPlaces BRateAmt", @readonly = "readonly" })
+            </td>
+            <td width="7%" style="text-align:right">
+                @Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @class = "form-control text-right POItemPlaces BRateAmt", @readonly = "readonly" })
+            </td>
+
+            @Html.HiddenFor(p => p.Quantity)
+
+            @Html.HiddenFor(p => p.UnitPrice, new { @class = "BRateAmt" })
+
+            @Html.HiddenFor(p => p.Total, new { @class = "BRateAmt" })
+            <td width="5%" style="text-align:right">
+                @Html.HiddenFor(p => p.IsTaxApply)
+            </td>
+        }
+        <td width="7%" style="text-align:left">
+            @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control ItemClassId", @style = "width:100%" })
+            @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+        </td>
+        <td width="4%" class="text-center">
+            <a href="javascript:void(0)" onclick="InvoiceRemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id)
+        @Html.HiddenFor(p => p.JobTicketInvoiceId)
+        @Html.HiddenFor(p => p.ItemId, new { @class = "ItemId ItemCodeId" })
+        @Html.HiddenFor(p => p.ItemName, new { @class = "ItemName" })
+        @Html.HiddenFor(p => p.SeviceDate)
+        @Html.HiddenFor(p => p.ItemClassId)
+        @Html.HiddenFor(p => p.ItemClass, new { @class = "ItemClassId" })
+        @Html.HiddenFor(p => p.SeviceDate)
+        @Html.HiddenFor(p => p.JobTicketId)
+        @Html.HiddenFor(p => p.TicketNo)
+        @Html.HiddenFor(p => p.UOMId, new { @class = "UOMId" })
+        @Html.HiddenFor(p => p.UOMName, new { @class = "UOMName" })
+        @Html.HiddenFor(p => p.Tax, new { @class = "Tax" })
+        @Html.HiddenFor(p => p.IsBundleItem, new { @class = "IsBundleItem" })
+        @Html.HiddenFor(p => p.BundleId, new { @class = "BundleId" })
+    }
+</tr>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $(".POItemPlaces").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(2);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+
+        $('.serviceDate').datetimepicker({
+            useCurrent: false,
+            format: 'MM/DD/YYYY'
+        });
+    });
+</script>

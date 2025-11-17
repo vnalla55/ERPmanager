@@ -1,0 +1,134 @@
+﻿@using Kendo.Mvc.UI;
+@model Rogue.Common.Models.UnitOfMeasureMasterViewModel
+
+@{
+    ViewData["Title"] = "Rogue - Unit Of Measure";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "unitofmeasure" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "unitofmeasure" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <h1 class="font-size20 text-danger d-inline-block">Unit Of Measure</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1"><i class="fas fa-filter"></i></a>
+                        @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "unitofmeasure" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                        {
+                            <a class="ml-1 roundbtn" id="btnAddNewUnitOfMeasure"><i class="fas fa-plus"></i></a>
+                        }
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","Configuration")"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchUnitOfMeasure()" class="input-group-text"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label for="exampleInputEmail1">Filter 1</label>
+                                    <input class="form-control" type="text">
+                                </div>
+                            </div>*@
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive text-nowrap">
+                    <table class="table table-bordered table-style">
+                        <tr>
+                            <td>
+                                @(Html.Kendo().Grid<Rogue.Common.Models.UnitOfMeasureMasterViewModel>()
+                                    .Name("UnitOfMeasureGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.UnitOfMeasureId).Hidden();
+                                        columns.Bound(c => c.UnitOfMeasureName);
+                                        columns.Bound(c => c.MeasureTypeName);
+                                        columns.Bound(c => c.BaseUnitOfMeasureName);
+                                        //columns.Bound(u => u.UnitOfMeasureId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' onclick='Edit(\"${ UnitOfMeasureId }\");' class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<span class='grid-icon text-danger' onclick='deleteUnitOfMeasure(\"${ UnitOfMeasureId }\");'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+                                        columns.Bound(u => u.UnitOfMeasureId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon cursor-pointer' onclick='Edit(\"${ UnitOfMeasureId }\");' class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteUnitOfMeasure(\"${ UnitOfMeasureId }\");'><i class='fas fa-trash-alt'></i></span> #}# ##").Filterable(false).Sortable(false);
+                                    })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.UnitOfMeasureId))
+                                .Read(read => read.Action("GetAllUnitOfMeasure", "UnitOfMeasure").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="addUnitOfMeasure" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Unit Of Measure</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/UnitOfMeasure.js")" asp-append-version="true"></script>
+}

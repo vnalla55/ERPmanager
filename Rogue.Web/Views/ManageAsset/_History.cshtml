@@ -1,0 +1,38 @@
+﻿@using Kendo.Mvc.UI;
+@(Html.Kendo().Grid<Rogue.Common.Models.AssetEventHistoryViewModel>
+    ()
+    .Name("ManageHistoryGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.Date).Width(150).Title("Date").ClientTemplate("#= Date ? kendo.toString(kendo.parseDate(Date), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.Time).Width(150).Title("Time");
+        columns.Bound(c => c.Event).Width(150).Title("Event").Filterable(f => f.UI("HistoryTabEventFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.AssignedToName).Width(150).Title("Assigned To").Filterable(f => f.UI("HistoryTabAssignedToFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.AssetLocationName).Width(150).Title("Asset Location").Filterable(f => f.UI("HistoryTabAssetLocationFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.DueDate).Width(150).Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.Status).Width(150).Title("Status").Filterable(f => f.UI("HistoryTabStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.Notes).Width(150).Title("Notes");
+        columns.Bound(c => c.ActionByName).Width(150).Title("Action By").Filterable(f => f.UI("HistoryTabActionByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Scrollable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Read(read => read.Action("GetEditAssetHistoryList", "ManageAsset").Data("ReadParamHistoryTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )

@@ -1,0 +1,5 @@
+﻿@model IEnumerable<Rogue.Common.Models.WorkFlowExemptedUsersMappingViewModel>
+@foreach (var item in Model)
+{
+    @Html.Partial("_DeptUsers", item)
+}

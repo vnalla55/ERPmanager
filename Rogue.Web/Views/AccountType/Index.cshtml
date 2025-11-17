@@ -1,0 +1,201 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewBag.Title = "Solo Manager | Account Type";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "accounttype" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "accounttype" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    bool isAddPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "accounttype" && m.MenuItemActionName == "Add" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+}
+<head>
+    <style>
+        #AccountTypeGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Payables")" class="text-danger">Payables</a>  &gt;
+                            Account Types
+                        </h1>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Account Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">GL Type</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="ml-1 roundbtn" onclick="ExportActTypeAllPages()" title="Export"><i class="fas fa-file-export"></i></a>
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (isAddPerm)
+            {
+                <a class="ml-1 roundbtn" id="btnAddAccountType" title="Add New"><i class="fas fa-plus"></i></a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","Payables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchAccountType()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                                @(Html.Kendo().Grid<Rogue.Common.Models.AccountTypeViewModel>()
+                                    .Name("AccountTypeGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.AccountTypeId).Hidden();
+                                        //columns.Bound(c => c.AccountTypeName).Title("Account Type");
+                                       @* if (isUpdatePerm)
+                                        {
+                                            columns.Bound(c => c.AccountTypeName).Width("70%").Title("Account Type").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                                .ClientTemplate("#{ #" + "<a class='cursor-pointer' onclick='Edit(\"${ AccountTypeId }\");'> #= AccountTypeName #</a>" + "#} #").Filterable(f => f.UI("AccountTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        }
+                                        else
+                                        {*@
+                                            columns.Bound(c => c.AccountTypeName).Width("80%").Title("Account Type");//.Filterable(f => f.UI("AccountTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        @*}*@
+                                        //columns.Bound(c => c.IncomeTypeOrExpense).Title("Income / Expense type");
+                                        columns.Bound(c => c.IncomeTypeOrExpense).Width("20%").Title("GL Type").Filterable(f => f.UI("GLTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        //columns.Bound(u => u.AccountTypeId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' onclick='Edit(\"${ AccountTypeId }\");' class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<span class='grid-icon text-danger' onclick='deleteAccountType(\"${ AccountTypeId }\");'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+                                        //columns.Bound(u => u.AccountTypeId).Width("10%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon cursor-pointer' onclick='Edit(\"${ AccountTypeId }\");' class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isDeletePermInt + "==1){#<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteAccountType(\"${ AccountTypeId }\");'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+                                    })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                                .Sortable()
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                 //.Events(events => events.DataBound("dataBound"))
+                                 @*.ClientDetailTemplateId("template")*@
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.AccountTypeId))
+                                .Read(read => read.Action("GetAllAccountType", "AccountType").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="template" type="text/kendo-tmpl">
+    @(Html.Kendo().Grid<Rogue.Common.Models.AccountTypeViewModel>()
+             .Name("ChildAccountTypeGrid_#=AccountTypeId#")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.AccountTypeId).Hidden().HtmlAttributes(new { @class = "hdnAccountTypeId" });
+                                        columns.Bound(c => c.AccountTypeName).Filterable(false).Sortable(false).Title("Account Type");
+                                        //columns.Bound(c => c.IncomeTypeOrExpense).Filterable(false).Sortable(false).Title("Income / Expense type");
+                                        columns.Bound(c => c.IncomeTypeOrExpense).Filterable(false).Sortable(false).Title("GL Type");
+                                        //columns.Bound(u => u.AccountTypeId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' onclick='EditChild(this);' class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<span class='grid-icon text-danger' onclick='deletChildeAccountType(this);'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+                                        columns.Bound(u => u.AccountTypeId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' onclick='EditChild(this);' class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger' onclick='deletChildeAccountType(this);'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+                                    })
+            .DataSource(dataSource => dataSource
+                .Ajax()
+                .PageSize(10)
+                .Read(read => read.Action("GetAllChildAccountType", "AccountType", new { accountTypeId = "#=AccountTypeId#" }))
+            )
+                .NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+            .Pageable()
+            .Sortable()
+            .ToClientTemplate()
+    )
+</script>
+
+<div class="modal fade" id="addAccountType" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Account Type</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/AccountTypeMain.js")" asp-append-version="true"></script>
+}

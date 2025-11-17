@@ -1,0 +1,251 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.PurchaseOrderInvoiceViewModel
+@using (Html.BeginCollectionItem("PurchaseOrderInvoiceViewModels"))
+{
+    <div class="row">
+        <div class="col-md-6">
+            @*@using (Html.BeginForm("PurchaseOrderInvoiceSave", "PurchaseOrder", FormMethod.Post, new { @id = "formPurchaseOrderInvoiceSave", enctype = "multipart/form-data" }))
+        {*@
+            <div class="col-md-12 frmInvoice">
+                <div class="accordion" id="accordionExample">
+                    <div class="bg-white boxshadow h-100 mainDiv">
+                        <div class="border-bottom pl-3 pr-3" id="headingOne">
+                            <div class="row align-items-center">
+                                <div class="col-sm-12 font-size18 dark-black acstyle ptp10 pbp10" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">Bill Details <i class="fas fa-chevron-down float-right mt-1"></i> <i class="fas fa-chevron-up float-right mt-1"></i></div>
+                            </div>
+                        </div>
+                        <div class="row collapse show" id="collapseOne" aria-labelledby="headingOne" data-parent="#accordionExample">
+                            <div class="col-12">
+                                <div class="p-3">
+                                    @*<div class="row">
+                                <div class="col-md-12 text-left" style="margin-bottom: 10px;">
+                                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#FileModel">Populate through a File</button>
+                                <button type="button" class="btn btn-primary" onclick="location.href='/PurchaseOrder/CreatePurchaseOrderInvoice?purchaseId=@Model.PurchaseOrderId'&vendorId=@Model.VendorId">Populate Invoice with PO Details</button>
+                                </div>
+                                </div>*@
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.HiddenFor(p => p.InvoiceFileName)
+                                                @Html.HiddenFor(p => p.PurchaseOrderId)
+                                                @Html.HiddenFor(p => p.PurchaseOrderNo)
+                                                @Html.HiddenFor(p => p.InvoiceId)
+                                                @Html.HiddenFor(p => p.VendorId)
+                                                @Html.HiddenFor(p => p.VendorName)
+                                                @Html.HiddenFor(p => p.SubTotal)
+                                                @Html.HiddenFor(p => p.TaxTotal)
+                                                @Html.HiddenFor(p => p.Total)
+                                                @Html.HiddenFor(p => p.GrandTotal)
+                                                @Html.LabelFor(p => p.VendorName, "Vendor")
+                                                @Html.HiddenFor(p => p.PhoneNo)
+                                                @Html.HiddenFor(p => p.Website)
+                                                @Html.HiddenFor(p => p.Email)
+                                                @Html.HiddenFor(p => p.OrderBy)
+                                                @Html.HiddenFor(p => p.LeaseLocation)
+                                                @Html.HiddenFor(p => p.AFE)
+                                                @Html.HiddenFor(p => p.Terms)
+                                                @Html.HiddenFor(p => p.TotalDiscount)
+                                                @Html.HiddenFor(p => p.PaymentCycleText)
+                                                @Html.HiddenFor(p => p.SalesTaxAmount, new { @class = "SalesTaxAmount" })
+                                                @Html.HiddenFor(p => p.SalesTaxPercentage, new { @class = "SalesTaxPercentage" })
+                                                <samp class="text-danger">*</samp>
+                                                @Html.TextBoxFor(p => p.VendorName, "", new { @class = "form-control vendorName", @placeholder = "Vendor Name"})
+                                                @Html.HiddenFor(p=>p.InvoiceFileName,new {@class="invoiceFileName"})
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">
+                                                    Terms<samp class="text-danger">*</samp>
+                                                </label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.PaymentCycleId, new SelectList(Model.ListOfPaymentCycle, "Value", "Text"), "-- Select --", new { @class = "form-control PaymentCycleId" })
+                                                    @Html.ValidationMessageFor(a => a.PaymentCycleId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.PurchaseOrderId, "PO No.")
+                                               @* @Html.TextBoxFor(p => p.PurchaseOrderNo, "", new { @class = "form-control", placeholder = "Purchase Order No", @maxlength = "300" })*@
+                                                @Html.DropDownListFor(m => m.PurchaseOrderId, new SelectList(Model.ListOfPurchaseNo, "Value", "Text"), "-- Select --", new { @class = "form-control PurchaseOrderId" })
+                                                @Html.ValidationMessageFor(a => a.PurchaseOrderId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">
+                                                    Receipt
+                                                </label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.ReceiptId, new SelectList(Model.ListOfReceipt, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.ReceiptId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Invoice Date <samp class="text-danger">*</samp></label>
+                                                <div class="input-group datetimepicker1" id="datetimepicker1">
+                                                    <input type="text" value="@Model.InvoiceDate" class="form-control" name="InvoiceDate" id="InvoiceDate">
+                                                    <div class="input-group-prepend">
+                                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.InvoiceNo, "Invoice No.")
+                                                @Html.TextBoxFor(p => p.InvoiceNo, "", new { @class = "form-control", placeholder = "Invoice No", @maxlength = "300" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Due Date <samp class="text-danger">*</samp></label>
+                                                <div class="input-group datetimepicker1" id="datetimepicker1">
+                                                    <input type="text" value="@Model.DueDate" class="form-control" name="DueDate" id="DueDate">
+                                                    <div class="input-group-prepend">
+                                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Billing Address</label>
+                                                @Html.TextAreaFor(m => m.BillingAddress, new { @rows = "4", @class = "form-control" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <div class="row align-items-center mb-2">
+                                <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+                                    @Html.HiddenFor(p=>p.InvoiceFileName,new {@class="mainDivId"})
+                                    <a href="javascript:;" id="btnAddNewItem" attr-vendorid="@Model.VendorId" class="btn btn-dark btn-sm ptp3 pbp3 float-left mb-2">Add New</a>
+                                </div>
+                                <div class="col-10">
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table id="tblItems" class="table table-bordered table-style text-nowrap mbp0">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align:right" width="5%">#</th>
+                                            <th style="text-align:center" width="13%">Item Description</th>
+                                            <th style="text-align:left" width="12%">Service Start Date</th>
+                                            <th style="text-align:left" width="12%">Service End Date</th>
+                                            <th style="text-align:center" width="13%">Unit of Measure </th>
+                                            <th style="text-align:right" width="6%">Quantity</th>
+                                            <th style="text-align:right" width="6%">Unit Price ($)</th>
+                                            <th style="text-align:right" width="6%">Total ($)</th>
+                                            <th style="text-align:right" width="6%">Tax ($)</th>
+                                            <th style="text-align:left" width="15%">Note</th>
+                                            <th style="text-align:center" width="6%">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tblItemsBody">
+                                        @{
+                                            int i = 1;
+                                        }
+                                        @foreach (var item in Model.PurchaseOrderInvoiceDetailViewModels)
+                                        {
+                                            ViewBag.Index = @i;
+                                            { await Html.RenderPartialAsync("_InvoiceDetailList", item); }
+                                            i++;
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Description / Note</label>
+                                        @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="col-md-6 text-right">
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-10 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Sub Total</b></h4>
+                                        </div>
+                                        <div class="col-2 text-right">
+                                            <h4 class="font-w400 font-size16"><label id="lblSubTotal">$ @Model.SubTotal.ToString("0.00")</label></h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-3">
+                                        </div>
+                                        <div class="col-2">
+                                            <b>Sales Tax</b>
+                                        </div>
+                                        <div class="col-3 text-right">
+                                            @Html.DropDownListFor(m => m.SalesTaxId, new SelectList(Model.ListOfSalesTax, "Value", "Text"), null, new { @class = "form-control lstSalesTax" })
+                                            @*@Html.DropDownListFor(m => m.SalesTaxId, new SelectList(Model.ListOfSalesTax, "Value", "Text"), null, new { @class = "form-control", @placeholder = "-- Select --" })*@
+                                            <input type="hidden" id="SalesTaxIdValue" value="@Model.SalesTaxId?.ToString()?.ToUpper()" />
+                                        </div>
+                                        <div class="col-2 text-right">
+                                            <label class="text-right" id="hdnSalesTaxPercentage">@Model.SalesTaxPercentage.ToString("0.000")</label><span> %</span>
+                                        </div>
+                                        <div class="col-2 text-right">
+                                            <h4 class="font-w400 font-size16"><label id="hdnSalesTaxAmount">$ @Model.SalesTaxAmount.ToString("0.00")</label></h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-10 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Total Tax</b></h4>
+                                        </div>
+                                        <div class="col-2 text-right">
+                                            <h4 class="font-w400 font-size16"><label id="lblTaxTotal">$ @Model.TaxTotal.ToString("0.00")</label></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-10 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Total</b></h4>
+                                        </div>
+                                        <div class="col-2 text-right">
+                                            <h4 class="font-w400 font-size16"><label id="lblTotal">$ @Model.Total.ToString("0.00")</label></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-5">
+                                        </div>
+                                        <div class="col-3 text-right">
+                                            @Html.DropDownListFor(m => m.DiscountType, new SelectList(Model.ListOfDiscountType, "Value", "Text"), "-- Select --", new { @class = "form-control lstDiscount" })
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            @Html.TextBoxFor(p => p.Discount, "{0:0.00}", new { @class = "form-control", @style = "text-align:right", @type = "number", @step = "any" })
+                                        </div>
+                                        <div class="col-2 text-right">
+                                            <h4 class="font-w400 font-size16"><label id="lblDiscount">$ @Model.Discount.ToString("0.00")</label></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-10 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Grand Total</b></h4>
+                                        </div>
+                                        <div class="col-2 text-right">
+                                            <h4 class="font-w400 font-size16">
+                                                <label id="lblGrandTotal" style="font-weight: bold;">$ @Model.GrandTotal.ToString("0.00")</label>
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6" id="InvDetail">
+        </div>
+    </div>
+}

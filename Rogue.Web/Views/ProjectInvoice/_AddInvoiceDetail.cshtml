@@ -1,0 +1,69 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ProjectInvoiceDetailViewModel
+@{
+    int i = ViewBag.Index;
+}
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("ProjectInvoiceDetailViewModels"))
+    {
+        <td id="RowIndex" style="text-align:right">
+            @i
+        </td>
+        <td>
+            @if (Model.ProjectInvoiceType == (int)ProjectInvoiceTypeEnum.BasedonBidClass)
+            {
+                @Html.DropDownListFor(m => m.BidClassId, new SelectList(Model.ListOfBidClass, "Value", "Text"), "-- Select --", new { @onchange = "GetPriceAndTax(this)", @class = "form-control lstBidClass", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.BidClassId, "", new { @style = "color:red" })
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.BidItemId, new SelectList(Model.ListOfBidItem, "Value", "Text"), "-- Select --", new { @onchange = "GetPriceAndTax(this)", @class = "form-control lstBidItem", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.BidItemId, "", new { @style = "color:red" })
+            }
+        </td>
+        <td style="text-align:left">
+            @Html.TextBoxFor(p => p.Description, "", new { @class = "form-control ItemDescription" })
+        </td>
+        <td style="text-align:left">
+            <div class="form-group row">
+                <div class="col-md-4">
+                    @Html.DropDownListFor(m => m.AmountOrPercentage, new SelectList(Model.ListOfAmountOrPercentage, "Value", "Name"), new { @class = "form-control AmountOrPercentage", @style = "width:100%" })
+                </div>
+                <div class="col-md-4">
+                    <input hidden id="hdnAmountEntered" class="hdnAmountEntered" value="0" />
+                    @Html.TextBoxFor(p => p.AmountEntered, "", new { @class = "form-control AmountEntered twofix", @onchange = "DueCalculation(this)" })
+                </div>
+                <div class="col-md-4">
+                    <label class="afterOfDueString"> of @Model.InvoiceTotalAmount.ToString("0.00")</label>
+                </div>
+            </div>
+        </td>
+        <td style="text-align:right">
+            @Model.Qty.ToString("0.00")
+        </td>
+        <td style="text-align:right">
+            <span class="bidItemOrClassTotal">@Model.Total.ToString("0.00")</span>
+        </td>
+        <td style="text-align:right">
+            @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "AddTaxToTotalTax(this)" })
+            <span class="bidItemOrClassTax">@Model.TaxAmount.ToString("0.000")</span>
+        </td>
+        <td class="text-center">
+            <a href="#" onclick="InvoiceRemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id)
+        @Html.HiddenFor(p => p.ProjectInvoiceId)
+        @Html.HiddenFor(p => p.BidItemId, new { @class = "BidItemId" })
+        @Html.HiddenFor(p => p.BidItemName, new { @class = "BidItemName" })
+        @Html.HiddenFor(p => p.BidClassId, new { @class = "BidClassId" })
+        @Html.HiddenFor(p => p.BidClassName, new { @class = "BidClassName" })
+        @Html.HiddenFor(p => p.AmountEntered, new { @class = "AmountEntered" })
+        @Html.HiddenFor(p => p.TaxAmount, new { @class = "TaxAmount" })
+        @Html.HiddenFor(p => p.Qty, new { @class = "Qty" })
+        @Html.HiddenFor(p => p.Price, new { @class = "Price" })
+        @Html.HiddenFor(p => p.Total, new { @class = "Total" })
+        @Html.HiddenFor(p => p.IsTaxApply, new { @class = "hdnIsTaxApply" })
+        @Html.HiddenFor(p => p.InvoiceTotalAmount, new { @class = "InvoiceTotalAmount" })
+    }
+</tr>
+

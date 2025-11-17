@@ -1,0 +1,81 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.CustomerPriceSheetDetailViewModel
+@{
+    var Id = "CustomerItemPriceCostInfos_" + Model.UniqueId;
+}
+<tr class="data-item tr-CustPriceCost" id="@Id">
+    @using (Html.BeginCollectionItem("CustomerItemPriceCostInfos"))
+    {
+        <td class="text-left">
+            <span class="customerName">@Model.CustomerName</span>
+            @if (Model.Id == Guid.Empty || Model.AddEditAction == 1)
+            {
+                <input type="hidden" asp-for="AddEditAction" value="1" />
+                <img src="~/images/new.png" class="img-fluid" style="height:21px;">
+            }
+            else if (Model.PriceCostEditedRecordNotShowed == 1 || Model.AddEditAction == 2)
+            {
+                <input type="hidden" asp-for="AddEditAction" value="2" />
+                <img src="~/images/modified.png" class="img-fluid" style="height:21px;">
+            }
+            else
+            {
+                <input type="hidden" asp-for="AddEditAction" value="0" />
+            }
+
+        </td>
+        <td class="text-left"><span class="uomName">@Model.UnitOfMeasureName</span></td>
+        <td class="text-right">$ @Model.Price.ToString("0.00")</td>
+        <td class="text-right">@Model.Taxable</td>
+        <td class="text-center">
+            @if (Model.ApprovedStatus == 1)
+            {
+                <span class='badge badge-warning'>Pending</span>
+            }
+            else if (Model.ApprovedStatus == 0)
+            {
+                <span class='badge badge-dark'>Draft</span>
+            }
+            else if (Model.ApprovedStatus == 2)
+            {
+                <span class='badge badge-success'>Approved</span>
+                <span data-toggle='tooltip' data-placement='top' title='Approved By: @Model.ApprovedBy' class='ml-1' data-original-title='Approved By: @Model.ApprovedBy'><i class='fas fa-info-circle'></i></span>
+            }
+            else if (Model.ApprovedStatus == 3)
+            {
+                <span class='badge badge-danger'>Rejected</span>
+                <span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: @Model.ApprovedBy &#013;Reason: @Model.RejectReason'><i class='fas fa-info-circle'></i></span>
+            } 
+        </td>
+        <td class="text-center">
+            <a href="#" onclick="EditCustomerPriceCost(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+            <a href="#" onclick="DeleteCustomerPriceCostInfo(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            @*@if (Model.PriceCostEditedRecordNotShowed != 1)
+                {
+                    @if (Model.PriceCostInfoId > 0 && (Model.ApprovedStatus == 1 || Model.ApprovedStatus == 0))
+                    {
+                        if (Model.ApprovedStatus != 2)
+                        {
+                            <a href="#" onclick="PriceCostApprove(@Model.PriceCostInfoId)" class="grid-icon" title='Approve'><i class='fas fa-check'></i></a>
+                        }
+
+                        if (Model.ApprovedStatus != 3)
+                        {
+                            <a href="#" onclick=PriceCostReject(@Model.PriceCostInfoId) class="grid-icon" title='Reject'><i class='far fa-times-circle'></i></a>
+                        }
+                    }
+                }*@
+        </td>
+        @Html.HiddenFor(p => p.CustomerName, new { @class = "CustomerName" })
+        @Html.HiddenFor(p => p.UOMForCustomerAndVendorId, new { @class = "UOMforCustomerAndVendorId" })
+        @Html.HiddenFor(p => p.UnitOfMeasureName, new { @class = "UnitOfMeasureName" })
+        @Html.HiddenFor(p => p.CustomerId, new { @class = "CustomerId" })
+        @Html.HiddenFor(p => p.Price, new { @class = "Price" })
+        @Html.HiddenFor(p => p.Id, new { @class = "PriceCostInfoId" })
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "ItemCodeId" })
+        @Html.HiddenFor(p => p.ApprovedStatus)
+        @Html.HiddenFor(p => p.Taxable)
+        @Html.HiddenFor(p => p.Status)
+        @Html.HiddenFor(p=>p.UniqueId,new { @class= "UniqueId" })
+    }
+</tr>

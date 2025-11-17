@@ -1,0 +1,55 @@
+﻿@model Rogue.Common.Models.VendorDetailForPriceCostInfo
+@{
+    ViewData["Title"] = "Solo Manager | View Vendor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7">
+                            <h1 class="font-size20 text-danger d-inline-block">View Vendor</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="ml-1 roundbtn" href=@Model.ReturnURl><i class="fas fa-arrow-left"></i></a> </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3 mt-xl-3 mb-2">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-style text-nowrap mbp0">
+                            <thead>
+                                <tr>
+                                    <th>Vendor ID</th>
+                                    <th>Vendor Name</th>
+                                    <th>Vendor Type</th>
+                                    <th>City</th>
+                                    <th>State</th>
+                                    <th>Payment type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@Model.Id</td>
+                                    <td>@Model.VendorName</td>
+                                    <td>@Model.ItemClass</td>
+                                    <td>@Model.CityName</td>
+                                    <td>@Model.StateName</td>
+                                    <td>@Model.PaymentMethodName</td>
+                                    <td>@Model.StatusText</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

@@ -1,0 +1,21 @@
+﻿@model IEnumerable<Rogue.Common.Models.PayScheduleAssignedEmployeeListViewModel>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">Employee Name</th>
+            <th scope="col">Employee Title</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.EmployeeName</td>
+                <td>@item.EmployeeTitle</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+

@@ -1,0 +1,87 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.PurchaseOrderInvoiceDetailViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("PurchaseOrderInvoiceDetailViewModels"))
+    {
+        <td style="text-align:right" width="5%">
+            ***
+        </td>
+        <td width="20%">
+            <div class="form-group item">
+                @Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItemDescription, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" })
+            </div>
+            @*<input class="form-control form-control-sm grid-input-min-w" type="text" placeholder="Search & Select">*@
+        </td>
+        <td style="text-align:left" width="15%">
+            <div class="form-group position-relative">
+                <div class="input-group datetimepicker1 ServiceStartDate" id="datetimepicker1">
+                    @Html.TextBoxFor(p => p.ServiceStartDate, "", new { @class = "form-control ServiceStartDate"})
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td width="15%">
+            <div class="form-group position-relative">
+                <div class="input-group datetimepicker1" id="datetimepicker1">
+                    @Html.TextBoxFor(p => p.ServiceEndDate, "", new { @class = "form-control ServiceEndDate"})
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td width="15%">
+            <div class="form-group">
+                @Html.DropDownListFor(p => p.UOMforCustomerAndVendorId, new SelectList(Model.ListOfUOMVendor, "Value", "Text"), "-- Select --", new { @class = "form-control UOMforCustomerAndVendor", @onchange = "GetItemRates(this)" })
+                @Html.ValidationMessageFor(p => p.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td width="6%">
+            @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @type = "number", @step = "any", @class = "form-control text-right POItemPlaces txtquantity", @onblur = "TotalCalculationWithTax(this)" })
+        </td>
+        <td width="6%">
+            @Html.TextBoxFor(p => p.UnitPrice, "", new { @class = "form-control POItemPlaces"})
+        </td>
+        <td width="6%">
+            @Html.TextBoxFor(p => p.Total, "", new { @class = "form-control", @readonly = "readonly" })
+        </td>
+        <td width="6%">
+            @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right txtReceivedQty POItemPlaces", @type = "number", @step = "any" })
+        </td>
+        <td width="6%" class="text-right">@Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @readonly = "readonly", @class = "form-control text-right ttl", @type = "number", @step = "any" })</td>
+        <td width="6%" class="text-center">
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.InvoiceDetailId)
+        @Html.HiddenFor(p => p.InvoiceId)
+        @Html.HiddenFor(p => p.PurchaseOrderDetailId)
+        @Html.HiddenFor(p => p.ItemCodeId)
+        @Html.HiddenFor(p => p.ItemCodeName)
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
+        @Html.HiddenFor(p => p.UOMName)
+        @Html.HiddenFor(p => p.Quantity)
+        @Html.HiddenFor(p => p.UnitPrice)
+        @Html.HiddenFor(p => p.Total)
+        @Html.HiddenFor(p => p.TaxPercentage)
+        @Html.HiddenFor(p => p.Tax)
+        @Html.HiddenFor(p => p.ItemCode)
+    }
+</tr>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $(".POItemPlaces").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(2);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

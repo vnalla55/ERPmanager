@@ -1,0 +1,81 @@
+@model Rogue.Common.Models.BulkCategoryAssignmentViewModel
+
+<form id="formBulkAssign" method="post">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form-group">
+                <label for="JobTicketCategoryId">Job Ticket Category <span class="text-danger">*</span></label>
+                @Html.DropDownListFor(m => m.JobTicketCategoryId, new SelectList(ViewBag.JobTicketCategories, "Value", "Text"), "-- Select Job Ticket Category --", new { @class = "form-control", @required = "required" })
+                @Html.ValidationMessageFor(a => a.JobTicketCategoryId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form-group">
+                <label>Selected Items: <span id="selectedItemsCount">0</span></label>
+                <div id="selectedItemsList" class="text-muted small">
+                    No items selected
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <button type="submit" class="btn btn-primary btn-dark">Assign Category</button>
+            <button type="button" class="btn btn-secondary ml-2" data-dismiss="modal">Cancel</button>
+        </div>
+    </div>
+</form>
+
+<script>
+$(document).ready(function () {
+    // Handle form submission
+    $("#formBulkAssign").on("submit", function (e) {
+        e.preventDefault();
+
+        var selectedItemIds = [];
+        $("#UncategorizedItemsGrid input[type='checkbox']:checked").each(function() {
+            var itemId = $(this).val();
+            if (itemId && itemId !== "false") {
+                selectedItemIds.push(itemId);
+            }
+        });
+
+        if (selectedItemIds.length === 0) {
+            toastr.warning("Please select at least one item to assign.", "Validation");
+            return false;
+        }
+
+        var jobTicketCategoryId = $("#JobTicketCategoryId").val();
+        if (!jobTicketCategoryId || jobTicketCategoryId === "") {
+            toastr.warning("Please select a Job Ticket Category.", "Validation");
+            return false;
+        }
+
+        var requestData = {
+            ItemCodeIds: selectedItemIds,
+            JobTicketCategoryId: parseInt(jobTicketCategoryId)
+        };
+
+        $.ajax({
+            url: '/TicketCategoryMapping/BulkAssignCategory',
+            type: 'POST',
+            data: JSON.stringify(requestData),
+            contentType: 'application/json; charset=utf-8',
+            success: function (response) {
+                if (response.Code === 200) {
+                    toastr.success(response.Message, "Success");
+                    $("#bulkAssignModal").modal('hide');
+                    $('#UncategorizedItemsGrid').data('kendoGrid').dataSource.read();
+                } else {
+                    toastr.error(response.Message, "Error");
+                }
+            },
+            error: function (xhr, status, error) {
+                toastr.error("An error occurred while assigning categories.", "Error");
+            }
+        });
+    });
+});
+</script>

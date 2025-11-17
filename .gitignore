@@ -1,0 +1,31 @@
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio cache/options
+.vs/
+*.user
+
+# NuGet Packages
+*.nupkg
+packages/
+
+# Node modules
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# SQL Server files
+*.mdf
+*.ldf
+
+# OS Files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,937 @@
+﻿@model Rogue.Common.Models.PurchaseOrderViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Purchase Order";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isShowInvoice = Convert.ToBoolean(ViewBag.IsInvoiceDetailShow);
+    var isListLocation = TempData["IsListLocation"];
+    var isFromPayable = TempData["IsFromPayable"] as bool? ?? false;
+}
+
+<style type="text/css">
+    .item {
+        display: block;
+    }
+
+    .ItemDescription {
+        float: left;
+        width: 100% !important;
+    }
+
+    .item .error {
+        float: right;
+        margin-top: 32px;
+    }
+
+    .FixedHeightContainer {
+        float: right;
+        height: 250px;
+        width: 250px;
+        padding: 3px;
+        background: #f00;
+    }
+
+    .Content {
+        height: 224px;
+        overflow: auto;
+        background: #fff;
+    }
+
+    /*Chat Style*/
+
+    .chat {
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+
+    .card {
+        height: 500px;
+        border-radius: 15px !important;
+    }
+
+    .contacts_body {
+        padding: 0.75rem 0 !important;
+        overflow-y: auto;
+        white-space: nowrap;
+    }
+
+    .msg_card_body {
+        overflow-y: auto;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        border-bottom: 0 !important;
+    }
+
+    .card-footer {
+        border-radius: 0 0 15px 15px !important;
+        border-top: 0 !important;
+    }
+
+    .container {
+        align-content: center;
+    }
+
+    .search {
+        border-radius: 15px 0 0 15px !important;
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+    }
+
+        .search:focus {
+            box-shadow: none !important;
+            outline: 0px !important;
+        }
+
+    .type_msg {
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+        height: 60px !important;
+        overflow-y: auto;
+    }
+
+        .type_msg:focus {
+            box-shadow: none !important;
+            outline: 0px !important;
+        }
+
+    .attach_btn {
+        border-radius: 15px 0 0 15px !important;
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+        cursor: pointer;
+    }
+
+    .send_btn {
+        border-radius: 0 15px 15px 0 !important;
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+        cursor: pointer;
+    }
+
+    .search_btn {
+        border-radius: 0 15px 15px 0 !important;
+        background-color: rgba(0,0,0,0.3) !important;
+        border: 0 !important;
+        color: white !important;
+        cursor: pointer;
+    }
+
+    .contacts {
+        list-style: none;
+        padding: 0;
+    }
+
+        .contacts li {
+            width: 100% !important;
+            padding: 5px 10px;
+            margin-bottom: 15px !important;
+        }
+
+    .active {
+        background-color: rgba(0,0,0,0.3);
+    }
+
+    .user_img {
+        height: 70px;
+        width: 70px;
+        border: 1.5px solid #f5f6fa;
+    }
+
+    .user_img_msg {
+        height: 40px;
+        width: 40px;
+        border: 1.5px solid #f5f6fa;
+    }
+
+    .img_cont {
+        position: relative;
+        height: 70px;
+        width: 70px;
+    }
+
+    .img_cont_msg {
+        height: 40px;
+        width: 40px;
+    }
+
+    .online_icon {
+        position: absolute;
+        height: 15px;
+        width: 15px;
+        background-color: #4cd137;
+        border-radius: 50%;
+        bottom: 0.2em;
+        right: 0.4em;
+        border: 1.5px solid white;
+    }
+
+    .offline {
+        background-color: #c23616 !important;
+    }
+
+    .user_info {
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-left: 15px;
+    }
+
+        .user_info span {
+            font-size: 20px;
+            color: white;
+        }
+
+        .user_info p {
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+        }
+
+    .video_cam {
+        margin-left: 50px;
+        margin-top: 5px;
+    }
+
+        .video_cam span {
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            margin-right: 20px;
+        }
+
+    .msg_cotainer {
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-left: 10px;
+        border-radius: 25px;
+        background-color: #82ccdd;
+        padding: 10px;
+        position: relative;
+    }
+
+    .msg_cotainer_send {
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-right: 10px;
+        border-radius: 25px;
+        background-color: #78e08f;
+        padding: 10px;
+        position: relative;
+    }
+
+    .msg_time {
+        position: absolute;
+        left: 0;
+        bottom: -15px;
+        color: rgba(255,255,255,0.5);
+        font-size: 10px;
+    }
+
+    .msg_time_send {
+        position: absolute;
+        right: 0;
+        bottom: -15px;
+        font-size: 10px;
+    }
+
+    .msg_head {
+        position: relative;
+    }
+
+    #action_menu_btn {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        color: white;
+        cursor: pointer;
+        font-size: 20px;
+    }
+
+    .action_menu {
+        z-index: 1;
+        position: absolute;
+        padding: 15px 0;
+        background-color: rgba(0,0,0,0.5);
+        color: white;
+        border-radius: 15px;
+        top: 30px;
+        right: 15px;
+        display: none;
+    }
+
+        .action_menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .action_menu ul li {
+                width: 100%;
+                padding: 10px 15px;
+                margin-bottom: 5px;
+            }
+
+                .action_menu ul li i {
+                    padding-right: 10px;
+                }
+
+                .action_menu ul li:hover {
+                    cursor: pointer;
+                    background-color: rgba(0,0,0,0.2);
+                }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                            <a href="@Url.Action("Index", "purchaseorder",new { isListlocation="Yes" })" class="text-danger">Purchase Order</a>  &gt;
+                            Purchase Order View &nbsp;</h1>
+                        <span>&nbsp;&nbsp;PO# : @Model.PurchaseOrderNo </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index", "PurchaseOrder",new {isListlocation="Yes",isFromPayable=isFromPayable})" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div id="parentHorizontalTab" class="mt-3">
+        <input type="hidden" name="IsShowInvoiceDetail" id="IsShowInvoiceDetail" value="@isShowInvoice" />
+        <ul class="resp-tabs-list hor_1">
+            <li id="PurchaseOrderTab" class="tab1">Purchase Order Details</li>
+            <li id="InvoiceDetailTab" class="tab2">Invoice Details</li>
+            <li id="ReceiveItemTab" class="tab2">Receive Items</li>
+        </ul>
+        <div class="resp-tabs-container hor_1 boxshadow">
+
+            <div class="page1 p-3">
+                @using (Html.BeginForm("SaveOrUpdate", "PurchaseOrder", FormMethod.Post, new { @id = "formPurchaseOrder", enctype = "multipart/form-data" }))
+                {
+                    <div class="col-md-12">
+                        <div class="bg-white boxshadow h-100">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black">Purchase Order Details</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="row gutter-20">
+
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.POName, "PO Name")
+                                                    <samp class="text-danger">*</samp>
+                                                    @Html.TextBoxFor(p => p.POName, "", new { @class = "form-control", placeholder = "PO Name", @maxlength = "200" })
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.PrinterOverrideName, "Printer Override Name")
+                                                    @Html.TextBoxFor(p => p.PrinterOverrideName, "", new { @class = "form-control", placeholder = "Printer Override Name", @maxlength = "300" })
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.PurchaseOrderNo, "Purchase Order No")
+                                                    <samp class="text-danger">*</samp>
+                                                    @Html.TextBoxFor(p => p.PurchaseOrderNo, "", new { @class = "form-control", placeholder = "Purchase Order No", @readonly = "readonly" })
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Branch Location <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.BranchLocationId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Request Date <samp class="text-danger">*</samp></label>
+                                                    <div class="input-group" id="datetimepicker1">
+                                                        <input type="text" value="@Model.RequestDate" class="form-control" name="RequestDate" id="RequestDate">
+                                                        <div class="input-group-prepend">
+                                                            <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">PO Recurring Type<samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.HiddenFor(p => p.PurchaseOrderId, new { @class = "PoId" })
+                                                        @Html.HiddenFor(p => p.PurchaseOrderNo)
+                                                        @Html.HiddenFor(p => p.ApprovedStatus)
+                                                        @Html.HiddenFor(p => p.ApprovedBy)
+                                                        @Html.HiddenFor(p => p.RejectReason)
+                                                        @Html.HiddenFor(p => p.SalesTaxPercentage, new { @class = "hdnSalesTaxPercentage" })
+                                                        <input type="hidden" id="SalesTaxIdValue" value="@Model.SalesTaxId?.ToString()?.ToUpper()" />
+                                                        @Html.DropDownListFor(m => m.PORecurringTypeId, new SelectList(Model.ListOfPORecurringType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.PORecurringTypeId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Customers Account <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @*<div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Billable <samp class="text-danger">*</samp></label>
+                                                <div class="form-group">
+                                                @Html.DropDownListFor(m => m.BillableId, new SelectList(Model.ListOfBillable, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.BillableId, "", new { @style = "color:red" })
+                                                </div>
+                                                </div>
+                                                </div>*@
+
+
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Billing Type <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.BillingTypeId, new SelectList(Model.ListOfBillingType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.BillingTypeId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="col-sm-6 col-md-3 projectDetail">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Project </label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.ProjectId, new SelectList(Model.ListOfProjects, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.ProjectId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Customer Representative</label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.CustomerForemanId, new SelectList(Model.ListOfCustomerRepresentative, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.CustomerForemanId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @if (Model.PurchaseOrderId == Guid.Empty)
+                                            {
+                                                <div class="col-sm-6 col-md-3">
+                                                    <div class="form-group position-relative">
+                                                        <label for="exampleInputEmail1">Select Vendor <samp class="text-danger">*</samp></label>
+                                                        <div class="form-group">
+                                                            @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control", @onchange = "ClearItemDetail()" })
+                                                            @Html.ValidationMessageFor(a => a.VendorId, "", new { @style = "color:red" })
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="col-sm-6 col-md-3">
+                                                    <div class="form-group position-relative">
+                                                        <label for="exampleInputEmail1">Select Vendor <samp class="text-danger">*</samp></label>
+                                                        <div class="form-group">
+                                                            @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control", @disabled = "disabled" })
+                                                            @Html.HiddenFor(m => m.VendorId)
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Payment Method <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.PaymentMethodId, new SelectList(Model.ListOfPaymentMethod, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.PaymentMethodId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*<label for="exampleInputEmail1">Assigned to <samp class="text-danger">*</samp></label>
+                                                        <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.SupervisorId, new SelectList(Model.ListOfSupervisor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.SupervisorId, "", new { @style = "color:red" })
+                                                        </div>*@
+                                                    <label>Assigned to<samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        <select id="AsignedToIds" multiple="multiple" class="chosen-select-no-results form-control AsignedToIds" name="AsignedToIds" disabled tabindex="11">
+                                                            @if (Model.ListOfSupervisor != null)
+                                                            {
+                                                                foreach (var item in Model.ListOfSupervisor)
+                                                                {
+                                                                    if (item.Text != null)
+                                                                    {
+                                                                        if (item.Selected)
+                                                                        {
+                                                                            <option value="@item.Value" selected="selected">
+                                                                                @item.Text
+                                                                            </option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@item.Value">
+                                                                                @item.Text
+                                                                            </option>
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Lease Location <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfLeaseLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                           
+
+                                            <div class="col-sm-12">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Description / Note</label>
+                                                    @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 mt-4">
+                        <div class="bg-white boxshadow h-100">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-7 font-size18 dark-black">Items Details</div>
+                                    <div class="col-5 text-right mt-1 mt-sm-0"><a id="btnAddNewItem" class="btn btn-dark btn-sm ptp3 pbp3">Add New</a> </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-style text-nowrap mbp0" id="maintable">
+                                                <thead>
+                                                    <tr>
+                                                        <th width="20%" style="text-align:center">Item Description</th>
+                                                        <th width="3%" style="text-align:center">Billable</th>
+                                                        <th width="3%" style="text-align:center">Assets</th>
+                                                        <th width="11%" style="text-align:center">Unit of Measure</th>
+                                                        <th width="8%" style="text-align:center">Quantity</th>
+                                                        <th width="22%" style="text-align:center">GL Code</th>
+                                                        @*<th width="6%" style="text-align:center">Received Quantity</th>*@
+                                                        <th width="10%" style="text-align:center">Unit Price ($)</th>
+                                                        <th width="4%" style="text-align:center">Tax</th>
+                                                        <th width="12%" style="text-align:center">Total ($)</th>
+                                                        <th width="8%" class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (Model.PurchaseOrderDetailViewModels.Count > 0)
+                                                    {
+
+                                                        @foreach (var item in Model.PurchaseOrderDetailViewModels)
+                                                        {
+                                                            { await Html.RenderPartialAsync("_ItemsDetails", item); }
+                                                        }
+                                                    }
+                                                    <tr class="bg-light">
+                                                        <td class="id" style="visibility:hidden"></td>
+                                                        <td style="height: 3px;"></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr id="trsubttl" @*class="d-none"*@>
+                                                        <td class="id" style="visibility:hidden"></td>
+                                                        @*<td></td>*@
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td class="text-right text-dark">Sub Total</td>
+                                                        <td class="text-right">@Html.TextBoxFor(p => p.SubTotal, "", new { @readonly = "readonly", @class = "form-control text-right" })</td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr id="trSalesTax" @*class="d-none"*@>
+                                                        <td class="id" style="visibility:hidden"></td>
+                                                        @*<td></td>*@
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td class="text-right text-dark">Sales Tax</td>
+                                                        <td>@Html.DropDownListFor(m => m.SalesTaxId, new SelectList(Model.ListOfSalesTax, "Value", "Text"), null, new { @class = "form-control" })</td>
+                                                        <input type="hidden" id="SalesTaxIdValue" value="@Model.SalesTaxId?.ToString()?.ToUpper()" />
+                                                        <td class="text-right"><span id="trSalesTaxPercentage">@Model.SalesTaxPercentage.ToString("0.000")</span> %</td>
+                                                        <td class="text-right" id="trSalesTaxAmount">@Html.TextBoxFor(p => p.SalesTaxAmount, "{0:0.00}", new { @readonly = "readonly", @class = "form-control text-right" })</td>
+                                                        <td></td>
+                                                    </tr>
+                                                    @foreach (var item in Model.PurchaseOrderTaxDetailRequests)
+                                                    {
+                                                        var trClasse = item.TaxId + "_Tax";
+                                                        var chkIds = item.TaxId + "_Chk";
+                                                        var IsCheckd = "";
+                                                        if (item.IsUsed)
+                                                        {
+                                                            IsCheckd = "checked='checked'";
+                                                        }
+                                                        <tr class="Taxes @trClasse">
+                                                            <td class="id" style="visibility: hidden"></td>
+                                                            @*<td></td>*@
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td>
+                                                                <div class="custom-control custom-checkbox">
+                                                                    <input @IsCheckd data-val="true" onchange="OnTaxCheChange(this);" data-val-required="The IsSalesTax field is required." id="@chkIds" name="@chkIds" type="checkbox" value="@item.IsUsed">
+                                                                    &nbsp;<label for="@chkIds">@item.TaxName</label>
+                                                                </div>
+                                                            </td>
+                                                            <td class="text-right">
+                                                                <input type="hidden" class="taxId" value="@item.TaxId" />
+                                                                <input class="form-control text-right txtTax" data-val="true" data-val-number="The field SalesTax must be a number." data-val-required="The SalesTax field is required." id="SalesTax" name="SalesTax" readonly="readonly" type="text" value="@item.TaxValue">
+                                                            </td>
+                                                            <td></td>
+                                                        </tr>
+                                                    }
+                                                    <tr id="trgrdttl" class="font-size16 font-w600">
+                                                        <td class="id" style="visibility:hidden"></td>
+                                                        @*<td></td>*@
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td class="text-right text-dark">Grand Total</td>
+                                                        <td class="text-right">@Html.TextBoxFor(p => p.GrandTotal, "", new { @readonly = "readonly", @class = "form-control text-right" })</td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            @foreach (var item in Model.PurchaseOrderTaxDetailRequests)
+                                            {
+                                                <div class="d-none">
+                                                    @{
+                                                        var chkIds = item.TaxId + "_Chks";
+                                                        var IsCheckd = "";
+                                                        if (item.IsUsed)
+                                                        {
+                                                            IsCheckd = "checked='checked'";
+                                                        }
+                                                        <input @IsCheckd data-val="true" onchange="OnTaxCheChange(this);" data-val-required="The IsSalesTax field is required." id="@chkIds" name="@chkIds" type="checkbox" value="@item.IsUsed">
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 mt-4">
+                        <div class="bg-white boxshadow h-100">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-12 font-size18 dark-black">Upload Docs</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="row gutter-20">
+                                            <div class="col-sm-6">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Upload file <small> (Receipts, Quotes or Invoices)</small></label>
+                                                    <div class="input-group">
+                                                        <input type="text" class="form-control">
+                                                        <label class="input-group-prepend">
+                                                            <span class="btn darkgraybg">
+                                                                Browse<input type="file" id="fUpload" name="files" multiple class="form-control fUpload" style="display: none;" />
+                                                            </span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div id="documents" class="col-sm-12">
+                                                @for (int i = 0; i < Model.PurchaseOrderDocumentsViewModels.Count; i++)
+                                                {
+                                                    <div class="img-box mtp5">
+                                                        <a href="#" onClick="removeDiv(this,@Model.PurchaseOrderDocumentsViewModels[i].DocumentId)" id="@Model.PurchaseOrderDocumentsViewModels[i].DocumentId" class="closeimg"><i class="fas fa-times"></i></a>
+                                                        <div onclick="DownloadPoFile(`@Model.PurchaseOrderDocumentsViewModels[i].DocumentId`)" class="file-img align-items-center d-table text-center w-100">
+                                                            <div class="d-table-cell align-middle"> <i class="far fa-file-pdf"></i> </div>
+                                                        </div>
+                                                        <div class="img-name IsEdit" id=@Model.PurchaseOrderDocumentsViewModels[i].FileName>@Model.PurchaseOrderDocumentsViewModels[i].FileName</div>
+                                                        @Html.HiddenFor(p => p.PurchaseOrderDocumentsViewModels[i].DocumentId, new { @class = "DocumentId" })
+                                                        @Html.HiddenFor(p => p.PurchaseOrderDocumentsViewModels[i].FileName, new { @class = "FileName" })
+                                                    </div>
+                                                }
+                                                @*@foreach (var item in Model.PurchaseOrderDocumentsViewModels)
+                                                    {
+                                                    { await Html.RenderPartialAsync("_PurchaseOrderDocument", item); }
+                                                    }*@
+                                                <label class="btn btn-primary browsebtn mtp5">
+                                                    <div class="d-table text-center w-100">
+                                                        <span class="d-table-cell align-middle">
+                                                            <i class="fas fa-plus"></i> <input type="file" class="singleDoc" name="files" id="singleDoc" style="display: none;">
+                                                        </span>
+                                                    </div>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-12 mt-3 text-right">
+
+
+                            <a class="btn btn-primary btn-dark mr-1" href="@Url.Action("Index", "PurchaseOrder",new {isListlocation="Yes",isFromPayable=isFromPayable })">Cancel</a>
+
+                            @if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft)
+                            {
+                                <button type="submit" id="IsSaveAsDraft" class="btn btn-primary btn-dark mr-1" @*onclick="location.href='/PurchaseOrder/PurchaseOrderList'"*@>Save As Draft</button>
+                            }
+
+                            <button type="submit" class="btn btn-danger" @*onclick="location.href='/PurchaseOrder/PurchaseOrderList'"*@>Submit</button>
+
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="page2 p-3">
+                <div class="col-md-12 invoiceDetail">
+                    @{
+                        await Html.RenderPartialAsync("_InvoicesListView", Model);
+                    }
+                </div>
+            </div>
+            <div class="page3 p-3">
+                <div class="row">
+                    <div class="col-md-7 col-sm-6">
+                    </div>
+                    <div class="col-md-3 col-sm-4 text-right">
+
+                    </div>
+                    <div class="col-md-2 text-right">
+                    </div>
+                </div>
+                <div class="row ptp10 pl-3 pr-3 pbp10">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-style text-nowrap mbp0" id="tblItemTaxDetail">
+                            <thead>
+                                <tr>
+                                    @*<th class="text-left"></th>*@
+                                    <th class="text-left">Receipt #</th>
+                                    <th class="text-left">Received Date</th>
+                                    <th class="text-left">Items</th>
+                                    <th class="text-right">Received Quantity</th>
+                                    <th class="text-right">Total Quantity</th>
+                                    <th class="text-left">Invoice #</th>
+                                    <th class="text-right">Received Total</th>
+                                    <th class="text-right">Invoice Total</th>
+                                    @* <th class="text-center">Action</th>*@
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+
+                                    foreach (var item in Model.PurchaseOrderReceiveItemsListViewModels)
+                                    {
+                                        <tr>
+                                            @*<td rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left"><input type="checkbox" name="IsAssignInvoice" id="IsAssignInvoice" class="form-control" /></td>*@
+                                            <td rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left">@item.ReceiptNo</td>
+                                            <td rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left">@item.ReceiveDate.ToString("MM/dd/yyyy")</td>
+                                            <td class="text-left">@item.POReceiveItemChildListViewModels.FirstOrDefault().ItemDescription</td>
+                                            <td class="text-right">@item.POReceiveItemChildListViewModels.FirstOrDefault().ReceiveQty</td>
+                                            <td class="text-right">@item.POReceiveItemChildListViewModels.FirstOrDefault().TotalQty</td>
+                                            <td rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left">@item.InvoiceNo</td>
+                                            <td rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-right">@item.ReceiveTotal</td>
+                                            <td rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-right">@item.InvoiceTotal</td>
+                                            @*<td rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-center">
+                                                    <a href="/PurchaseOrder/EditReceiveItems?receiptId=@item.POReceiveItemId" class="grid-icon"><i class="far fa-edit"></i></a>
+                                                </td>*@
+                                        </tr>
+                                        int m = 0;
+                                        @foreach (var items in item.POReceiveItemChildListViewModels)
+                                        {
+                                            if (m != 0)
+                                            {
+                                                <tr>
+                                                    <td class="text-left">@items.ItemDescription</td>
+                                                    <td class="text-right">@items.ReceiveQty</td>
+                                                    <td class="text-right">@items.TotalQty</td>
+                                                </tr>
+                                            }
+                                            m++;
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12 mt-4">
+        <div class="bg-white boxshadow h-100">
+            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                <div class="row align-items-center">
+                    <div class="col-12 font-size18 dark-black">Edit History</div>
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <div class="p-3">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered table-style text-nowrap mbp0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                        <th>User</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.PurchaseOrderEditHistoryViewModels.Count; i++)
+                                    {
+                                        <tr>
+                                            <td>@Model.PurchaseOrderEditHistoryViewModels[i].EditedDate</td>
+                                            @if (@Model.PurchaseOrderEditHistoryViewModels[i].Action.ToLower() == "edited")
+                                            {
+                                                <td><a href="javascript:void(0)" onclick="showHideRowPOHistory(`@Model.PurchaseOrderEditHistoryViewModels[i].EditHistoryId`)">@Model.PurchaseOrderEditHistoryViewModels[i].Action</a></td>
+                                            }
+                                            else
+                                            {
+                                                <td>@Model.PurchaseOrderEditHistoryViewModels[i].Action</td>
+                                            }
+                                            <td>@Model.PurchaseOrderEditHistoryViewModels[i].ChangesMadeBy</td>
+                                            <td style="white-space:normal;">@Model.PurchaseOrderEditHistoryViewModels[i].Notes</td>
+                                        </tr>
+                                        <tr id="@Model.PurchaseOrderEditHistoryViewModels[i].EditHistoryId" style="display:none; background: #f2e5ff;">
+                                            <td colspan="4">
+                                                <table class="table table-style text-wrap mbp0" id="tbl-@Model.PurchaseOrderEditHistoryViewModels[i].EditHistoryId">
+                                                    <thead>
+                                                        <tr>
+                                                            <th width="30%">Field Name</th>
+                                                            <th width="35%">Old Value</th>
+                                                            <th width="35%">New Value</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-commons">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <input type="hidden" id="statusCode" name="statusCode" value="" />
+                        <input type="hidden" id="id" name="id" value="" />
+                        <input type="hidden" id="IsCustomer" name="IsCustomer" value="" />
+                        <label for="lblReason" id="lblReason">Reject Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReason" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnDoneEdit">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="AddSalesTaxPopUp" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="~/js/Custome/DetailViewPO.js"></script>
+}
+

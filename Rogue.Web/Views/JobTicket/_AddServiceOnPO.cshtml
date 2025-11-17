@@ -1,0 +1,42 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketServiceDetailViewModel
+
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("JobTicketServiceDetailViewModels"))
+    {
+        <td width="25%">@Model.ServiceName</td>
+        <td style="width:8%"> @Html.TextBoxFor(p => p.Quantity, "", new { @class = "form-control qty", @onchange = "CalculationTaxesPOS(this);" })</td>
+        <td width="20%">
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRate(this);", @class = "form-control listEquipCharges", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td width="8%">
+            @*@Model.Rate*@
+            @Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control employeeRate", @onchange = "CalculationTaxesPOS(this);" })
+        </td>
+        <td width="8%">@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply" })  &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label></td>
+        <td width="30%">
+            @Html.TextBoxFor(p => p.Note, new { @class = "form-control note" })
+        </td>
+        @*<td class="text-center">
+                <a href="#" onclick="EditService(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+                <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>*@
+        @Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+        @Html.HiddenFor(p => p.PurchaseOrderDetailId,new {@class="purchaseOrderDetailId"})
+        @Html.HiddenFor(p => p.JobTicketId)
+        @Html.HiddenFor(p => p.PurchaseOrderId)
+        @Html.HiddenFor(p => p.ServiceId, new { @class = "serviceId" })
+        @Html.HiddenFor(p => p.ServiceName)
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
+        @Html.HiddenFor(p => p.Quantity)
+        @Html.HiddenFor(p => p.RateTypeName)
+        @Html.HiddenFor(p => p.Rate)
+        @Html.HiddenFor(p => p.IsTaxApply)
+        @Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
+        @Html.HiddenFor(p => p.Amount)
+        @Html.HiddenFor(p => p.Note)
+    }
+</tr>

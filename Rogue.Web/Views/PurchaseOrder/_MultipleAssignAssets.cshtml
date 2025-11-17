@@ -1,0 +1,16 @@
+﻿@model Rogue.Common.Models.MultipleAssignAssetsViewModel
+@{
+    Layout = null;
+    var count = 0;
+    var ttlItem = Model.AssignAssets.Count();
+}
+
+@foreach (var item in Model.AssignAssets)
+{
+    ++count;
+    ViewBag.count = count;
+    ViewBag.ttlItem = ttlItem;
+
+    @Html.Partial("AssignAssets", item)
+}
+

@@ -1,0 +1,148 @@
+﻿@model Rogue.Common.Models.YardLocationViewModel
+@{
+    if (ViewBag.IsViewOnly)
+        ViewData["Title"] = "Solo Manager | Yard Location";
+    else if (Model.YardLocationId != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Yard Location";
+    else
+        ViewData["Title"] = "Solo Manager | Add Yard Location";
+
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (ViewBag.IsViewOnly)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Yard Location</h1>
+                        }
+                        else if (Model.YardLocationId != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Edit Yard Location</h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Add Yard Location</h1>
+                        }
+                        <h1 class="font-size20 text-danger d-inline-block">Add Yard Location</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="ml-1 roundbtn" href="@Url.Action("Index","YardLocation")"><i class="fas fa-arrow-left"></i></a> </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "YardLocation", FormMethod.Post, new { @id = "formYardLocation", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">Yard Location Name</label>
+                                            @Html.HiddenFor(p => p.YardLocationId)
+                                            @Html.LabelFor(p => p.YardLocationName, "Yard Location Name")
+                                            @Html.TextBoxFor(p => p.YardLocationName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description / Note</label>
+                                            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/YardLocation/Index'">Back</button>
+                @if (!ViewBag.IsViewOnly)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">Add</button>
+                }
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.form/3.51/jquery.form.min.js"></script>*@
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $(document).on("submit", "#formYardLocation", function (e) {
+                YardLocationValidation();
+                e.preventDefault();
+                var form = $(this);
+                form.ajaxSubmit({
+                    beforeSubmit: function () {
+                        if (!form.valid()) {
+                            return false;
+                        }
+                        else {
+                            return true;
+                        }
+                    },
+                    success: function (res) {
+                        if (res.Code == 200) {
+                            window.location.href = "Index";
+                            toastr.success(res.Message, "Success");
+                        } else {
+                            toastr.error(res.Message, "Error");
+                        }
+                    },
+                    Errors: function () {
+                        toastr.success("Server get error response.", "Success");
+                    }
+                });
+                return false;
+            });
+
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".chosen-select").chosen({
+                no_results_text: "Oops, nothing found!"
+            });
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            })
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        function YardLocationValidation() {
+            $("#formYardLocation").validate({
+                rules: {
+                    YardLocationName: { required: true }
+                },
+                highlight: function (element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function (element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+        }
+    </script>
+}

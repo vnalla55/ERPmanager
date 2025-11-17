@@ -1,0 +1,122 @@
+name: Deploy to Azure Production
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:  # Allow manual triggering
+
+env:
+  DOTNET_VERSION: '6.0.x'
+  AZURE_API_APP_NAME: 'solomanager-api'     # Replace with your Azure App Service name
+  AZURE_WEB_APP_NAME: 'solomanager-web'     # Replace with your Azure App Service name
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest
+
+    steps:
+      # ============================================
+      # CHECKOUT & SETUP
+      # ============================================
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # ============================================
+      # CONFIGURE NUGET (TELERIK)
+      # ============================================
+      - name: Configure Telerik NuGet feed
+        shell: pwsh
+        run: |
+          Write-Host "Configuring Telerik NuGet feed..."
+
+          if (Test-Path nuget.config) {
+            dotnet nuget remove source Telerik --configfile nuget.config 2>$null | Out-Null
+            dotnet nuget remove source telerik --configfile nuget.config 2>$null | Out-Null
+          }
+
+          dotnet nuget add source "https://nuget.telerik.com/v3/index.json" `
+            --name Telerik `
+            --username "api-key" `
+            --password "$env:TELERIK_NUGET_KEY" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+          Write-Host "Telerik NuGet feed configured successfully"
+        env:
+          TELERIK_NUGET_KEY: ${{ secrets.TELERIK_NUGET_KEY }}
+
+      # ============================================
+      # RESTORE & BUILD
+      # ============================================
+      - name: Restore NuGet packages
+        run: dotnet restore Rogue.sln
+
+      - name: Build solution (Release)
+        run: dotnet build Rogue.sln --configuration Release --no-restore
+
+      # ============================================
+      # PUBLISH ARTIFACTS
+      # ============================================
+      - name: Publish Rogue.API
+        run: dotnet publish Rogue.API/Rogue.API.csproj --configuration Release --no-build --output ./publish/api
+
+      - name: Publish Rogue.Web
+        run: dotnet publish Rogue.Web/Rogue.Web.csproj --configuration Release --no-build --output ./publish/web
+
+      # ============================================
+      # DEPLOY TO AZURE APP SERVICE - API
+      # ============================================
+      - name: Deploy API to Azure App Service
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ env.AZURE_API_APP_NAME }}
+          publish-profile: ${{ secrets.AZURE_API_PUBLISH_PROFILE }}
+          package: ./publish/api
+
+      # ============================================
+      # DEPLOY TO AZURE APP SERVICE - WEB
+      # ============================================
+      - name: Deploy Web to Azure App Service
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ env.AZURE_WEB_APP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEB_PUBLISH_PROFILE }}
+          package: ./publish/web
+
+      # ============================================
+      # POST-DEPLOYMENT VERIFICATION
+      # ============================================
+      - name: Verify API deployment
+        shell: pwsh
+        run: |
+          Write-Host "Waiting for API to start..."
+          Start-Sleep -Seconds 30
+
+          $apiUrl = "https://${{ env.AZURE_API_APP_NAME }}.azurewebsites.net"
+          try {
+            $response = Invoke-WebRequest -Uri $apiUrl -UseBasicParsing -TimeoutSec 30
+            Write-Host "✓ API is responding with status: $($response.StatusCode)"
+          } catch {
+            Write-Warning "API health check failed: $_"
+          }
+
+      - name: Verify Web deployment
+        shell: pwsh
+        run: |
+          Write-Host "Waiting for Web app to start..."
+          Start-Sleep -Seconds 30
+
+          $webUrl = "https://${{ env.AZURE_WEB_APP_NAME }}.azurewebsites.net"
+          try {
+            $response = Invoke-WebRequest -Uri $webUrl -UseBasicParsing -TimeoutSec 30
+            Write-Host "✓ Web app is responding with status: $($response.StatusCode)"
+          } catch {
+            Write-Warning "Web app health check failed: $_"
+          }

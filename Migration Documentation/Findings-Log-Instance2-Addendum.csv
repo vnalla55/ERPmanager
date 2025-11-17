@@ -1,0 +1,4 @@
+Severity,Area,FileOrPath,LineOrEvidence,Issue,Recommendation,Owner,Status
+MEDIUM,DB/Hangfire,(DB) Scheduler.Schema,E105; scripts/03_validation_queries.sql,# of rows in [Scheduler].[Schema] is 0 or inaccessible,Confirm on target DB; allow Hangfire to seed/upgrade schema or run installer,Instance-2,Open
+MEDIUM,DB,C:\Users\Stephen Baltazar\Solomanager-dev\Migration Documentation\Artifacts\validation_E313.txt,E313,sqlcmd validations failed from this environment (exit 1),Re-run on DB host with proper auth; attach outputs showing expected=62,present=62,Instance-2,Open
+LOW,Packages,C:\Users\Stephen Baltazar\Solomanager-dev\Rogue.API\Rogue.API.csproj,NU1901/NU1902/NU1903 build warnings,Review Magick.NET and legacy packages; plan upgrades/mitigations (non-blocking),Instance-1,Open

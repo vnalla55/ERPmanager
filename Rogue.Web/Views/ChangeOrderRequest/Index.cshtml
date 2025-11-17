@@ -1,0 +1,365 @@
+﻿@using Kendo.Mvc.UI;
+@model Rogue.Common.Models.ProjectListViewModel
+
+@{
+    ViewData["Title"] = "Solo Manager | Change Order";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var changeOrderRequestColumnWidths = new Dictionary<string, int>();
+
+    bool isAddPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Add" && m.IsAccess).Any());
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    //bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    bool isApproveOrReject = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Approve/Reject" && m.IsAccess).Any());
+    bool isCustomerApproveOrReject = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Customer Approval/Reject" && m.IsAccess).Any());
+    bool isSendQuote = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Send Quote" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    //int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    int isApproveOrRejectInt = isApproveOrReject == true ? 1 : 0;
+    int isCustomerApproveOrRejectInt = isCustomerApproveOrReject == true ? 1 : 0;
+    int isSendQuoteInt = isSendQuote == true ? 1 : 0;
+    string location = Convert.ToString(TempData["location"]);
+    string passProjectName = @ViewData["ProjectNameValue"] == null ? string.Empty : @ViewData["ProjectNameValue"].ToString();
+    int passApprovedStatus = @ViewData["ApprovedStatusValue"] == null ? -1 : Convert.ToInt32(@ViewData["ApprovedStatusValue"]);
+
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+
+    bool isUpdatePermProject = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    //int isUpdatePermInt = 1;
+    //bool isAddPerm = true;
+    //bool isUpdatePerm = true;
+    //int isDeletePermInt = 1;
+    //int isApproveOrRejectInt = 1;
+    //int isCustomerApproveOrRejectInt = 1;
+    //int isSendQuoteInt = 1;
+}
+<head>
+    <style>
+        #ChangeOrderRequestGrid table {
+            min-width: 100%;
+        }
+
+        #grid-wrapper {
+            width: 100%;
+            min-height: 300px;
+            position: relative;
+            border: 1px solid #ddd;
+            overflow: hidden; /* Prevent extra scrollbar */
+        }
+
+        .k-header.sort-highlight {
+            background-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (!string.IsNullOrEmpty(passProjectName))
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a> &gt;
+                                <a href="@Url.Action("Index", "ProjectOverview")#parentHorizontalTab3" class="text-danger">Project Overview</a> &gt;
+                                Change Orders
+                            </h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a> &gt;
+                                Change Orders
+                            </h1>
+                        }
+                        @*<h1 class="font-size20 text-danger d-inline-block">Change Orders</h1>*@
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            changeOrderRequestColumnWidths = ((IEnumerable<dynamic>)ViewBag.CloumnList)
+                            .GroupBy(x => x.ColumnName)
+                            .Select(g => g.First())
+                            .ToDictionary(
+                            x => (string)x.ColumnName,
+                            x =>
+                            {
+                                var width = x.ColumnWidth;
+                                int parsedWidth = 0;
+                                if (!string.IsNullOrEmpty(width) && int.TryParse(width, out parsedWidth))
+                                {
+                                    return parsedWidth;
+                                }
+                                return parsedWidth;
+                            });
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Change Order Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Project Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Customer</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Total Quote ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Total Cost ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Created Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Project Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice Billing Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Contact name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Customer Received Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Customer Approval</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            @if (IsAdmin)
+            {
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+            }
+            <a class="ml-1 roundbtn" onclick="ExportCOAllPages()" title="Export"><i class="fas fa-file-export"></i></a>
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (isAddPerm)
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("CreateChangeOrderRequest","ChangeOrderRequest",new { location="list"})" title="Add New"><i class="fas fa-plus"></i></a>
+            }
+            @if (!string.IsNullOrEmpty(passProjectName))
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("Index","ProjectOverview")#parentHorizontalTab3" title="Back"><i class="fas fa-arrow-left"></i></a>
+            }
+            else
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("Index","Projects")" title="Back"><i class="fas fa-arrow-left"></i></a>
+            }
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchChangeOrderRequests()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearChangeOrderRequests()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div id="grid-wrapper">
+                @(
+                    Html.Kendo().Grid<Rogue.Common.Models.ChangeOrderRequestListViewModel>()
+                    .Name("ChangeOrderRequestGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.ChangeOrderId).Hidden();
+                        if (IsAdmin)
+                        {
+                            columns.Bound(c => c.ChangeOrderId).Width(30).Title("Select").Filterable(false).Sortable(false).ClientTemplate("#if(ApprovedStatus==1) { #" + "<input type='checkbox' class='k-checkbox checkbox check-box-inner' />" + "#} else { #" + "" + "#} #").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                        }
+                        if (isUpdatePerm)
+                        {
+                            columns.Bound(c => c.ChangeOrderName).Width(changeOrderRequestColumnWidths.ContainsKey("ChangeOrderName") && changeOrderRequestColumnWidths["ChangeOrderName"] != 0 ? changeOrderRequestColumnWidths["ChangeOrderName"] : 200).Title("Change Order Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #", location = "list" }) + "' " + "" +
+                            "" +
+                            "> #= ChangeOrderName #</a>" + "#} #"); //.Filterable(f => f.UI("ChangeOrderNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.ChangeOrderName).Width(changeOrderRequestColumnWidths.ContainsKey("ChangeOrderName") && changeOrderRequestColumnWidths["ChangeOrderName"] != 0 ? changeOrderRequestColumnWidths["ChangeOrderName"] : 200).Title("Change Order Name").HtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("ChangeOrderNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+
+                        if (isUpdatePermProject)
+                        {
+                            columns.Bound(c => c.ProjectName).Width(changeOrderRequestColumnWidths.ContainsKey("ProjectName") && changeOrderRequestColumnWidths["ProjectName"] != 0 ? changeOrderRequestColumnWidths["ProjectName"] : 200).Title("Project Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' target='_blank' href='" + Url.Action("Edit", "Project", new { projectId = "#= ProjectId #", location = "Index" }) + "' " + "" +
+                            "" +
+                            "> #= ProjectName #</a>" + "#} #"); //.Filterable(f => f.UI("ChangeOrderProjectNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.ProjectName).Width(changeOrderRequestColumnWidths.ContainsKey("ProjectName") && changeOrderRequestColumnWidths["ProjectName"] != 0 ? changeOrderRequestColumnWidths["ProjectName"] : 200).Title("Project Name").HtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("ChangeOrderProjectNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+
+                        //columns.Bound(c => c.ProjectName).Title("Project Name").HtmlAttributes((new { @class = "text-left" })).Filterable(true);
+                        columns.Bound(c => c.CustomerName).Width(changeOrderRequestColumnWidths.ContainsKey("CustomerName") && changeOrderRequestColumnWidths["CustomerName"] != 0 ? changeOrderRequestColumnWidths["CustomerName"] : 150).Title("Customer").HtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("ChangeOrderCustomerNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.TotalQuote).Width(changeOrderRequestColumnWidths.ContainsKey("TotalQuote") && changeOrderRequestColumnWidths["TotalQuote"] != 0 ? changeOrderRequestColumnWidths["TotalQuote"] : 150).Title("Total Quote ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                        columns.Bound(c => c.TotalCost).Width(changeOrderRequestColumnWidths.ContainsKey("TotalCost") && changeOrderRequestColumnWidths["TotalCost"] != 0 ? changeOrderRequestColumnWidths["TotalCost"] : 150).Title("Total Cost ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                        columns.Bound(c => c.CreatedDate).Width(changeOrderRequestColumnWidths.ContainsKey("CreatedDate") && changeOrderRequestColumnWidths["CreatedDate"] != 0 ? changeOrderRequestColumnWidths["CreatedDate"] : 180).Title("Created Date").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.ProjectType).Width(changeOrderRequestColumnWidths.ContainsKey("ProjectType") && changeOrderRequestColumnWidths["ProjectType"] != 0 ? changeOrderRequestColumnWidths["ProjectType"] : 180).Title("Project Type").HtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("ProjectTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.ApprovedStatus).Width(changeOrderRequestColumnWidths.ContainsKey("TotalCost") && changeOrderRequestColumnWidths["ApprovedStatus"] != 0 ? changeOrderRequestColumnWidths["ApprovedStatus"] : 180).Title("ApprovedStatus").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#}else if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("ApprovedStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                        columns.Bound(c => c.InvoiceType).Width(changeOrderRequestColumnWidths.ContainsKey("InvoiceType") && changeOrderRequestColumnWidths["InvoiceType"] != 0 ? changeOrderRequestColumnWidths["InvoiceType"] : 180).Title("Invoice Billing Type").Filterable(f => f.UI("InvoiceTypeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.ContactPersonName).Width(changeOrderRequestColumnWidths.ContainsKey("ContactPersonName") && changeOrderRequestColumnWidths["ContactPersonName"] != 0 ? changeOrderRequestColumnWidths["ContactPersonName"] : 180).Title("Contact name").HtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("ChangeOrderContactNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.CustomerReceivedDate).Width(changeOrderRequestColumnWidths.ContainsKey("CustomerReceivedDate") && changeOrderRequestColumnWidths["CustomerReceivedDate"] != 0 ? changeOrderRequestColumnWidths["CustomerReceivedDate"] : 180).Title("Customer Received Date").Filterable(false).ClientTemplate("#= CustomerReceivedDate ? kendo.toString(kendo.parseDate(CustomerReceivedDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.CustomerApprovedStatus).Width(changeOrderRequestColumnWidths.ContainsKey("CustomerApprovedStatus") && changeOrderRequestColumnWidths["CustomerApprovedStatus"] != 0 ? changeOrderRequestColumnWidths["CustomerApprovedStatus"] : 180).Title("Customer Approval").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(CustomerApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#}  else if(CustomerApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ CustomerQuoteApproverName }\",\"${ CustomerRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= CustomerQuoteApproverName # &#013;Reason: #= CustomerRejectReason #' onclick='AproveRejectReason(\"${ CustomerQuoteApproverName }\",\"${ CustomerRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(CustomerApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ CustomerQuoteApproverName }\",\"${ CustomerRejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= CustomerQuoteApproverName # &#013;Reason: #= CustomerRejectReason #' onclick='AproveRejectReason(\"${ CustomerQuoteApproverName }\",\"${ CustomerRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} ###" + "#if(CustomerApprovedStatus==1){#  #if(" + @isCustomerApproveOrRejectInt + "==1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='CustomerApprove(\"${ ChangeOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='CustomerReject(\"${ ChangeOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a> #}" + "#" + "#}## #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                        ////columns.Bound(u => u.ChangeOrderId).Width(250).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #", location = "Index" }) + "' " + " class='k-button k-button-icontext' title='Edit'>Edit</a>#}#" + "#if(" + @isUpdatePermInt + "==1){#<a class='grid-icon' href='" + Url.Action("EditChangeOrderBidJobs", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #", location = "Index" }) + "' " + " class='k-button k-button-icontext' title='Edit Job Bid'>Edit Job Bid</a>#}#" + "#if(ApprovedStatus==2) { #" + "#if(" + @isSendQuoteInt + "==1){# <a class='grid-icon' href='" + Url.Action("QuoteOptions", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Send Quote'>Send Quote</a>#}#" + "#} ## #").Filterable(false).Sortable(false);
+                        columns.Bound(u => u.ChangeOrderId).Width(250).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #", location = "Index" }) + "' " + " class='k-button k-button-icontext' title='Edit'>Edit</a>#}#" + "#if(" + @isUpdatePermInt + "==1){#<a class='grid-icon' href='" + Url.Action("EditChangeOrderBidJobs", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #", location = "Index" }) + "' " + " class='k-button k-button-icontext' title='Edit Job Bid'>Edit Job Bid</a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isApproveOrRejectInt + "==1 && " + IsAdminPermInt + "== 1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ChangeOrderRequestApprove(\"${ ChangeOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ChangeOrderRequestReject(\"${ ChangeOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a> #}" + "#" + "#} if(ApprovedStatus==2) { #" + "#if(" + @isSendQuoteInt + "==1){# <a class='grid-icon' href='" + Url.Action("QuoteOptions", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Send Quote'>Send Quote</a>#}#" + "#} ## #").Filterable(false).Sortable(false);
+                    })
+                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                    .Events(events => events.DataBound("onDataBoundChangeOrderList").ColumnResize("SaveGridChanges").Sort("SaveGridChanges"))
+                    .Sortable()
+                    .Resizable(resizable => resizable.Columns(true))
+                    .Scrollable()
+                    .Pageable(pageable =>
+                    {
+                        pageable.Refresh(true);
+                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                    })
+                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                    .Contains("Contains")
+                    .DoesNotContain("Does Not Contain")
+                    .StartsWith("Starts With")
+                    .EndsWith("Ends With")
+                    .IsEqualTo("Is Equal To")
+                    .IsNotEqualTo("Is Not Equal To")
+                    )))
+                    .DataSource(dataSource => dataSource.Ajax()
+                    .Model(model => model.Id(p => p.ChangeOrderId))
+                    .Filter(filters =>
+                    {
+                        if (!string.IsNullOrEmpty(passProjectName))
+                        {
+                            filters.Add(f => f.ProjectName).IsEqualTo(passProjectName);
+                        }
+                        if (passApprovedStatus != -1)
+                        {
+                            filters.Add(f => f.ApprovedStatus).IsEqualTo(passApprovedStatus);
+                        }
+                    })
+                    .Read(read => read.Action("GetChangeOrderRequests", "ChangeOrderRequest").Data("ReadChangeOrderRequest"))
+                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .Sort(sort =>
+                    {
+                        var column = ViewBag.ChangeOrderListHighlightedColumn as string;
+                        var sortDirection = ViewBag.ChangeOrderListColumnSortDirection;
+
+                        if (!string.IsNullOrEmpty(column))
+                        {
+                            // Apply dynamic sorting based on ViewBag values
+                            if (sortDirection == 0)
+                            {
+                                sort.Add(column).Ascending();
+                            }
+                            else if (sortDirection == 1)
+                            {
+                                sort.Add(column).Descending();
+                            }
+                        }
+                    })
+                    .ServerOperation(true)
+                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                    )
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="modal-common-ChangeOrder">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="statusCode" name="statusCode" value="" />
+                <input type="hidden" id="id" name="id" value="" />
+                <input type="hidden" id="idsList" name="idsList" value="" />
+                <input type="hidden" id="IsCustomer" name="IsCustomer" value="" />
+                @* <div class="col-sm-12">
+                    <div class="form-group position-relative">         
+                        <label for="lblReason" id="lblReason">Reject Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReason" class="form-control"></textarea>
+                    </div>
+                </div> *@
+                <div class="col-sm-12">
+                    <label>Select Invoice Type<samp class="text-danger">*</samp></label>
+                    @Html.DropDownList("ChangeOrderInvoiceTypeEnum", new SelectList(ViewBag.ChangeOrderInvoiceTypeEnum, "Value", "Text"), new { @class = "form-control", @id = "ChangeOrderInvoiceType" })
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnOk">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="~/js/select2.min.js"></script>
+    <link href="~/css/select2.min.css" rel="stylesheet" />
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ChangeOrderRequestList.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            if ('@ViewBag.Message' != 'null' && '@ViewBag.Message' != '') {
+                toastr.success('@ViewBag.Message', "Success");
+            }
+        });
+
+         function onDataBoundChangeOrderList(e) {
+
+            let grid = $("#ChangeOrderRequestGrid").data("kendoGrid");
+
+               storeGridSortState(grid, "ChangeOrderRequestGrid");
+         highlightSortedColumn(grid, '@ViewBag.ChangeOrderListHighlightedColumn', '@ViewBag.ChangeOrderListColumnSortDirection');
+        }
+
+    </script>
+
+}
+
+
+

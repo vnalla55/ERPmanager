@@ -1,0 +1,5 @@
+﻿@model List<Rogue.Common.Models.TimeOffRequestDetailViewModel> 
+@foreach (var item in Model)
+{
+    { await Html.RenderPartialAsync("_AddTimeOffRequestDetail", item); }
+}

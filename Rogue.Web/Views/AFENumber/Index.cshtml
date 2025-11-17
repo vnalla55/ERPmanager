@@ -1,0 +1,421 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | AFE Numbers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isDetailviewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "afenumber" && m.MenuItemActionName == "DetailView" && m.IsAccess).Any());
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "afenumber" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isApproveRejectPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "afenumber" && m.MenuItemActionName == "Approve/Reject" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "afenumber" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    int isDetailviewPermInt = isDetailviewPerm == true ? 1 : 0;
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isApproveRejectPermInt = isApproveRejectPerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    bool isAdmin = UserSession.UserRoles.Contains("Super Admin") ? true : false;
+    var IsNAdmin = UserSession.UserRoles.Contains("Admin");
+    int IsAdminPermInt = isAdmin == true ? 1 : 0;
+
+}
+<head>
+    <style>
+        #AFENumberGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+                            AFEs
+                        </h1>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-sm-12">
+            <ul class="nav nav-tabs custom-tabs mb-3" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link @(ViewBag.Tab == "Open" ? "active" : "")"
+                       href="@Url.Action("Index", "AFENumber", new { isListLocation = "Yes" })">
+                        Open AFEs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewBag.Tab == "Closed" ? "active" : "")"
+                       href="@Url.Action("ClosedAFENumbers", "AFENumber", new { isListLocation = "Yes" })">
+                        Closed AFEs
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-4">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">AFE # / Project #</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Customer Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Branch Locations</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Job Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Billing Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Lease</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Date Updated</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Updated By</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Received Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Start Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">End Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Approved By</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            @if (isAdmin || IsNAdmin)
+            {
+
+                <div class="form-inline mb-2">
+                    <input type="file" id="FileUpload" name="FileUpload" class="form-control" style="width:280px;">
+                    <button type="button" id="btnImportAFE" class="ml-2 btn btn-danger">Import</button>
+                    <a class="ml-1 roundbtn download" href="#" title="Export" onclick="AFEexportAllPages()"><i class="fas fa-file-export"></i></a>
+
+                </div>
+            }
+        </div>
+        <div class="col-sm-3 text-sm-right text-left mt-1 mt-sm-0">
+            @if (isAdmin)
+            {
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
+                <a class="ml-1 roundbtn" 16:58 05-12-2024 href="javascript:void(0);" onclick="AllJTApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllDelete()" title="Delete"><i class='fas fa-trash-alt'></i></a>
+            }
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "afenumber" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("AddAFENumbers", "AFENumber", new { isListlocation = "No" })" title="Add New"><i class="fas fa-plus"></i></a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index", "Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend"> <a href="#" onclick="SearchAFENumber()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                @(Html.Kendo().Grid<Rogue.Common.Models.AFENumberViewModel>
+                                ()
+                                .Name("AFENumberGrid")
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.TotalItemsUploaded).Hidden(true);
+                                    columns.Bound(c => c.TotalItemsRequired).Hidden(true);
+                                    columns.Bound(c => c.AFENumberId).Hidden();
+                                    if (isAdmin)
+                                    {
+                                        columns.Bound(c => c.AFENumberId).Width("3%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' data-approvedstatus='#= ApprovedStatus #' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                                    }
+                                      //columns.Select().Width(30);
+                                      //columns.Bound(c => c.AFENumberOrAFEProperty).Title("AFE # / Property #");
+                                    if (isUpdatePerm)
+                                    {
+                                        columns.Bound(c => c.AFENumberOrAFEProperty).Width("12%").Title("AFE # / Project #").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                        .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "AFENumber", new { afeid = "#= AFENumberId #", IsViewOnly = false, isListLocation = "No" }) + "' " + "" +
+                                        "" +
+                                        "> #= AFENumberOrAFEProperty #</a>" + "#} #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                    }
+                                    else
+                                    {
+                                        columns.Bound(c => c.AFENumberOrAFEProperty).Width("12%").Title("AFE # / Project #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                    }
+                                    columns.Bound(c => c.CustomerName).Width("15%").Title("Customer Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                    columns.Bound(c => c.BranchNames).Width("12%").Title("Branch Locations").ClientTemplate("#=showBranchNameList(data)#").Filterable(false);
+                                    columns.Bound(c => c.JobClassTypeName).Width("12%").Title("Job Type");
+                                    columns.Bound(c => c.BillingTypeName).Width("12%").Title("Billing Type");
+                                    columns.Bound(c => c.LeaseLocationNames).Width("13%").Title("Lease");//.Filterable(f => f.UI("LeaseLocFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                    columns.Bound(c => c.UpdatedDate).Width("8%").Title("Date Updated").ClientTemplate("#= UpdatedDate ? kendo.toString(kendo.parseDate(UpdatedDate), 'MM-dd-yyyy') : '' #");
+                                    columns.Bound(c => c.UpdatedByName).Width("14%").Title("Updated By");//.Filterable(f => f.UI("ByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                                                                         //columns.Bound(c => c.ApprovedStatus).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='' class='ml-1' data-original-title='Approved By: Stephen'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                    columns.Bound(c => c.ProjectTracker)
+                                    .Width("12%")
+                                    .Title("Project Tracker")
+                                    .ClientTemplate(
+                                    "<div class='progress' style='height: 20px;'>" +
+                                    "<div class='progress-bar bg-success' role='progressbar' style='width: #= ProjectTracker #%;'>" +
+                                    "#= ProjectTracker #%</div>" +
+                                    "</div>"
+                                    )
+                                    .Filterable(false);
+                                    
+                                    columns.Bound(c => c.ReceivedDate)
+                                    .Width("10%")
+                                    .Title("Received Date")
+                                    .ClientTemplate("#= ReceivedDate ? kendo.toString(kendo.parseDate(ReceivedDate), 'MM-dd-yyyy') : '' #");
+
+                                    columns.Bound(c => c.StartDate)
+                                    .Width("10%")
+                                    .Title("Start Date")
+                                    .ClientTemplate("#= StartDate ? kendo.toString(kendo.parseDate(StartDate), 'MM-dd-yyyy') : '' #");
+
+                                    columns.Bound(c => c.DueDate)
+                                    .Width("10%")
+                                    .Title("Due Date")
+                                    .ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #");
+
+                                    columns.Bound(c => c.EndDate)
+                                    .Width("10%")
+                                    .Title("End Date")
+                                    .ClientTemplate("#= EndDate ? kendo.toString(kendo.parseDate(EndDate), 'MM-dd-yyyy') : '' #");
+                                    columns.Bound(c => c.ApprovedStatus)
+                                    .Width("8%")
+                                    .Title("Status")
+                                    .HtmlAttributes(new { @class = "text-center" })
+                                    .HeaderHtmlAttributes(new { style = "text-align:center;", @class = "text-center" })
+                                    .ClientTemplate(
+                                    "#if(ApprovedStatus==1) { #" +
+                                    "<span class='badge badge-warning'>Pending</span>" +
+                                    "#} else if(ApprovedStatus==2) { #" +
+                                    "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" +
+                                    "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" +
+                                    "#} else if(ApprovedStatus==3) { #" +
+                                    "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" +
+                                    "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" +
+                                    "#} else if(ApprovedStatus==5) { #" +
+                                    "<span class='badge badge-secondary'>Closed</span>" +
+                                    "#} #"
+                                    )
+                                    .Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To"))))
+                                    .Sortable(false);
+                                                      ////columns.Bound(c => c.ApprovedBy).Width("14%").Title("Approved By").Filterable(f => f.UI("ApproveByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                      //columns.Bound(u => u.AFENumberId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "AFENumber", new { afeid = "#= AFENumberId #", IsViewOnly = false, isListLocation="No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "AFENumber", new { afeid = "#= AFENumberId #", IsViewOnly = true,isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "#if(ApprovedStatus==1){#<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onClick='AFEApprove(\"${ AFENumberId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onClick='AFEReject(\"${ AFENumberId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "##").Filterable(false).Sortable(false);
+                                    columns.Bound(u => u.AFENumberId).Width("10%").Title("Action")
+                                    .HtmlAttributes(new { @class = "text-center" })
+                                    .HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
+                                    .ClientTemplate(
+                                    "##" +
+                                    "#if(" + @isUpdatePermInt + "==1){# " +
+                                    "<a class='grid-icon' href='" + Url.Action("Edit", "AFENumber", new { afeid = "#= AFENumberId #", IsViewOnly = false, isListLocation = "No" }) + "' title='Edit'><i class='far fa-edit'></i></a> " +
+                                    "#}#" +
+                                    "#if(" + isDetailviewPermInt + "==1){# " +
+                                    "<a class='grid-icon' href='" + Url.Action("Views", "AFENumber", new { afeid = "#= AFENumberId #", isListLocation = "No" }) + "' title='View'><i class='far fa-eye'></i></a> " +
+                                    "#}#" +
+                                    "#if(" + isApproveRejectPermInt + "==1 && " + IsAdminPermInt + "== 1){#" +
+                                    "#if(ApprovedStatus==1){#" +
+                                    "<a class='grid-icon text-danger' href='javascript:void(0);' onclick='AFEApprove(\"${ AFENumberId }\")' title='Approve'><i class='fas fa-check'></i></a>" +
+                                    "<a class='grid-icon' href='javascript:void(0);' onclick='AFEReject(\"${ AFENumberId }\")' title='Reject'><i class='far fa-times-circle'></i></a>" +
+                                    "#}#" +
+                                    "#}#" +
+                                    "#if(" + @isDeletePermInt + "==1){#" +
+                                    "<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteAFENumber(\"${ AFENumberId }\");'><i class='fas fa-trash-alt'></i></span>" +
+                                    "#}#" +
+                                    "#if(ApprovedStatus == 2){#" +
+                                    "<a class='grid-icon text-primary' href='javascript:void(0);' title='Close AFE' onclick='closeAFENumber(\"${ AFENumberId }\")'><i class='fas fa-lock'></i></a>" +
+                                    "#}#" +
+                                    "##"
+                                    )
+                                    .Filterable(false)
+                                    .Sortable(false);
+
+                                                      @*  columns.Bound(u => u.AFENumberId).Width("12%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
+                .ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "AFENumber", new { afeid = "#= AFENumberId #", IsViewOnly = false, isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" +
+                " #if(" + isDetailviewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Views", "AFENumber", new { afeid = "#= AFENumberId #", isListLocation = "No" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a> #}#" +
+                "#if(" + @isDeletePermInt + "==1){#<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteAFENumber(\"${ AFENumberId }\");'><i class='fas fa-trash-alt'></i></span>#}#" + "##").Filterable(false).Sortable(false); *@
+
+                                })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                                .Sortable()
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .Events(events => events.DataBound("updateOverallProgress"))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.AFENumberId))
+                                .Read(read => read.Action("GetAllAFENumber", "AFENumber").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="AFETbl" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Invalid Data</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ViewMoreBranches">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">View </h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="table-container " style="max-height: 300px; overflow-y:auto;">
+                    <table class="table table-striped table-bordered table-hover" id="tblViewMoreBranches">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Branch Location</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
+
+    <script>
+                            function closeAFENumber(afeId) {
+            if (!afeId || afeId === "00000000-0000-0000-0000-000000000000") {
+                toastr.error("Invalid AFE ID.");
+                return;
+            }
+
+            if (!confirm("Are you sure you want to close this AFE?")) {
+                return;
+            }
+
+            $.ajax({
+                url: "/AFENumber/CloseAFENumber",
+                type: "POST",
+                data: { id: afeId },
+                success: function (res) {
+                    if (res.Code === 200) {
+                        toastr.success(res.Message, "Success");
+                        $('#AFENumberGrid').data('kendoGrid').dataSource.read(); // Refresh grid
+                    } else {
+                        toastr.error(res.Message.replaceAll("\n", "<br/>"), "Validation");
+                    }
+                },
+                error: function () {
+                    toastr.error("Server error while closing AFE.", "Error");
+                }
+            });
+        }
+
+                    function updateOverallProgress(e) {
+            var grid = $("#AFENumberGrid").data("kendoGrid");
+            var viewData = grid.dataSource.view(); // current page rows
+
+            var totalUploaded = 0;
+            var totalRequired = 0;
+
+            // Calculate totals for current page
+            viewData.forEach(function (row) {
+                if (row.TotalItemsRequired && row.TotalItemsRequired > 0) {
+                    totalUploaded += row.TotalItemsUploaded || 0;
+                    totalRequired += row.TotalItemsRequired || 0;
+                }
+            });
+
+            var percent = 0;
+            if (totalRequired > 0) {
+                percent = Math.floor((totalUploaded * 100) / totalRequired);
+            }
+
+            var $container = $("#overallProgressBarContainer");
+            var $bar = $("#overallProgressBar");
+
+            if (totalRequired === 0) {
+                // No items to track
+                $bar.css("width", "0%").attr("aria-valuenow", 0).text("0%");
+                $container.hide(); // hide progress bar
+            } else {
+                $container.show();
+                $bar.css("width", percent + "%")
+                    .attr("aria-valuenow", percent)
+                    .text(percent + "%");
+            }
+        }
+    </script>
+}

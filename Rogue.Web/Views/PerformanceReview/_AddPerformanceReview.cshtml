@@ -1,0 +1,31 @@
+﻿@model Rogue.Common.Models.PerformanceReviewCriteriaViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "PerformanceReview", FormMethod.Post, new { @id = "formPerformanceReview" }))
+{
+<div class="col-md-12 mb-3">
+    <span>@Model.Title </span>
+</div>
+<div class="col-md-12">
+    <div class="form-group position-relative">
+        @Html.HiddenFor(p => p.Id)
+        @Html.LabelFor(p => p.Title, "Title")
+        <samp class="text-danger">*</samp>
+        @Html.TextBoxFor(p => p.Title, "", new { @class = "form-control", @maxlength = "200" })
+    </div>
+</div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Description </label>
+            <samp class="text-danger">*</samp>
+            @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

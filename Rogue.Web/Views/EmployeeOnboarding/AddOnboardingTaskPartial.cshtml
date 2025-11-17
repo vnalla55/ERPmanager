@@ -1,0 +1,20 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.EmployeeAssignOnboardingTaskViewModel
+
+@using (Html.BeginCollectionItem("EmployeeAssignOnboardTaskModel"))
+{
+    @foreach (var item in Model.EmployeeAssignOnboardTaskModel)
+    {
+        <div class="col-md-12 col-sm-12 col-lg-12">
+            @*<h3 class="mb-2">@item.SectionName</h3>*@
+            <b>@item.SectionName</b>
+            @Html.HiddenFor(p => item.Id)
+            @Html.HiddenFor(p => item.SectionName)
+            @foreach (var titem in item.EmployeeAsignTaskModel)
+            {
+                { await Html.RenderPartialAsync("_SectionWiseTask", titem); }
+            }
+        </div>
+    }
+
+}

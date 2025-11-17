@@ -1,0 +1,57 @@
+﻿@using Kendo.Mvc.UI;
+<div class="table-responsive">
+    <table class="table table-bordered table-style text-nowrap mbp0">
+        <tr>
+            <td>
+                @(Html.Kendo().Grid<Rogue.Common.Models.POListViewModel>
+    ()
+    .Name("POListGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.PurchaseOrderId).Hidden();
+        columns.Bound(c => c.RequestDate).Title("Request Date").Filterable(false).ClientTemplate("#= RequestDate ? kendo.toString(kendo.parseDate(RequestDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.PurchaseOrderNo).Title("PO#");
+        columns.Bound(c => c.BillableTypeName).Title("Billable");
+        columns.Bound(c => c.Billed).Title("Billed");
+        columns.Bound(c => c.VendorName).Title("Vendor");
+        columns.Bound(c => c.SupervisorName).Title("Supervisor");
+        columns.Bound(c => c.RequestorName).Title("Requestor");
+        columns.Bound(c => c.SupervisorName).Title("Assigned to");
+        columns.Bound(c => c.LeaseLocationName).Title("Location");
+        //columns.Bound(c => c.JobTicketNo).Title("Job Ticket #");
+        columns.Bound(c => c.PurchasePrice).Title("Purchase Price");
+        columns.Bound(c => c.DaysOpened).Title("Days Openede");
+        columns.Bound(c => c.InvoiceDate).Title("Invoice Date").Filterable(false).ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.InvoiceNo).Title("Invoice #");
+        columns.Bound(c => c.BatchNo).Title("Batch #");
+        columns.Bound(c => c.POStatusText).Title("Status").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                        .IsEqualTo("Is Equal To"))));
+        //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
+
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Model(model => model.Id(p => p.PurchaseOrderId))
+    .Read(read => read.Action("GetAllPOList", "PurchaseOrder").Data("ReadParamTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )
+            </td>
+        </tr>
+    </table>
+</div>

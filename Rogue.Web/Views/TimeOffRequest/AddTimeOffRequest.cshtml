@@ -1,0 +1,232 @@
+﻿@model Rogue.Common.Models.TimeOffRequestViewModel
+@{
+    if (Model.Id != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Time Off Request";
+    else
+        ViewData["Title"] = "Solo Manager | Add Time Off Request";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .dvemptbl .table-responsive {
+        overflow: inherit;
+    }
+    .bootstrap-datetimepicker-widget table td {
+        border: none !important;
+    }
+
+    .bootstrap-datetimepicker-widget table td {
+        height: 20px;
+        line-height: 20px;
+        width: 20px;
+    }
+
+        .bootstrap-datetimepicker-widget table td i {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            margin: 2px 1.5px;
+            cursor: pointer;
+            border-radius: 0.25rem;
+        }
+
+    .bootstrap-datetimepicker-widget .timepicker-hour, .bootstrap-datetimepicker-widget .timepicker-minute, .bootstrap-datetimepicker-widget .timepicker-second {
+        width: 20px;
+        font-weight: bold;
+        font-size: 1.2em;
+        margin: 0;
+    }
+
+    .bootstrap-datetimepicker-widget table td span, .bootstrap-datetimepicker-widget table td i {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+        margin: 2px 1.5px;
+        cursor: pointer;
+        border-radius: 0.25rem;
+    }
+
+    .bootstrap-datetimepicker-widget table td, .bootstrap-datetimepicker-widget table th {
+        text-align: center;
+        border-radius: 0.25rem;
+        padding: 0.15em;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.Id != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href="@Url.Action("Index", "TimeOffRequest")" class="text-danger">Time Off Request List</a>  &gt;
+                            Edit Time Off Request
+                            </h1>
+                            <span>&nbsp;: @Model.EmployeeName </span>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href="@Url.Action("Index", "TimeOffRequest")" class="text-danger">Time Off Request List</a>  &gt;
+                            Add Time Off Request
+                            </h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index", "TimeOffRequest")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    @using (Html.BeginForm("SaveOrUpdate", "TimeOffRequest", FormMethod.Post, new { @id = "formTimeOffRequest" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">Time Off Details</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-3 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Employee <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                @Html.HiddenFor(p => p.Id)
+                                                @Html.HiddenFor(p=>p.TotalHours)
+                                                @if (UserSession.UserRoles.Contains("Super Admin"))
+                                                {
+                                                    @Html.DropDownListFor(p => p.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                }
+                                                else
+                                                {
+                                                    @Html.DropDownListFor(p => p.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control", @disabled = "disabled" })
+                                                    @Html.HiddenFor(p => p.EmployeeId, new { @class = "EmpId" })
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Supervisor</label>
+                                            <div class="form-group">
+                                                @Html.TextBoxFor(p => p.SupervisorName, "", new { @class = "form-control", @disabled = "disabled" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                  
+                               
+                                    <div class="col-sm-3 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Start Date <samp class="text-danger">*</samp></label>
+                                            <div class="input-group" id="dtpStartDate">
+                                                <input type="text" value="@Model.StartDate" class="form-control" name="StartDate" id="StartDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-3 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">End Date <samp class="text-danger">*</samp></label>
+                                            <div class="input-group" id="dtpEndDate">
+                                                <input type="text" value="@Model.EndDate" class="form-control" name="EndDate" id="EndDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                  
+                                </div>
+
+                                <div class="row gutter-20">
+                                    <div class="col-sm-4 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Reason <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(p => p.ReasonId, new SelectList(Model.ListOfReason, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description</label>
+                                            <div class="form-group">
+                                                @Html.TextAreaFor(p => p.Description, new { @rows = "4", @class = "form-control" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                    </div>
+                                </div>
+
+                                <div class="p-3 dvemptbl">
+                                    <div class="table-responsive">
+
+                                        <table class="table table-bordered table-style text-nowrap mbp0" id="tblTimeOffRequestDetail">
+                                            <thead>
+                                                <tr>
+                                                    <th colspan="4" class="text-left">Total Day: <span class="totalDays">@Model.TimeOffRequestDetailViewModels.Count </span></th>
+                                                </tr>
+                                                <tr>
+                                                    <th class="text-left" style="width:25%">Day</th>
+                                                    <th class="text-left" style="width:25%">Start Time</th>
+                                                    <th class="text-left" style="width:25%">End Time</th>
+                                                    <th class="text-left" style="width:25%">Sub - Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.TimeOffRequestDetailViewModels)
+                                                {
+                                                    { await Html.RenderPartialAsync("_AddTimeOffRequestDetail", item); }
+                                                }
+                                                <tr>
+                                                    <th colspan="4" class="text-right">Total Hours: <span class="totalHours"> @(string.IsNullOrEmpty(Model.Duration)? "8 Hours 0 Minutes": @Model.Duration) </span></th>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        @Html.HiddenFor(p=>p.Duration,new {@class= "hdnDuration" })
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/TimeOffRequest/Index'">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+            </div>
+        </div>
+    }
+</div>
+
+
+@section Scripts{
+    @*<script src="@Url.Content("~/js/jszip.min.js")" asp-append-version="true"></script>*@
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/timeoffrequest.js")" asp-append-version="true"></script>
+}
+
+

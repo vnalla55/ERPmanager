@@ -1,0 +1,563 @@
+﻿@model Rogue.Common.Models.UserPerformanceReviewViewModel
+
+@{
+    if (Model.Id != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Performance Review";
+    else
+        ViewData["Title"] = "Solo Manager | Add Performance Review";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .signature-box {
+        padding: 8px 10px;
+    }
+
+    .sign-box {
+        width: 100%;
+        height: 60px;
+        border: 1px solid #e6e9ed;
+    }
+
+    .noscroll {
+        overflow: hidden;
+    }
+
+    ::-webkit-scrollbar {
+        display: none;
+    }
+
+    #bcPaint2,
+    #bcPaint1 {
+        width: 100%;
+        height: 60px;
+        float: right;
+    }
+
+    #bcPaint3 {
+        width: 439px;
+        height: 60px;
+        float: right;
+    }
+
+    #bcPaint-container3,
+    #bcPaint-container2,
+    #bcPaint-container {
+        width: 100%;
+        height: 100%;
+    }
+
+    #bcPaint-bottom3,
+    #bcPaint-bottom2,
+    #bcPaint-bottom,
+    #bcPaint-header3,
+    #bcPaint-header2,
+    #bcPaint-header {
+        display: none;
+    }
+
+    #bcPaint-canvas-container3,
+    #bcPaint-canvas-container2,
+    #bcPaint-canvas-container {
+        width: 100%;
+        height: 60px;
+    }
+
+    .clear-btn {
+        display: inline-block;
+        color: #000;
+        font-size: 12px;
+        padding: 5px;
+        opacity: 0.3;
+    }
+
+        .clear-btn:hover {
+            color: #e3691f;
+            opacity: 1;
+        }
+
+    .clear-btn {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        z-index: 2;
+        transform: translate(0,-50%);
+    }
+
+    .modal-confirm button.close {
+        position: absolute;
+        right: 8px;
+        top: 5px;
+        z-index: 2;
+    }
+
+    .modal-confirm .modal-body {
+        padding: 40px;
+    }
+
+    .modal-confirm .btn {
+        min-width: 80px;
+    }
+
+    .signature-main .inline-fileds .label {
+        text-transform: uppercase;
+    }
+
+    .clear-btn {
+        display: inline-block;
+        color: #000;
+        font-size: 12px;
+        padding: 5px;
+        opacity: 0.3;
+    }
+
+        .clear-btn:hover {
+            color: #e3691f;
+            opacity: 1;
+        }
+
+    .clear-btn {
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 2;
+    }
+
+    .signature-main .inline-fileds .label {
+        text-transform: uppercase;
+    }
+
+    .clear-btn {
+        display: inline-block;
+        color: #000;
+        font-size: 12px;
+        padding: 5px;
+        opacity: 0.3;
+    }
+
+        .clear-btn:hover {
+            color: #e3691f;
+            opacity: 1;
+        }
+
+    .clear-btn {
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 2;
+    }
+
+    .Disablevalue {
+        pointer-events: none;
+    }
+
+        .Disablevalue input {
+            background-color: lightgray;
+        }
+
+        .Disablevalue textarea {
+            background-color: lightgray;
+        }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.Id != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Edit Performance Review</h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Add Performance Review</h1>
+                        }
+
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="#" onclick="BackToEdit();" id="btnBack" title="Back" @*href="@Url.Action("Index", "User")"*@><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdatePerfReview", "User", FormMethod.Post, new { @id = "formPerformanceReview", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative Disablevalue">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.HiddenFor(p => p.UserId)
+                                            @Html.LabelFor(p => p.EmployeeName, "Employee Name")
+                                            @Html.TextBoxFor(p => p.EmployeeName, "", new { @class = "form-control", @maxlength = "150" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3 Disablevalue">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Position, "Position")
+                                            @Html.TextBoxFor(p => p.Position, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative Disablevalue">
+                                            @Html.LabelFor(p => p.SupervisorName, "Supervisors name")
+                                            @Html.TextBoxFor(p => p.SupervisorName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative Disablevalue">
+                                            @Html.LabelFor(p => p.DepartmentName, "Department")
+                                            @Html.TextBoxFor(p => p.DepartmentName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <label>Review Period</label>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Starts From <samp class="text-danger">*</samp></label>
+                                            <div class="input-group" id="datetimepicker1">
+                                                <input type="text" value="@Model.StartsFromDate" class="form-control" name="StartsFromDate" id="StartsFromDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">End to <samp class="text-danger">*</samp></label>
+                                            <div class="input-group" id="datetimepicker2">
+                                                <input type="text" value="@Model.EndToDate" class="form-control" name="EndToDate" id="EndToDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-1">
+                                        <label> <b>Instructions :</b></label>
+                                    </div>
+                                    <div class="col-sm-11">
+                                        <label>
+                                            Rate the employee's performance during the review period by checking the most appropriate numerical value in each section. <br />
+                                            To determine the overall performance rating, add the numerical values together and divide by eight (or 11 if the supervisor section was completed). <br />
+                                            Prior to the performance discussion with the employee, a detailed plan to address areas rated "needs improvement" or "unacceptable" must be submitted <br />
+                                            to the department head and human resources for review.
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-1">
+                                        <label> <b>Instructions :</b></label>
+                                    </div>
+                                    <div class="col-sm-11">
+                                        <label>
+                                            5 Excellent (Consistently Exceeds Standards)<br>
+                                            4 Outstanding (Frequently Exceeds Standards)<br>
+                                            3 Satisfactory (Generally Exceeds Standards)<br>
+                                            2 Need improvement (Frequently fails to meet Standards)<br>
+                                            1 Unacceptable (Fails to meet Standards)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="p-3">
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered table-style text-nowrap mbp0" id="tblPerform">
+                                                    <thead>
+                                                        <tr>
+                                                            <th width="50%" style="text-align:center;">Description</th>
+                                                            <th style="text-align:center;">5</th>
+                                                            <th style="text-align:center;">4</th>
+                                                            <th style="text-align:center;">3</th>
+                                                            <th style="text-align:center;">2</th>
+                                                            <th style="text-align:center;">1</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @if (Model.UserPerformanceReviews.Count > 0)
+                                                        {
+
+                                                            @foreach (var item in Model.UserPerformanceReviews)
+                                                            {
+                                                                { await Html.RenderPartialAsync("_UserPerformance", item); }
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-8">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Noteworthy Accomplishments during this review period :</label>
+                                            @Html.TextAreaFor(m => m.AccomplishmentsDuringPeriod, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-8">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">
+                                                Areas requiring improvement in job performance (attach the performance improvement plan for <br>
+                                                any areas rated needs improvement or unacceptable):
+                                            </label>
+                                            @Html.TextAreaFor(m => m.RequiringImprovement, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-8">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Actions taken to improve performance from the previous review:</label>
+                                            @Html.TextAreaFor(m => m.ActionsTakenToImprovePerformance, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-8">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Professional development goals:</label>
+                                            @Html.TextAreaFor(m => m.ProfessionalDevelopmentGoal, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <label>Add all numerical values from each category then divide by 8 (or 11 if supervisor section was completed).</label>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.OverallPerformanceRating, "Overall Performance Rating :")
+                                            @Html.TextBoxFor(p => p.OverallPerformanceRating, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20 Disablevalue">
+                                    <div class="col-sm-8">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Employee Comments:</label>
+                                            @Html.TextAreaFor(m => m.EmployeeComments, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <label>Signatures acknowledge that this form was discussed and reviewed.</label>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-xl-4 text-right">
+                                        <label><b>Employee Signature :</b></label>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-2 Disablevalue">
+                                        <div class="inline-fileds d-flex">
+                                            <div class="sign-box sign">
+                                                @if (string.IsNullOrEmpty(Model.EmployeeSignatureFullPath))
+                                                {
+                                                    <div id="bcPaint1"></div>
+                                                }
+                                                else
+                                                {
+                                                    <img src="@Model.EmployeeSignatureFullPath" />
+                                                }
+                                            </div>
+                                            @*<a class="clear-btn" data-toggle="modal" href=".clear-modal2"><i class="fas fa-times"></i></a>*@
+                                            <a class="" data-toggle="modal" href=".clear-modal1"><i class="fas fa-times"></i></a>
+                                            <input type="hidden" id="EmployeeSignBase64" name="EmployeeSignBase64" value="@Model.EmployeeSignBase64" runat="server" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3  text-right">
+                                        <label><b>Date :</b></label>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3 Disablevalue">
+                                        <div class="form-group position-relative">
+                                            <div class="input-group" id="datetimepicker3">
+                                                <input type="text" value="@Model.EmployeeSignDate" class="form-control" name="EmployeeSignDate" id="EmployeeSignDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-xl-4 text-right">
+                                        <label><b>Supervisor Signature :</b></label>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-2">
+                                        <div class="inline-fileds d-flex">
+                                            <div class="sign-box sign2">
+                                                @if (string.IsNullOrEmpty(Model.SupervisorSignatureFullPath))
+                                                {
+                                                    <div id="bcPaint2"></div>
+                                                }
+                                                else
+                                                {
+                                                    <img src="@Model.SupervisorSignatureFullPath" />
+                                                }
+                                            </div>
+                                            @*<a class="clear-btn" data-toggle="modal" href=".clear-modal2"><i class="fas fa-times"></i></a>*@
+                                            <a class="" data-toggle="modal" href=".clear-modal2"><i class="fas fa-times"></i></a>
+                                            <input type="hidden" id="SupervisorSignBase64" name="SupervisorSignBase64" value="@Model.SupervisorSignBase64" runat="server" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3  text-right">
+                                        <label><b>Date :</b></label>
+                                    </div>
+                                    <div class="col-sm-6 col-xl-3">
+                                        <div class="form-group position-relative">
+                                            <div class="input-group" id="datetimepicker4">
+                                                <input type="text" value="@Model.SupervisorSignDate" class="form-control" name="SupervisorSignDate" id="SupervisorSignDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="BackToEdit();" id="btnBack">Back</button>
+                <button type="submit" id="btnSave" class="ml-2 btn btn-danger">Save</button>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade option-modal modal-confirm clear-modal1" tabindex="-1" role="dialog" aria-labelledby="myLargeModallabel" aria-hidden="true">
+    <div class="modal-dialog modal-md v-align">
+        <div class="modal-content">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <div class="modal-body align-center">
+                <h3>Do you want to clear the Signature?</h3>
+                <div class="button-group mt-30">
+                    <button class="btn secondary" type="button" data-dismiss="modal" aria-label="Close">No</button>
+                    <button class="btn" id="yes-sign1" type="button" data-dismiss="modal" aria-label="Close">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade option-modal modal-confirm clear-modal2" tabindex="-1" role="dialog" aria-labelledby="myLargeModallabel" aria-hidden="true">
+    <div class="modal-dialog modal-md v-align">
+        <div class="modal-content">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <div class="modal-body align-center">
+                <h5>Do you want to clear the Signature?</h5>
+                <div class="button-group mt-30">
+                    <button class="btn secondary" type="button" data-dismiss="modal" aria-label="Close">No</button>
+                    <button class="btn" id="yes-sign2" type="button" data-dismiss="modal" aria-label="Close">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/AddPerformance.js")" asp-append-version="true"></script>
+    <script src="~/js/bcPaint.js"></script>
+    <script src="~/js/bcPaint2.js"></script>
+    <script type="text/javascript">
+        jQuery(document).ready(function () {
+            jQuery('#bcPaint1').bcPaint({
+                defaultColor: '000000',
+                colors: []
+            });
+            jQuery('#bcPaint2').bcPaint2({
+                defaultColor: '000000',
+                colors: []
+            });
+
+            $("#bcPaint3, #bcPaint2, #bcPaint1").on("touchstart", function (e) {
+                jQuery("body").addClass("noscroll");
+            });
+            $("#bcPaint3, #bcPaint2, #bcPaint1").on("touchend", function (e) {
+                jQuery("body").removeClass("noscroll");
+            });
+            $(".sign").mouseout(function () {
+                var imgsrc = "";
+                imgsrc = document.getElementById('bcPaintCanvas').toDataURL("image/png");
+                $("#EmployeeSignBase64").val(imgsrc);
+            });
+            $(".sign2").mouseout(function () {
+                var imgsrc2 = "";
+                imgsrc2 = document.getElementById('bcPaintCanvas2').toDataURL("image/png");
+                $("#SupervisorSignBase64").val(imgsrc2);
+            });
+            $(".criteria").change(function () {
+                var radios = document.getElementsByClassName('criteria');
+                var value = 0;
+                for (var i = 0; i < radios.length; i++) {
+                    if (radios[i].type === 'radio' && radios[i].checked) {
+                        if (isNaN(parseInt(radios[i].value))) {
+                        } else {
+                            value += parseInt(radios[i].value);
+                        }
+
+                    }
+                }
+                $("#OverallPerformanceRating").val((value / $("#tblPerform tbody tr").length).toFixed(2))
+            });
+            jQuery("#btnSave").click(function () {
+                if (!FormValidation()) {
+                    return false;
+                }
+                return true;
+            });
+        });
+        function FormValidation() {
+            //if (isCanvasBlank(document.getElementById('bcPaintCanvas'))) {
+            //    toastr.info("Employee Signature required.!!");
+            //    return false;
+            //}
+            if (isCanvasBlank(document.getElementById('bcPaintCanvas2'))) {
+                toastr.info("Supervisor Signature required.!!");
+                return false;
+            }
+            return true;
+        }
+
+        function isCanvasBlank(canvas) {
+            const context = canvas.getContext('2d');
+
+            const pixelBuffer = new Uint32Array(
+                context.getImageData(0, 0, canvas.width, canvas.height).data.buffer
+            );
+            return !pixelBuffer.some(color => color !== 0);
+        }
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3, #datetimepicker4').datetimepicker({
+                format: 'MM/DD/YYYY',
+            });
+        });
+    </script>
+}
