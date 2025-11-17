@@ -241,9 +241,10 @@ Documents should be archived when:
 - **59 files** archived from Phase 1.0/1.1 completion (2025-11-16)
 - **9 files** archived from MCP evaluation + Phase 1.2 (2025-11-17 batch 1)
 - **5 files** archived from Phase 1.2 Hangfire + assessments (2025-11-17 batch 2)
+- **6 files** archived from root directory cleanup (2025-11-17 batch 3)
 - **1 file** moved to audits (Performance baseline)
-- **5 batches** of archival reviews completed
-- **Total archived:** 73 files
+- **6 batches** of archival reviews completed
+- **Total archived:** 79 files
 
 ---
 
