@@ -1,0 +1,586 @@
+{
+  "audit": {
+    "timestamp": "2025-11-17T00:00:00Z",
+    "project": "SoloManager",
+    "status": "CRITICAL - Multiple issues requiring immediate remediation",
+    "total_issues": 17,
+    "critical_count": 6,
+    "high_count": 9,
+    "medium_count": 2
+  },
+  "issues": [
+    {
+      "id": 1,
+      "severity": "CRITICAL",
+      "category": "MCP Configuration",
+      "title": "MSSQL MCP Server - Empty Connection String",
+      "file": "solomanager.mcp.json",
+      "line": 7,
+      "description": "CONNECTION_STRING environment variable is empty, preventing MCP database operations",
+      "affected_components": [
+        "Database queries via MCP",
+        "Schema validation",
+        "Migration verification"
+      ],
+      "fix_priority": 1,
+      "estimated_effort": "15 minutes",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Set CONNECTION_STRING environment variable",
+          "Use format: Server=4.151.208.93,1433;Database=SoloManager_Dev;...",
+          "Test connection with MCP tool"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "severity": "CRITICAL",
+      "category": "Security",
+      "title": "Hardcoded JWT Secret in appsettings.json",
+      "file": "Rogue.API/appsettings.json",
+      "line": 4,
+      "description": "JWT secret exposed in version control, allows token forgery",
+      "affected_components": [
+        "Authentication",
+        "Authorization",
+        "API security"
+      ],
+      "fix_priority": 1,
+      "estimated_effort": "30 minutes",
+      "remediation": {
+        "type": "security",
+        "steps": [
+          "Generate new 256-bit JWT secret",
+          "Store in Azure Key Vault as 'jwt-secret'",
+          "Update appsettings.json to use ${JWT_SECRET}",
+          "Rotate all existing tokens",
+          "Redact commit history"
+        ]
+      },
+      "compliance_violation": [
+        "OWASP A2:2021 (Cryptographic Failures)",
+        "SOX",
+        "PCI-DSS"
+      ]
+    },
+    {
+      "id": 3,
+      "severity": "CRITICAL",
+      "category": "Security",
+      "title": "Hardcoded Database Credentials",
+      "file": "Rogue.API/appsettings.json",
+      "line": 7,
+      "description": "SQL Server credentials exposed in version control",
+      "affected_components": [
+        "Database access",
+        "Data integrity",
+        "Audit trail"
+      ],
+      "fix_priority": 1,
+      "estimated_effort": "30 minutes",
+      "remediation": {
+        "type": "security",
+        "steps": [
+          "Store connection string in Azure Key Vault",
+          "Update appsettings.json to use ${DB_CONNECTION_STRING}",
+          "Change database password immediately",
+          "Audit database access logs",
+          "Implement connection encryption"
+        ]
+      },
+      "compliance_violation": [
+        "OWASP A7:2017 (Cross-Site Scripting)",
+        "PCI-DSS 3.4",
+        "HIPAA 164.312(a)(2)(i)"
+      ]
+    },
+    {
+      "id": 4,
+      "severity": "CRITICAL",
+      "category": "Configuration",
+      "title": "Hardcoded API URLs with Localhost",
+      "file": "Rogue.API/appsettings.json",
+      "lines": [9, 10, 11],
+      "description": "Environment-specific URLs hardcoded prevent proper deployment",
+      "affected_components": [
+        "API routing",
+        "Service-to-service communication",
+        "Frontend API calls"
+      ],
+      "fix_priority": 2,
+      "estimated_effort": "45 minutes",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Replace with environment variables",
+          "Create appsettings.Production.json",
+          "Create appsettings.Staging.json",
+          "Update Startup.cs to load environment-specific configs",
+          "Test in all environments"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "severity": "CRITICAL",
+      "category": "Configuration",
+      "title": "Malformed Path in solomanager.mcp.json",
+      "file": "solomanager.mcp.json",
+      "line": 4,
+      "description": "Hard-coded absolute path with username breaks cross-machine deployment",
+      "affected_components": [
+        "MCP initialization",
+        "CI/CD pipelines",
+        "Team development"
+      ],
+      "fix_priority": 1,
+      "estimated_effort": "20 minutes",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Use environment variable ${MSSQL_MCP_DLL_PATH}",
+          "Update CI/CD to set environment variable",
+          "Test on different machines"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "severity": "HIGH",
+      "category": "MCP Configuration",
+      "title": "Incomplete Telerik MCP Configuration",
+      "file": ".mcp.json",
+      "lines": [3, 22],
+      "description": "Telerik servers lack error handling, timeout config, and fallback mechanisms",
+      "affected_components": [
+        "Telerik UI code generation",
+        "Development experience",
+        "Build reliability"
+      ],
+      "fix_priority": 3,
+      "estimated_effort": "30 minutes",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Add timeout configuration (30000ms)",
+          "Add aliveCheck with interval",
+          "Use environment variables for license path",
+          "Add error logging"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "severity": "HIGH",
+      "category": "Dependencies",
+      "title": "Vulnerable Magick.NET Package",
+      "package": "Magick.NET-Q16-AnyCPU",
+      "version": "14.2.0",
+      "vulnerability_count": 11,
+      "high_severity_count": 6,
+      "affected_projects": ["Rogue.API", "Rogue.Web"],
+      "description": "11 known CVEs including high-severity remote code execution",
+      "affected_components": [
+        "Image processing",
+        "File upload handling",
+        "Security boundary"
+      ],
+      "fix_priority": 2,
+      "estimated_effort": "1-2 hours",
+      "remediation": {
+        "type": "dependency",
+        "steps": [
+          "Check for newer Magick.NET version",
+          "If available, update to latest patched version",
+          "If no safe version, migrate to SkiaSharp or System.Drawing",
+          "Run vulnerability scan again",
+          "Update CI/CD to block vulnerable packages"
+        ],
+        "cves": [
+          "GHSA-vmhh-8rxq-fp9g",
+          "GHSA-qh3h-j545-h8c9",
+          "GHSA-cjc8-g9w8-chfw",
+          "GHSA-qp29-wxp5-wh82",
+          "GHSA-9ccg-6pjw-x645",
+          "GHSA-mxvv-97wh-cfmm"
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "severity": "HIGH",
+      "category": "Service Registration",
+      "title": "Duplicate Service Registration",
+      "file": "Rogue.API/Startup.cs",
+      "lines": [49, 51],
+      "description": "AppSettingsModel registered twice, causing unclear behavior",
+      "affected_components": [
+        "Dependency injection",
+        "Configuration binding"
+      ],
+      "fix_priority": 2,
+      "estimated_effort": "5 minutes",
+      "remediation": {
+        "type": "code",
+        "steps": [
+          "Remove duplicate registration on line 51",
+          "Keep single registration on line 49",
+          "Test application startup"
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "severity": "HIGH",
+      "category": "Service Registration",
+      "title": "Hangfire Configuration Mismatch",
+      "file": "Rogue.API/Startup.cs",
+      "lines": [154, 156],
+      "description": "Hangfire removed from Startup.cs but not verified in Program.cs",
+      "affected_components": [
+        "Background job processing",
+        "Job scheduling",
+        "Recurring tasks"
+      ],
+      "fix_priority": 3,
+      "estimated_effort": "1 hour",
+      "remediation": {
+        "type": "verification",
+        "steps": [
+          "Verify Program.cs has Hangfire.AddHangfire() call",
+          "Verify Program.cs has UseHangfireServer() call",
+          "Verify dashboard endpoint /hangfire accessible",
+          "Test with sample background job",
+          "Monitor Hangfire metrics"
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "severity": "MEDIUM",
+      "category": "Dependencies",
+      "title": "Mixed JSON Serialization Libraries",
+      "files": [
+        "Rogue.API",
+        "Rogue.Web"
+      ],
+      "description": "API uses System.Text.Json while Web uses Newtonsoft.Json",
+      "affected_components": [
+        "API responses",
+        "Model binding",
+        "Data serialization"
+      ],
+      "fix_priority": 4,
+      "estimated_effort": "2 hours",
+      "remediation": {
+        "type": "code",
+        "steps": [
+          "Choose one serialization library",
+          "Update both projects to use same library",
+          "Test API/Web communication",
+          "Update unit tests"
+        ],
+        "recommendation": "Use System.Text.Json (faster, built-in, remove Newtonsoft.Json)"
+      }
+    },
+    {
+      "id": 11,
+      "severity": "MEDIUM",
+      "category": "Dependencies",
+      "title": "Outdated AspNetCore Package References",
+      "file": "Rogue.Common/Rogue.Common.csproj",
+      "lines": [15, 16],
+      "description": "AspNetCore packages reference .NET 5 and .NET 2.2 while project targets .NET 6",
+      "affected_components": [
+        "View features",
+        "HTTP handling",
+        "Compatibility"
+      ],
+      "fix_priority": 4,
+      "estimated_effort": "30 minutes",
+      "remediation": {
+        "type": "dependency",
+        "steps": [
+          "Update to version 6.0.0 for both packages",
+          "Run dotnet package update",
+          "Run unit tests",
+          "Verify no breaking changes"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "severity": "HIGH",
+      "category": "CI/CD",
+      "title": "Self-Hosted Agent Pool Dependency",
+      "file": "azure-pipelines-build.yml",
+      "line": 17,
+      "description": "Pipeline fails if 'Solom' self-hosted agent pool unavailable",
+      "affected_components": [
+        "Build pipeline",
+        "CI/CD reliability",
+        "Team productivity"
+      ],
+      "fix_priority": 3,
+      "estimated_effort": "15 minutes",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Use Microsoft-hosted agents (vmImage: windows-latest)",
+          "Or add fallback logic to use cloud agents",
+          "Update all pipeline files",
+          "Test builds on cloud agents"
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "severity": "HIGH",
+      "category": "CI/CD",
+      "title": "GitHub Actions vs Azure Pipelines Inconsistency",
+      "files": [
+        ".github/workflows/deploy-production.yml",
+        "azure-pipelines-build.yml"
+      ],
+      "description": "Different secret management approaches between platforms",
+      "affected_components": [
+        "Secret management",
+        "Build reliability",
+        "Deployment consistency"
+      ],
+      "fix_priority": 3,
+      "estimated_effort": "1 hour",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Create shared configuration template",
+          "Standardize secret references",
+          "Document both platforms",
+          "Test both pipelines"
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "severity": "MEDIUM",
+      "category": "Configuration",
+      "title": "Duplicate Configuration Sections",
+      "file": "Rogue.API/appsettings.json",
+      "description": "APIURL section duplicates BaseAPIURL configuration",
+      "affected_components": [
+        "Configuration clarity",
+        "Maintenance difficulty"
+      ],
+      "fix_priority": 4,
+      "estimated_effort": "20 minutes",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Remove duplicate APIURL section",
+          "Keep BaseAPIURL as source of truth",
+          "Update code to reference BaseAPIURL",
+          "Document configuration schema"
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "severity": "MEDIUM",
+      "category": "Configuration",
+      "title": "Missing Environment-Specific Configs",
+      "file": "Rogue.API/appsettings.json",
+      "description": "No separate configuration files for Staging and Production",
+      "affected_components": [
+        "Environment management",
+        "Deployment safety",
+        "Configuration management"
+      ],
+      "fix_priority": 4,
+      "estimated_effort": "1 hour",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Create appsettings.Staging.json",
+          "Create appsettings.Production.json",
+          "Update Startup.cs to load environment-specific configs",
+          "Document configuration per environment"
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "severity": "CRITICAL",
+      "category": "Configuration",
+      "title": "Hardcoded File Paths",
+      "file": "Rogue.API/appsettings.json",
+      "line": 11,
+      "description": "WebResourceFullPath hardcoded to development machine path",
+      "affected_components": [
+        "File operations",
+        "Cross-environment deployment",
+        "Container compatibility"
+      ],
+      "fix_priority": 2,
+      "estimated_effort": "20 minutes",
+      "remediation": {
+        "type": "configuration",
+        "steps": [
+          "Replace with ${APP_DATA_PATH} environment variable",
+          "Set different values per environment",
+          "Test file operations in each environment"
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "severity": "HIGH",
+      "category": "Configuration",
+      "title": "Missing Health Check Configuration",
+      "file": "Rogue.API/Startup.cs",
+      "description": "No startup validation for critical services",
+      "affected_components": [
+        "Application reliability",
+        "Deployment safety",
+        "Problem detection"
+      ],
+      "fix_priority": 5,
+      "estimated_effort": "2 hours",
+      "remediation": {
+        "type": "code",
+        "steps": [
+          "Create ConfigurationValidator class",
+          "Add critical service health checks",
+          "Add database connectivity check",
+          "Call validator in Program.cs startup",
+          "Log validation results"
+        ]
+      }
+    }
+  ],
+  "remediation_phases": {
+    "phase_1_critical_security": {
+      "name": "Critical Security (Week 1)",
+      "priority": "URGENT",
+      "estimated_duration": "4 hours",
+      "issues": [1, 2, 3, 4, 5, 16],
+      "dependencies": [],
+      "success_criteria": [
+        "No hardcoded secrets in code",
+        "All credentials in Azure Key Vault",
+        "JWT secret rotated",
+        "MCP connection string configured"
+      ]
+    },
+    "phase_2_high_priority": {
+      "name": "High Priority (Week 2)",
+      "priority": "HIGH",
+      "estimated_duration": "5 hours",
+      "issues": [6, 7, 8, 9, 12, 13],
+      "dependencies": ["phase_1_critical_security"],
+      "success_criteria": [
+        "Magick.NET vulnerabilities remediated",
+        "Hangfire properly configured",
+        "CI/CD pipelines updated",
+        "No duplicate service registrations"
+      ]
+    },
+    "phase_3_medium_priority": {
+      "name": "Medium Priority (Week 3-4)",
+      "priority": "MEDIUM",
+      "estimated_duration": "6 hours",
+      "issues": [10, 11, 14, 15, 17],
+      "dependencies": ["phase_2_high_priority"],
+      "success_criteria": [
+        "JSON serialization standardized",
+        "Package versions aligned",
+        "Configuration validation in place",
+        "Health checks implemented"
+      ]
+    }
+  },
+  "environment_variables_required": {
+    "all_environments": [
+      "ASPNETCORE_ENVIRONMENT",
+      "JWT_SECRET",
+      "DB_CONNECTION_STRING",
+      "API_BASE_URL",
+      "WEB_BASE_URL",
+      "APP_DATA_PATH"
+    ],
+    "mcp_servers": [
+      "MSSQL_MCP_DLL_PATH",
+      "CONNECTION_STRING",
+      "TELERIK_LICENSE_PATH",
+      "TELERIK_LICENSE_KEY",
+      "TELERIK_LICENSE_EMAIL"
+    ],
+    "azure": [
+      "AZURE_TENANT_ID",
+      "AZURE_SUBSCRIPTION_ID",
+      "AZURE_KEY_VAULT_URL"
+    ]
+  },
+  "deployment_checklist": [
+    {
+      "step": 1,
+      "task": "Validate configuration files",
+      "script": "./.devops/scripts/validate-config.ps1 -Environment Production",
+      "estimated_time": "5 minutes"
+    },
+    {
+      "step": 2,
+      "task": "Test MCP connections",
+      "script": "./.devops/scripts/test-mcp-connections.ps1",
+      "estimated_time": "5 minutes"
+    },
+    {
+      "step": 3,
+      "task": "Run unit tests",
+      "script": "dotnet test --configuration Release",
+      "estimated_time": "10 minutes"
+    },
+    {
+      "step": 4,
+      "task": "Security vulnerability scan",
+      "script": "dotnet list package --vulnerable",
+      "estimated_time": "2 minutes"
+    },
+    {
+      "step": 5,
+      "task": "Check for hardcoded secrets",
+      "script": "grep -r 'localhost:' . && grep -r 'Password=' .",
+      "estimated_time": "2 minutes"
+    },
+    {
+      "step": 6,
+      "task": "Build release artifacts",
+      "script": "dotnet build --configuration Release",
+      "estimated_time": "15 minutes"
+    },
+    {
+      "step": 7,
+      "task": "Deploy to staging",
+      "script": "Deploy-StagingEnvironment",
+      "estimated_time": "10 minutes"
+    },
+    {
+      "step": 8,
+      "task": "Run smoke tests",
+      "script": "dotnet test --filter Category=Smoke",
+      "estimated_time": "5 minutes"
+    },
+    {
+      "step": 9,
+      "task": "Deploy to production",
+      "script": "Deploy-ProductionEnvironment",
+      "estimated_time": "15 minutes"
+    },
+    {
+      "step": 10,
+      "task": "Monitor health checks",
+      "script": "Monitor-ApplicationHealth -Duration 30",
+      "estimated_time": "30 minutes"
+    }
+  ]
+}

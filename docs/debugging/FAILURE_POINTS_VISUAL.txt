@@ -1,0 +1,268 @@
+================================================================================
+CLAUDE CODE PLUGIN LOADING - 5 FAILURE POINTS VISUAL REFERENCE
+================================================================================
+
+PLUGIN LOADING LIFECYCLE & FAILURE POINTS
+================================================================================
+
+Step 1: Configuration Parsing (FAILURE POINT 1)
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│  Read .mcp.json configuration file                              │
+│  ├─ .mcp.json (mcpServers key)            [ROOT]               │
+│  ├─ solomanager.mcp.json (servers key)    [PROJECT] <- ISSUE!   │
+│  └─ ~/.mcp.json (if exists)               [GLOBAL]              │
+│                                                                 │
+│  FAILURE: Schema key mismatch                                   │
+│  ├─ Loader expects "mcpServers"                                 │
+│  ├─ solomanager.json has "servers" key                          │
+│  └─ Result: MSSQL plugin not recognized                         │
+│                                                                 │
+│  OBSERVABLE: Only 2 of 3 plugins load (Telerik loads, MSSQL not)│
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+                              ↓
+Step 2: Environment Resolution (FAILURE POINT 2)
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│  Resolve environment variables in configuration                │
+│                                                                 │
+│  TELERIK_LICENSE_PATH                                          │
+│  ├─ Status: SET (config shows valid path)                      │
+│  └─ Check: File exists at path                                 │
+│                                                                 │
+│  CONNECTION_STRING                                             │
+│  ├─ Status: EMPTY!  "CONNECTION_STRING": ""                    │
+│  └─ Result: MSSQL tools will fail                              │
+│                                                                 │
+│  OBSERVABLE: Plugin initializes but fails immediately          │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+                              ↓
+Step 3: Command Execution (FAILURE POINT 3)
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│  Construct and execute server startup command                  │
+│                                                                 │
+│  Telerik Plugins:                                              │
+│  ├─ Command: npx -y @progress/telerik-aspnetcore-html-mcp      │
+│  ├─ Requires: npm, Node.js installed                           │
+│  └─ Check: which npm, which npx, npm --version                 │
+│                                                                 │
+│  MSSQL Plugin:                                                 │
+│  ├─ Command: C:\Users\StephenBaltazar\SQL-AI-samples\...exe    │
+│  ├─ Requires: Project built, .NET runtime                      │
+│  └─ Check: File exists, executable permissions                 │
+│                                                                 │
+│  OBSERVABLE: "Command not found" or "File not found" error     │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+                              ↓
+Step 4: Server Initialization (FAILURE POINT 4)
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│  Wait for server to respond and provide capabilities           │
+│                                                                 │
+│  Timeline:                                                     │
+│  T=0ms    Spawn process                                        │
+│  T=0-500ms  Server initialization (read config, load resources)│
+│  T=500-2000ms Send "initialize" RPC request                    │
+│  T=2000-30000ms Receive response with capabilities             │
+│                                                                 │
+│  If no response after 30 seconds: TIMEOUT                      │
+│                                                                 │
+│  Common Issues:                                                │
+│  ├─ Server startup slow (>5 seconds)                           │
+│  ├─ Server unresponsive (no RPC response)                      │
+│  └─ Resource exhaustion (CPU/memory)                           │
+│                                                                 │
+│  OBSERVABLE: Plugin shows "initializing..." forever, or times out
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+                              ↓
+Step 5: Tool Registration (FAILURE POINT 5 - Race Condition)
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│  Register tools from all plugins in parallel                   │
+│                                                                 │
+│  Batch Loading Scenario (All 3 plugins start at T=0):          │
+│                                                                 │
+│  Timeline:                                                     │
+│  T=0ms    │ Start Plugin1  Start Plugin2  Start Plugin3        │
+│  T=2s    │ Ready(15 tools) Ready(12 tools)                     │
+│  T=3s    │ Ready(20 tools)                                     │
+│  T=35s   │                                                  Timeout
+│           │                                                     │
+│  Result  │ 2 of 3 ready (67% success)                          │
+│           │                                                     │
+│  On Restart (Different Timing):                               │
+│  T=0ms    │ Start all 3                                        │
+│  T=2s    │ Plugin2 ready (faster due to caching)              │
+│  T=3s    │ Plugins 1,3 ready                                  │
+│  Result  │ 3 of 3 ready (100% success)                         │
+│                                                                 │
+│  OBSERVABLE: Inconsistent results per session                 │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+
+FAILURE POINT SEVERITY MATRIX
+================================================================================
+
+FP#  Name                      Symptom                  Severity  Frequency
+───  ──────────────────────────  ───────────────────────  ────────  ────────
+1    Config Parsing             No plugins load          HIGH      MEDIUM
+2    Environment Variables      Plugin fails to init     MEDIUM    HIGH
+3    Command Execution          Process won't start      MEDIUM    MEDIUM
+4    Server Initialization      Tools not responding     LOW-MED   LOW
+5    Batch Loading Race         Inconsistent results     MEDIUM    LOW
+
+RISK ASSESSMENT: Current SoloManager Setup
+
+Status              Risk Level  Evidence
+──────────────────  ──────────  ────────────────────────────────────────
+Schema Mismatch     HIGH        .mcp.json vs solomanager.mcp.json keys differ
+Empty Env Var       HIGH        CONNECTION_STRING = ""
+Multiple Plugins    MEDIUM      3 plugins loading in parallel
+Config Locations    MEDIUM      3 different .mcp.json files to load
+
+
+QUICK DIAGNOSIS FLOWCHART
+================================================================================
+
+                        ┌─ Plugins not loading?
+                        │
+         ┌──────────────┼──────────────┐
+         │              │              │
+         NO             YES            PARTIALLY
+         │              │              │
+         │         ┌────┴────┐    ┌────┴────┐
+         │         │          │    │         │
+         │      Check FP1  Check FP2  Check FP2
+         │      Schema    Env Vars   missing vars?
+         │      keys      set?
+         │         │          │
+         │    Different   Empty?
+         │      keys       │
+         │       │         YES
+         │       ├─FIX──┐  │
+         │       │  sch │  └─SET CONNECTION_STRING
+         │       │  ema │
+         │       │      │
+         └───────┴──────┴────→ Restart Claude Code
+                    │
+                    └─ Success?
+                       │
+         ┌─────────────┼─────────────┐
+         │             │             │
+         YES           NO            PARTIAL
+         │             │             │
+         Done      Continue      Check FP3
+                   with FP3      Deps
+                   Check npx,
+                   Node, .NET
+
+
+ENVIRONMENT CHECKLIST FLOWCHART
+================================================================================
+
+Set TELERIK_LICENSE_PATH
+        │
+        ├─ Check file exists?
+        │  NO ──→ Find license file or request from Telerik
+        │
+        └─ YES ──→ Set CONNECTION_STRING
+                   │
+                   ├─ Empty? ──→ Add: "Server=4.151.208.93,1433;Database=SoloManager_Dev;..."
+                   │
+                   └─ Set? ──→ Check format
+                              │
+                              ├─ Valid (Server=...)? ──→ Next step
+                              │
+                              └─ Invalid ──→ Fix format
+
+
+TEST MATRIX: Individual vs Batch Loading
+================================================================================
+
+Test Case                          Expected        Actual          Pass/Fail
+─────────────────────────────────  ───────────────  ──────────────  ─────────
+Individual: Telerik HTML only      1 plugin, ok    ?               ?
+Individual: Telerik Tag only       1 plugin, ok    ?               ?
+Individual: MSSQL only             1 plugin, ok    ?               ?
+Batch: All 3 together              3 plugins, ok   ?               ?
+Batch: Restart 1                   Same 3          ?               ?
+Batch: Restart 2                   Same 3          ?               ?
+Batch: Restart 3                   Same 3          ?               ?
+
+
+SYMPTOMS → ROOT CAUSE MAPPING
+================================================================================
+
+SYMPTOM                              → ROOT CAUSE (Failure Point)
+─────────────────────────────────────  ────────────────────────────
+No plugins in list                     FP1: Schema mismatch
+Only Telerik, no MSSQL                FP1: Schema key difference
+Plugin "initializing..." forever       FP4: Server init timeout
+Plugin appears, tools don't work       FP2: Missing CONNECTION_STRING
+"command not found: npx"               FP3: npm not installed
+"file not found: ...MssqlMcp.exe"     FP3: Project not built
+Different plugins each restart         FP5: Race condition
+Telerik tools unavailable              FP2: TELERIK_LICENSE_PATH wrong
+
+
+DEBUG LOGGING POINTS
+================================================================================
+
+Add [DEBUGGER:] statements at these points:
+
+FP1: Config Parsing
+    [DEBUGGER:] Config file loaded: solomanager.mcp.json
+    [DEBUGGER:] Schema keys found: mcpServers? servers?
+    [DEBUGGER:] Plugin count from config: X
+
+FP2: Environment Resolution
+    [DEBUGGER:] TELERIK_LICENSE_PATH = $TELERIK_LICENSE_PATH
+    [DEBUGGER:] File exists? $file_exists
+    [DEBUGGER:] CONNECTION_STRING = $CONNECTION_STRING
+    [DEBUGGER:] Env vars resolved successfully
+
+FP3: Command Execution
+    [DEBUGGER:] Command: npx -y @progress/...
+    [DEBUGGER:] Which npx: $(which npx)
+    [DEBUGGER:] Process spawned (PID: X)
+
+FP4: Initialization
+    [DEBUGGER:] Sending initialize RPC...
+    [DEBUGGER:] RPC response received (elapsed: Xms)
+    [DEBUGGER:] Capabilities: X tools registered
+
+FP5: Batch Loading
+    [DEBUGGER:] Starting parallel load: 3 plugins
+    [DEBUGGER:] Plugin1 ready at 2000ms
+    [DEBUGGER:] Plugin2 ready at 2500ms
+    [DEBUGGER:] Plugin3 timeout at 30000ms
+
+
+FILE LOCATIONS
+================================================================================
+
+Configuration:
+  ~/.mcp.json
+  ./.mcp.json
+  ./solomanager.mcp.json
+
+Debug Documentation:
+  ./docs/debugging/README.md                          (Main guide)
+  ./docs/debugging/QUICK_REFERENCE.md                 (Common issues)
+  ./docs/debugging/PLUGIN_LOADING_FAILURE_ANALYSIS.md (Detailed analysis)
+  ./docs/debugging/CLAUDE_CODE_PLUGIN_LOADING_DEBUG.md (Full reference)
+  ./docs/debugging/check_plugin_loading.sh            (Auto diagnostics)
+
+
+================================================================================
+END OF VISUAL REFERENCE
+================================================================================
+
+For detailed procedures, see: docs/debugging/README.md
+For quick lookup: docs/debugging/QUICK_REFERENCE.md

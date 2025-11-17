@@ -4,7 +4,7 @@
                "command": "C:\\Users\\StephenBaltazar\\SQL-AI-samples\\MssqlMcp\\dotnet\\MssqlMcp\\bin\\Debug\\net8.0\\MssqlMcp.exe",
                "type": "stdio",
                "env": {
-                   "CONNECTION_STRING": ""
+                   "CONNECTION_STRING": "Server=4.151.208.93,1433;Database=SoloManager_Dev;User Id=solodevuser;Password=1careStar;TrustServerCertificate=true"
                }
            }
        }

@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "telerik-aspnetcorehtml-assistant": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@progress/telerik-aspnetcore-html-mcp"
+      ],
+      "env": {
+        "TELERIK_LICENSE_PATH": "C:\\Users\\Stephen Baltazar\\AppData\\Roaming\\Telerik\\telerik-license.txt"
+      }
+    },
+    "telerik-aspnetcoretag-assistant": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@progress/telerik-aspnetcore-tag-mcp"
+      ],
+      "env": {
+        "TELERIK_LICENSE_PATH": "C:\\Users\\Stephen Baltazar\\AppData\\Roaming\\Telerik\\telerik-license.txt"
+      }
+    }
+  }
+}

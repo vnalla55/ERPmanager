@@ -29,3 +29,7 @@ node_modules/
 # OS Files
 .DS_Store
 Thumbs.db
+
+# Environment Variables (SECURITY: Never commit credentials)
+.env.local
+*.env.local

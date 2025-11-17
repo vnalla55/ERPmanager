@@ -22,9 +22,22 @@
       "Bash(dotnet tool list:*)",
       "Bash(find:*)",
       "Bash(if not exist docsplansactive mkdir docsplansactive)",
-      "WebFetch(domain:developer.bill.com)"
+      "WebFetch(domain:developer.bill.com)",
+      "mcp__filesystem__list_directory",
+      "mcp__sequential-thinking__sequentialthinking"
     ],
     "deny": [],
     "ask": []
-  }
+  },
+  "enabledMcpjsonServers": [
+    "sequential-thinking",
+    "constructflo-gemini",
+    "mssql",
+    "filesystem",
+    "memory",
+    "playwright",
+    "QuickBooks Online",
+    "telerik-aspnetcorehtml-assistant",
+    "telerik-aspnetcoretag-assistant"
+  ]
 }
