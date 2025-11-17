@@ -71,6 +71,7 @@ Active project plans, roadmaps, and implementation tracking
 - [Hangfire Implementation Checklist](plans/active/HANGFIRE_IMPLEMENTATION_CHECKLIST.md) - 80% complete (4 of 5 tasks)
 - [Testing Gap Executive Summary](plans/active/TESTING_GAP_EXECUTIVE_SUMMARY.md) - 0% coverage, options for resolution
 - [Performance Baseline Report](plans/active/PERFORMANCE_BASELINE_REPORT.md) - Phase 0 baseline metrics
+- [System.Drawing Migration Plan](plans/active/SYSTEM_DRAWING_MIGRATION_PLAN.md) - Phase 1.2.2 cross-platform deprecation fix (11-12 hours)
 
 **Completed & Archived:**
 - Phase 1.0: Database misspelling fixes (100% complete)
@@ -98,6 +99,11 @@ Comprehensive system audits organized by domain
 #### [Security Audits](audits/security/README.md)
 - [Risk Assessment Executive Summary](audits/security/RISK_ASSESSMENT_EXECUTIVE_SUMMARY.md) - Critical security issues
 - [Risk Assessment Details](audits/security/README_RISK_ASSESSMENT.md) - Detailed risk analysis
+
+#### [System & Platform Audits](audits/)
+- [System.Drawing Deprecation Audit](audits/SYSTEM_DRAWING_AUDIT_2025-11-17.md) - Cross-platform compatibility assessment (15 occurrences in 2 files)
+- [System.Drawing Quick Reference](audits/SYSTEM_DRAWING_QUICK_REFERENCE.md) - One-page migration checklist
+- [Audit Summary](audits/AUDIT_SUMMARY_2025-11-17.md) - Executive summary and recommendations
 
 ---
 

@@ -13,7 +13,9 @@ using Microsoft.IdentityModel.Tokens;
 using Rogue.API.Data;
 using Rogue.API.Helpers;
 using Rogue.API.IRepository;
+using Rogue.API.Policies;
 using Rogue.API.Repository;
+using Rogue.API.Services;
 using Serilog;
 
 Console.WriteLine("[DIAGNOSTIC] Step 1: Creating WebApplication builder");
@@ -211,6 +213,55 @@ builder.Services.AddScoped<IAzureEmailServiceRepo, AzureEmailServiceRepo>();
 builder.Services.AddScoped<IItemRepo, ItemRepo>();
 builder.Services.AddScoped<IPhotoLibraryRepo, PhotoLibraryRepo>();
 Console.WriteLine("[DIAGNOSTIC] Step 11: All repositories registered");
+
+Console.WriteLine("[DIAGNOSTIC] Step 11.5: Configuring resilient HttpClients with Polly policies");
+// RESILIENT HTTP CLIENTS - Polly policies for external API integrations
+// Configured with retry (exponential backoff), circuit breaker, timeout, and fallback policies
+// Prevents cascading failures when external services (Bill.com, QuickBooks, SendGrid) are unavailable
+
+// Bill.com API Client with resilience
+builder.Services.AddHttpClient<IBillDotComHttpClient, BillDotComHttpClient>(client =>
+{
+    var baseUrl = builder.Configuration["BillDotCom:BaseUrl"] ?? "https://api.bill.com/api/v2/";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+})
+.AddPolicyHandler((services, request) =>
+{
+    var logger = services.GetRequiredService<ILogger<BillDotComHttpClient>>();
+    return ResiliencePolicies.GetCombinedPolicy(logger, "Bill.com");
+})
+.SetHandlerLifetime(TimeSpan.FromMinutes(5)); // Prevent socket exhaustion
+
+// QuickBooks API Client with resilience
+builder.Services.AddHttpClient<IQuickBooksHttpClient, QuickBooksHttpClient>(client =>
+{
+    var baseUrl = builder.Configuration["QuickBooks:BaseUrl"] ?? "https://quickbooks.api.intuit.com/v3/";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+})
+.AddPolicyHandler((services, request) =>
+{
+    var logger = services.GetRequiredService<ILogger<QuickBooksHttpClient>>();
+    return ResiliencePolicies.GetCombinedPolicy(logger, "QuickBooks");
+})
+.SetHandlerLifetime(TimeSpan.FromMinutes(5));
+
+// SendGrid API Client with resilience (shorter timeout for email)
+builder.Services.AddHttpClient<ISendGridHttpClient, SendGridHttpClient>(client =>
+{
+    var baseUrl = builder.Configuration["SendGrid:BaseUrl"] ?? "https://api.sendgrid.com/v3/";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(10); // Shorter timeout for email
+})
+.AddPolicyHandler((services, request) =>
+{
+    var logger = services.GetRequiredService<ILogger<SendGridHttpClient>>();
+    return ResiliencePolicies.GetCombinedPolicy(logger, "SendGrid");
+})
+.SetHandlerLifetime(TimeSpan.FromMinutes(5));
+
+Console.WriteLine("[DIAGNOSTIC] Step 11.6: Resilient HttpClients configured successfully");
 
 Console.WriteLine("[DIAGNOSTIC] Step 12: Adding memory cache and CORS");
 builder.Services.AddMemoryCache();

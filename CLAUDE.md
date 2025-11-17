@@ -755,6 +755,69 @@ EXEC sp_executesql @UpdatedDef;  -- ❌ Failed, procedures now GONE
 
 ---
 
+## 🤖 PROJECT-SPECIFIC AGENTS (USE THESE FIRST!)
+
+**⚠️ MANDATORY: Always use SoloManager's project-specific agents before falling back to global agents.**
+
+### Agent Selection Protocol
+
+**STRICT PRIORITY ORDER:**
+1. **PROJECT AGENTS FIRST** - Use SoloManager-specific agents (in `.claude/agents/`)
+2. **GLOBAL AGENTS SECOND** - Only if project lacks specialist for the task
+
+### Available Project Agents
+
+| Agent | Use For | Example Tasks |
+|-------|---------|---------------|
+| **construction-domain-expert** | Business logic, workflows, compliance | Validate job ticket workflow, invoice approval process, equipment rental rules |
+| **efcore-migration-specialist** | Database migrations, N+1 queries, indexing | Create migrations, fix N+1 patterns, add indexes |
+| **dotnet-async-specialist** | Async/await conversion, eliminate .Result/.Wait() | Convert sync code to async, fix deadlocks, improve concurrency |
+| **sql-server-optimizer** | Slow queries, index optimization, performance tuning | Analyze execution plans, create indexes, optimize T-SQL |
+| **api-resilience-specialist** | External API integration reliability | Add retry logic for QuickBooks/Bill.com, circuit breakers, fault tolerance |
+| **telerik-ui-specialist** | Telerik Grid/UI optimization, AutoMapper | Server-side paging, replace custom bindings, optimize dropdowns |
+| **aspnet-mvc-specialist** | MVC patterns, routing, action filters | Controller design, view composition, model binding |
+| **hangfire-specialist** | Background jobs, scheduling, monitoring | Job configuration, recurring tasks, retry policies |
+| **dotnet-core-specialist** | .NET 6 patterns, DI, middleware | Dependency injection, startup configuration, middleware pipelines |
+
+### When to Use Project vs. Global Agents
+
+**✅ USE PROJECT AGENTS for:**
+- Construction business logic (job tickets, invoices, equipment)
+- SoloManager database schema and migrations
+- .NET 6 specific patterns in this codebase
+- Telerik UI components used in this project
+- QuickBooks/Bill.com integrations
+- SQL Server optimization for SoloManager database
+
+**✅ USE GLOBAL AGENTS for:**
+- Universal TDD patterns (no project context needed)
+- General security auditing (OWASP, not domain-specific)
+- Git workflows and PR management
+- Generic performance profiling
+- Universal refactoring patterns
+
+**❌ NEVER use global agent when project agent exists for that domain:**
+```
+❌ WRONG: Use global "debugging-expert" for job ticket bug
+✅ CORRECT: Use "construction-domain-expert" (knows workflow)
+
+❌ WRONG: Use global "database-optimizer" for slow invoice query
+✅ CORRECT: Use "sql-server-optimizer" (knows SoloManager schema)
+```
+
+### Quick Reference
+
+**Full agent documentation:** `.claude/agents/README.md`
+
+**List all agents:** Use `/agents` command in Claude Code
+
+**Manual invocation:** If agent doesn't auto-invoke, explicitly request:
+```
+Use the construction-domain-expert agent to validate this change.
+```
+
+---
+
 ## Important Notes for Claude Code Usage
 
 ### Business Logic Preservation
