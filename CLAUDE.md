@@ -1,7 +1,12 @@
 # SoloManager Codebase Guide
 
 ## Project Overview
-**SoloManager** is a comprehensive construction management system built on .NET Core 3.1 with SQL Server backend. This is a multi-project solution designed for equipment rental, job tracking, project management, and financial operations in the construction industry.
+**SoloManager** is a comprehensive construction management system built on **.NET 6** with SQL Server backend. This is a multi-project solution designed for equipment rental, job tracking, project management, and financial operations in the construction industry.
+
+**Migration Status:** ✅ Successfully migrated from .NET Core 3.1 to .NET 6 (November 2025)
+- Phase 1.0 & 1.1 Complete: Database schema corrections, code misspelling fixes
+- 598 code misspellings fixed across 92 files (Git commit: f25e7e2)
+- See `docs/plans/active/DOTNET6_COMPLETION_MASTER_PLAN.md` for full migration details
 
 ## Solution Architecture
 
@@ -9,15 +14,15 @@
 ```
 Solomanager-dev/
 ├── Rogue.sln                    # Main solution file
-├── Rogue.API/                   # ASP.NET Core Web API (.NET Core 3.1)
-├── Rogue.Web/                   # ASP.NET Core MVC Web Application
-├── Rogue.Common/                # Shared business logic and models
+├── Rogue.API/                   # ASP.NET Core Web API (.NET 6)
+├── Rogue.Web/                   # ASP.NET Core MVC Web Application (.NET 6)
+├── Rogue.Common/                # Shared business logic and models (.NET 6)
 └── CLAUDE.md                    # This documentation file
 ```
 
 ### Key Technology Stack
-- **.NET Core 3.1** (C# 9.0) - Both API and Web projects
-- **Entity Framework Core** with SQL Server
+- **.NET 6** (C# 10.0) - All three projects migrated November 2025
+- **Entity Framework Core 6.x** with SQL Server
 - **Hangfire** for background job scheduling
 - **JWT Authentication** with Bearer tokens
 - **Swagger/OpenAPI** documentation (non-production)
@@ -68,9 +73,9 @@ Solomanager-dev/
 ## Development Environment Setup
 
 ### Prerequisites
-- .NET Core 3.1 SDK
+- **.NET 6 SDK** (migrated from .NET Core 3.1 in November 2025)
 - SQL Server access to development database
-- Visual Studio or VS Code with C# extensions
+- Visual Studio 2022 or VS Code with C# extensions
 
 ### Running the Applications
 ```bash
@@ -220,8 +225,8 @@ services.AddScoped<IUserRepo, UserRepo>();
 
 ### Build Problems
 - **Package Conflicts**: Clear NuGet cache and restore packages
-- **Target Framework**: Ensure .NET Core 3.1 SDK is installed
-- **Missing Dependencies**: Check project references and package versions
+- **Target Framework**: Ensure .NET 6 SDK is installed
+- **Missing Dependencies**: Check project references and package versions (all should be .NET 6 compatible)
 
 ### Runtime Issues
 - **Database Connectivity**: Verify connection strings and SQL Server access
@@ -364,18 +369,73 @@ Specialist 8: Bill.com API fixes
 - Code patterns - use grep to search
 - Dependencies - use code-graph to analyze
 
-### 2.4 Agent Error Handling Protocol (find replacement, never skip)
+### 2.4 Agent Error Handling Protocol (automatic fallback, never skip)
 
-**🛑 IF specialist fails to load or errors:**
+**🛑 IF specialist fails to load with "Agent type 'X' not found" error:**
+
+**AUTOMATIC FALLBACK - Use these alternative agents:**
 
 ```markdown
-1. Check error message for cause
-2. Find equivalent specialist from different plugin:
-   - If `error-debugging:debugger` fails → try `debugging-toolkit:debugger`
-   - If `database-design:sql-pro` fails → try `database-migrations:database-admin`
-3. Document replacement in execution log
-4. NEVER skip the task
-5. If NO replacement available → ASK USER for approval to proceed differently
+# Common Agent Type Errors and Replacements
+
+## Framework & Migration Specialists
+- `legacy-modernizer` → `framework-migration:legacy-modernizer` or `dependency-management:legacy-modernizer`
+
+## Database Specialists
+- `database-optimizer` → `database-migrations:database-optimizer` or `observability-monitoring:database-optimizer` or `database-cloud-optimization:database-optimizer`
+- `sql-pro` → `database-design:sql-pro`
+- `database-admin` → `database-migrations:database-admin`
+
+## Architecture & Review Specialists
+- `architect-review` → `comprehensive-review:architect-review` or `code-review-ai:architect-review` or `framework-migration:architect-review`
+- `code-reviewer` → `comprehensive-review:code-reviewer` or `tdd-workflows:code-reviewer` or `code-review-ai:code-reviewer`
+
+## Deployment & Infrastructure Specialists
+- `deployment-engineer` → `deployment-strategies:deployment-engineer` or `full-stack-orchestration:deployment-engineer` or `cloud-infrastructure:deployment-engineer` or `cicd-automation:deployment-engineer`
+- `devops-troubleshooter` → `cicd-automation:devops-troubleshooter` or `incident-response:devops-troubleshooter`
+
+## Testing Specialists
+- `test-automator` → `unit-testing:test-automator` or `full-stack-orchestration:test-automator`
+- `tdd-specialist` → `tdd-workflows:tdd-orchestrator` or `unit-testing:tdd-orchestrator`
+
+## Security Specialists
+- `security-auditor` → `comprehensive-review:security-auditor` or `backend-api-security:backend-security-coder` or `security-compliance:security-auditor`
+
+## Performance & Monitoring
+- `performance-engineer` → `full-stack-orchestration:performance-engineer` or `observability-monitoring:performance-engineer` or `application-performance:performance-engineer`
+- `observability-engineer` → `observability-monitoring:observability-engineer` or `application-performance:observability-engineer`
+
+## Debugging & Error Analysis
+- `debugger` → `debugging-toolkit:debugger` or `unit-testing:debugger` or `error-debugging:debugger`
+- `error-detective` → `error-debugging:error-detective`
+
+## Backend & API Specialists
+- `backend-architect` → `backend-development:backend-architect` or `backend-api-security:backend-architect` or `database-cloud-optimization:backend-architect` or `api-scaffolding:backend-architect`
+- `graphql-architect` → `backend-development:graphql-architect` or `api-scaffolding:graphql-architect`
+
+## Cloud & Infrastructure
+- `cloud-architect` → `cloud-infrastructure:cloud-architect` or `database-cloud-optimization:cloud-architect` or `deployment-validation:cloud-architect` or `cicd-automation:cloud-architect`
+- `kubernetes-architect` → `cloud-infrastructure:kubernetes-architect` or `kubernetes-operations:kubernetes-architect` or `cicd-automation:kubernetes-architect`
+- `terraform-specialist` → `cloud-infrastructure:terraform-specialist` or `cicd-automation:terraform-specialist` or `deployment-strategies:terraform-specialist`
+
+## Frontend Specialists
+- `frontend-developer` → `frontend-mobile-development:frontend-developer` or `application-performance:frontend-developer`
+```
+
+**EXECUTION PROTOCOL:**
+
+1. **Detect Error:** Catch "Agent type 'X' not found" error message
+2. **Auto-Retry:** Immediately retry with FIRST fallback from list above
+3. **Document:** Log the replacement in execution notes
+4. **If Still Fails:** Try NEXT fallback in list
+5. **If All Fail:** ASK USER for approval to proceed differently
+6. **NEVER skip the task** - Always attempt all alternatives first
+
+**Example Workflow:**
+```
+ATTEMPT 1: Task(subagent_type="legacy-modernizer") → ERROR
+ATTEMPT 2: Task(subagent_type="framework-migration:legacy-modernizer") → SUCCESS
+LOG: "Used framework-migration:legacy-modernizer as fallback for legacy-modernizer"
 ```
 
 ### 2.5 Approval-First Policy (ask before skipping anything)
