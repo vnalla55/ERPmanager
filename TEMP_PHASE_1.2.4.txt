@@ -1,0 +1,93 @@
+#### 1.2.4 HANGFIRE RUNTIME TESTING ⏸️ **NOT STARTED** (Est: 4h)
+
+**Goal:** Verify Hangfire server can start without blocking application
+**Specialists:** hangfire-specialist
+**Risk Level:** MEDIUM (may encounter startup hang requiring alternative initialization)
+**Priority:** 🟡 HIGH (blocking 5 recurring jobs from executing)
+
+**Background:**
+Phase 1.2 analysis identified Hangfire configuration fixes but code remains commented out (Program.cs lines 264-322). This phase uncomments the configuration and verifies application startup doesn't hang.
+
+**Work Breakdown:**
+
+- [ ] **Uncomment Hangfire Configuration** (Est: 0.5h)
+  - [ ] Read Rogue.API/Program.cs lines 264-322
+  - [ ] Uncomment lines 268-317 (Hangfire configuration block)
+  - [ ] Remove MockBackgroundJobClient registration (line 321)
+  - [ ] Test compilation: `dotnet build Rogue.API`
+  - **Verification:** Builds with 0 errors
+  - **Success:** Hangfire configuration active in code
+
+- [ ] **Test Application Startup** (Est: 1.5h)
+  - [ ] Stop any running Rogue.API processes
+  - [ ] Start Rogue.API: `dotnet run --project Rogue.API --urls "https://localhost:44365"`
+  - [ ] Monitor console output for diagnostic messages
+  - [ ] Wait for "Application started" message (expect 30-60 seconds)
+  - [ ] **IF HANGS:** Document exact hang point (Step number), check for database lock timeout errors
+  - [ ] **IF STARTS:** Proceed to verification steps
+  - **Verification:** Application reaches "Listening on https://localhost:44365"
+  - **Success:** No hang at app.Run()
+
+- [ ] **Verify Hangfire Dashboard** (Est: 0.5h)
+  - [ ] Access https://localhost:44365/hangfire in browser
+  - [ ] Verify dashboard loads (shows servers, jobs, queues)
+  - [ ] Check "Servers" tab: Should show 1 server running
+  - [ ] Check "Recurring Jobs" tab: Should show 5 jobs registered
+  - [ ] Check "Succeeded Jobs" tab: Should show job execution history
+  - **Verification:** Dashboard accessible, 1 server active, 5 recurring jobs visible
+  - **Success:** Hangfire server confirmed active
+
+- [ ] **Verify Job Execution** (Est: 1h)
+  - [ ] Query database: `SELECT COUNT(*) FROM Scheduler.Job WHERE CreatedAt > DATEADD(minute, -10, GETDATE())`
+  - [ ] Expected: >0 jobs created in last 10 minutes
+  - [ ] Query successful jobs: `SELECT COUNT(*) FROM Scheduler.Job WHERE SucceededAt > DATEADD(day, -7, GETDATE())`
+  - [ ] Calculate success rate: (Succeeded / Total) * 100
+  - [ ] Expected: >95% success rate
+  - **Verification:** Jobs executing, >95% success rate
+  - **Success:** Hangfire fully operational
+
+- [ ] **Document Results** (Est: 0.5h)
+  - [ ] Create `docs/plans/active/PHASE_1.2.4_HANGFIRE_RUNTIME_VERIFICATION.md`
+  - [ ] Include:
+    - Application startup time
+    - Hangfire dashboard screenshot
+    - Database query results (job counts, success rate)
+    - 5 recurring job names and schedules
+    - Any errors encountered and resolutions
+  - [ ] Update Phase 1.2 status: "BLOCKED" → "COMPLETE" (if all tests pass)
+  - **Verification:** Comprehensive runtime verification report created
+  - **Success:** Phase 1.2 completion documented with evidence
+
+**Rollback Procedure (If Startup Hangs):**
+```bash
+# If application hangs during startup:
+1. Stop dotnet process: Ctrl+C or `taskkill /F /IM dotnet.exe`
+2. Re-comment Hangfire configuration in Program.cs lines 264-322
+3. Re-add MockBackgroundJobClient registration (line 321)
+4. dotnet clean && dotnet build Rogue.API
+5. Verify application starts successfully (without Hangfire)
+6. Create Phase 1.2.5: "Hangfire Background Initialization Strategy" (6h)
+   - Move AddHangfireServer() to background thread
+   - Add retry logic for distributed lock acquisition
+   - Implement health check for Hangfire status
+```
+
+**Success Criteria:**
+- ✅ Application starts without hang (<60 seconds startup time)
+- ✅ Hangfire dashboard accessible at /hangfire
+- ✅ 1 server showing as active
+- ✅ 5 recurring jobs registered and visible
+- ✅ Jobs executing with >95% success rate
+- ✅ Database queries show recent job activity
+- ✅ Comprehensive runtime verification report created
+
+**Failure Scenarios:**
+- ❌ **Application hangs at Step 12.5:** Create Phase 1.2.5 for background initialization
+- ❌ **Jobs not executing:** Check database connection, verify Scheduler schema permissions
+- ❌ **<95% success rate:** Investigate job failures, check error logs
+
+**Estimated Effort:** 4 hours
+**Actual Effort:** TBD (not yet started)
+**Phase Dependency:** Blocks Phase 2+ if Hangfire needed for testing
+
+---

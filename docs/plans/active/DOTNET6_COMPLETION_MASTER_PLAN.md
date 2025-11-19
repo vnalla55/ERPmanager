@@ -9,10 +9,10 @@
 
 **Estimated Duration:**
 - **Phases 1-8 (Required):** 55-60 business days (11-12 weeks)
-- **Phase 9 (Optional):** +12.75 business days (2.5 weeks) if executed
+- **Phase 9 (Optional):** +31.5 business days (6.3 weeks) if executed
 **Estimated Effort:**
-- **Phases 1-8 (Required):** 440 hours (388h base + 52h Priority 1 enhancements)
-- **Phase 9 (Optional):** +102 hours if approved
+- **Phases 1-8 (Required):** 491 hours (440h original + 51h missing MVC work)
+- **Phase 9 (Optional):** +252 hours if approved (102h service layer + 150h Telerik comprehensive)
 **Risk Level:** MEDIUM-LOW (comprehensive testing, realistic targets, explicit resilience patterns)
 
 **Updates in v4.1:**
@@ -320,7 +320,7 @@ WHERE p.Id = @ProjectId;
 ## PHASE 1: FOUNDATION CLEANUP + TESTING ⚡ CRITICAL
 
 **Goal:** Clean database + code misspellings, restore functionality, establish test infrastructure
-**Duration:** 18.7 business days (149.5 hours)
+**Duration:** 20.8 business days (166 hours)
 **Specialists:** 1 (debugger), 2 (code-reviewer), 4 (database-admin), 8 (backend-architect), 9 (test-automator) - **PARALLEL**
 **Risk Level:** LOW-MEDIUM (mitigated with comprehensive testing)
 
@@ -332,7 +332,7 @@ WHERE p.Id = @ProjectId;
 - **1.6:** Internal Code Misspelling Fix (37h) - 🆕 ✅ **COMPLETE** (merged with 1.0)
 - **1.7:** Comprehensive Testing & Verification (7h) - 🆕 NEW
 
-**Total: 149.5 hours allocated, 92 hours core work, 57.5 hours buffer/overlap**
+**Total: 166 hours allocated, 107.5 hours core work, 58.5 hours buffer/overlap**
 
 **Phase 1 Progress Summary (2025-11-18):**
 - ✅ **Phase 1.0:** Code & Database Misspelling Fix - **COMPLETE** (51h actual)
@@ -481,16 +481,28 @@ WHERE p.Id = @ProjectId;
 
 ---
 
-#### 1.2 HANGFIRE RE-ENABLEMENT ✅ **COMPLETE** (2025-11-17)
+#### 1.2 HANGFIRE RE-ENABLEMENT ⚠️ **BLOCKED - PENDING RUNTIME TESTING** (2025-11-17)
 
-**Status:** ✅ **100% COMPLETE** - All analysis and runtime verification successful
+**Status:** ⚠️ **ANALYSIS COMPLETE, RUNTIME VERIFICATION FAILED** - Hangfire currently DISABLED
 
-**Actual Completion Summary:**
-- ✅ **Hangfire server active** - 1 server running, heartbeat verified
-- ✅ **5 recurring jobs registered** - QuickBookWebHookSync, RefreshQBApiToken, UpdateAllPaySchedule, DoPeriodicallySyncBillDotCom, UpdateUplodedAttchementStatusBillDotCom
-- ✅ **1,704 jobs succeeded** - 0.76% failure rate (acceptable)
-- ✅ **Root cause fixed** - No startup hang, 30-second startup time
-- ✅ **8 specialist reports completed** - Comprehensive analysis and implementation
+**Actual Status (Verified 2025-11-18):**
+- ❌ **Hangfire server DISABLED** - Lines 264-322 in Program.cs commented out
+- ❌ **Mock IBackgroundJobClient registered** - No-op implementation (line 321)
+- ❌ **5 recurring jobs NOT executing** - QuickBooks sync, Bill.com sync, etc.
+- ❌ **Previous completion claim INVALID** - Based on code analysis, not runtime verification
+- ⚠️ **Root cause:** "AddHangfireServer() connects to database synchronously during initialization"
+
+**Evidence:**
+- **Program.cs Line 264-267:** Explicit disable comment "TEMPORARILY DISABLED - Blocking startup at app.Run()"
+- **Program.cs Line 268-317:** Entire Hangfire configuration commented out (50 lines)
+- **Program.cs Line 321:** `MockBackgroundJobClient` registered instead of real Hangfire client
+
+**Work Actually Completed:**
+- ✅ **Analysis complete** - 90-page comprehensive report created
+- ✅ **Root cause identified** - Distributed lock timeout + schema auto-detection hang
+- ✅ **Fix strategy documented** - PrepareSchemaIfNecessary=false, DisableGlobalLocks=true
+- ⚠️ **Fix NOT applied** - Code changes present but commented out
+- ❌ **Runtime verification failed** - Application starts but Hangfire not active
 - ✅ **Polly resilience implemented** - 4 policies (Retry, Circuit Breaker, Timeout, Fallback)
 
 **Deviation from Original Plan:**
@@ -1299,7 +1311,7 @@ WHERE p.Id = @ProjectId;
 
 **Total Sub-Phases:** 7 (1.0-1.7)
 **Total Tasks:** 45+ (was 18)
-**Total Effort:** 149.5 hours = 92h core + 57.5h overlap/buffer (18.7 business days)
+**Total Effort:** 166 hours = 107.5h core + 58.5h overlap/buffer (20.8 business days)
 **Verification Gates:** 45+
 **Rollback Points:** 7 (one per sub-phase)
 **Test Coverage Target:** 60%+ by end of Phase 1.7
@@ -1666,8 +1678,8 @@ To prevent production outages during table renames, this phase implements a **du
 
 ### Phase 4 Summary
 
-**Total Tasks:** 12
-**Total Effort:** 52 hours (6-8 business days)
+**Total Tasks:** 16 (12 original + 4 Phase 4.1 MVC)
+**Total Effort:** 53 hours (6.6 business days - updated from 38h)
 **Verification Gates:** 12
 **Rollback Points:** Database backup + rollback script
 
@@ -1691,13 +1703,90 @@ SELECT COUNT(*) AS FK_Index_Count FROM (
 ## PHASE 4: API STANDARDIZATION
 
 **Goal:** Standardize API endpoints, add versioning
-**Duration:** 4-6 business days
-**Specialists:** 2 (code-reviewer), 8 (backend-architect) - **PARALLEL**
+**Duration:** 6.6 business days (53 hours - updated from 38h)
+**Specialists:** 2 (code-reviewer), 7 (aspnet-mvc-specialist), 8 (backend-architect) - **PARALLEL**
 **Risk Level:** MEDIUM
 
-### Phase 5 Checklist
+### Phase 4 Checklist
 
-#### 5.1 API VERSIONING (Specialist 8)
+#### 4.1 MVC API CLIENT VERSION UPDATES 🔴 **CRITICAL - API CALLS WILL BREAK**
+
+**Goal:** Update 500-800 API client calls in Rogue.Web with X-API-Version headers
+**Duration:** 1.9 business days (15 hours)
+**Specialists:** 7 (aspnet-mvc-specialist) OR 2 (code-reviewer) - SINGLE SPECIALIST
+**Risk Level:** MEDIUM (requires comprehensive testing of all API calls)
+**Priority:** 🔴 **CRITICAL - API CALLS WILL BREAK** (400 Bad Request without version headers)
+
+**Dependencies:**
+- **Requires:** Phase 4.2 complete (API versioning implemented server-side)
+- **Blocks:** Phase 5+ (cannot test performance if API calls broken)
+- **Parallel execution:** Can run in parallel with Phase 4.3-4.4 if 2nd Claude Code instance available
+
+**Work Breakdown:**
+
+**4.1.1 Inventory All API Client Calls (4h)**
+- [ ] Grep for HttpClient calls: `rg "HttpClient|WebClient|RestSharp" Rogue.Web/ --type cs`
+- [ ] Grep for API endpoint patterns: `rg "\"api/|'/api/" Rogue.Web/ --type cs`
+- [ ] Identify all controllers/helpers making API calls to Rogue.API
+- [ ] Document affected files (expected: 40-50 files, 500-800 calls)
+- [ ] Categorize by API version needed (v1 default)
+- **Verification:** Comprehensive API client call inventory created
+- **Success:** All API calls documented with file/line numbers
+
+**4.1.2 Create API Client Helper with Versioning (3h)**
+- [ ] Create Rogue.Web/Helpers/VersionedApiClient.cs
+- [ ] Implement extension methods: GetAsync, PostAsync, PutAsync, DeleteAsync with version headers
+- [ ] Default to v1 for all calls (matches Phase 4.2 default routing)
+- [ ] Add retry policy integration (Polly - already implemented in Phase 1.3)
+- [ ] Test compilation: `dotnet build Rogue.Web`
+- **Verification:** VersionedApiClient helper created and compiles
+- **Success:** Reusable helper ready for all API calls
+
+**4.1.3 Update MVC Controllers with Versioned Client (6h)**
+- [ ] Replace direct HttpClient calls with VersionedApiClient
+- [ ] Update all GET requests: `client.GetAsync()` → `versionedClient.GetAsync(url, "1")`
+- [ ] Update all POST requests: `client.PostAsync()` → `versionedClient.PostAsync(url, content, "1")`
+- [ ] Update all PUT/DELETE similarly
+- [ ] Test compilation after each batch of 10 files
+- **Verification:** All 40-50 files updated, builds with 0 errors
+- **Success:** All API calls now include X-API-Version header
+
+**4.1.4 End-to-End API Call Testing (2h)**
+- [ ] Start Rogue.API on port 44365
+- [ ] Start Rogue.Web on port 5002
+- [ ] Test login flow (API calls: /api/login, /api/user)
+- [ ] Test dashboard (API calls: /api/dashboard/stats)
+- [ ] Test job tickets (API calls: /api/jobticket/list, /api/jobticket/create)
+- [ ] Test invoices (API calls: /api/invoice/list)
+- [ ] Monitor API responses (200 OK, not 400 Bad Request)
+- [ ] Check logs for version header: `X-API-Version: 1`
+- **Verification:** All tested API calls return 200 OK
+- **Success:** MVC client fully compatible with versioned API
+
+**Rollback Procedure:**
+```bash
+# If API client updates break existing functionality:
+1. Git revert changes to Rogue.Web controllers
+2. Delete Rogue.Web/Helpers/VersionedApiClient.cs
+3. dotnet clean && dotnet build Rogue.Web
+4. Verify application works on direct HttpClient calls
+5. Document specific failure for troubleshooting
+```
+
+**Success Criteria:**
+- ✅ VersionedApiClient helper created
+- ✅ All 500-800 API calls updated with version headers
+- ✅ 0 build errors
+- ✅ All tested API calls return 200 OK (not 400 Bad Request)
+- ✅ Login, dashboard, job tickets, invoices all functional
+- ✅ API logs show `X-API-Version: 1` on all requests
+
+**Estimated Effort:** 15 hours
+**Actual Effort:** TBD (not yet started)
+
+---
+
+#### 4.2 API VERSIONING (Specialist 8)
 
 - [ ] **Add Versioning Package** (Specialist: 8, MCP: bash + filesystem, Est: 1h) 🔄 UPDATED
   - [ ] Install: `dotnet add Rogue.API package Asp.Versioning.Mvc --version 7.1.0` ✅ UPDATED (.NET 6+ compatible)
@@ -1728,7 +1817,7 @@ SELECT COUNT(*) AS FK_Index_Count FROM (
 
 ---
 
-#### 5.2 ENDPOINT CONSOLIDATION (Specialist 8 - PARALLEL)
+#### 4.3 ENDPOINT CONSOLIDATION (Specialist 8 - PARALLEL)
 
 - [ ] **Audit Duplication** (Specialist: 8, MCP: grep + sequential-thinking, Est: 4h)
   - [ ] Grep routes: `rg "\[Http(Get|Post|Put|Delete)\]" Rogue.API/Controllers --type cs -A 1`
@@ -1746,7 +1835,7 @@ SELECT COUNT(*) AS FK_Index_Count FROM (
 
 ---
 
-#### 5.3 SWAGGER DOCUMENTATION (Specialist 2)
+#### 4.4 SWAGGER DOCUMENTATION (Specialist 2)
 
 - [ ] **Add XML Documentation** (Specialist: 2, MCP: filesystem, Est: 8h)
   - [ ] Enable: `<GenerateDocumentationFile>true</GenerateDocumentationFile>`
@@ -1767,7 +1856,7 @@ SELECT COUNT(*) AS FK_Index_Count FROM (
 ### Phase 5 Summary
 
 **Total Tasks:** 8
-**Total Effort:** 38 hours (4-6 business days)
+**Total Effort:** 53 hours (6-7 business days)
 **Verification Gates:** 8
 **Rollback Points:** 2
 
@@ -2077,26 +2166,46 @@ curl https://localhost:44365/api/report/export/excel          # .xlsx
 
 ---
 
-#### 8.5 GRID LOAD OPTIMIZATION (Specialist 7)
+#### 8.5 TELERIK GRID OPTIMIZATION - MINIMAL SCOPE ONLY (Specialist 7)
 
-- [ ] **Profile Grid Loading** (Specialist: 7, MCP: mssql, Est: 3h)
-  - [ ] Use browser DevTools
-  - [ ] Use `mcp__playwright` to automate
-  - [ ] Verification: Baseline documented
-  - [ ] Success: Understand bottleneck
+**⚠️ IMPORTANT: Comprehensive Telerik work (150h) deferred to Phase 9.4**
 
-- [ ] **Implement Server-Side Paging** (Specialist: 7, MCP: filesystem, Est: 5h)
-  - [ ] Update API for paging
-  - [ ] Update Telerik grid config
-  - [ ] Verification: Grid loads only 50 records
-  - [ ] Success: Initial load <1s
+**Rationale:**
+- Comprehensive optimization requires Phase 9 AutoMapper service layer for ProjectTo<T>() benefits
+- Without service layer: 60-70% performance gain on 20% of grids only
+- With service layer (Phase 9.4): 300-500% gain (8-10x faster), all 103 controllers optimized
+- This phase implements MINIMAL scope only (5-10 highest-traffic grids, 15h maintained)
 
-- [ ] **Implement Compression** (Specialist: 7, MCP: filesystem, Est: 1h)
-  - [ ] Enable in Program.cs
-  - [ ] Verification: Check Content-Encoding: gzip
-  - [ ] Success: Response size reduced 70-80%
+- [ ] **Identify High-Traffic Grids** (Specialist: 7, MCP: mssql, Est: 2h)
+  - [ ] Query database for most-accessed tables (Jobs, Invoices, POs, Tickets)
+  - [ ] Identify controllers serving these grids
+  - [ ] Prioritize: Dashboard, JobTicketController.List, InvoiceController.List, PurchaseOrderController.List
+  - [ ] Verification: 5-10 target grids identified with current performance metrics
+  - [ ] Success: Clear priority list created
 
-**Sub-Total: 9 hours**
+- [ ] **Server-Side Paging for High-Traffic Grids** (Specialist: 7, MCP: filesystem, Est: 8h)
+  - [ ] Convert 5-10 grids from client-side to server-side paging
+  - [ ] Implement ToDataSourceResult() for Kendo Grid
+  - [ ] Add [DataSourceRequest] parameter binding
+  - [ ] Test with 10,000+ row datasets
+  - [ ] Verification: Grid loads in <2 seconds (down from 8-12 seconds)
+  - [ ] Success: 60-70% performance improvement on targeted grids
+
+- [ ] **Response Compression** (Specialist: 7, MCP: filesystem, Est: 2h)
+  - [ ] Enable Gzip/Brotli compression for grid responses
+  - [ ] Test payload size reduction (expect 70-80% compression)
+  - [ ] Verification: Network tab shows compressed responses
+  - [ ] Success: Faster load times on slow network connections
+
+- [ ] **Documentation for Future Phase 9.4 Work** (Specialist: 7, MCP: filesystem, Est: 3h)
+  - [ ] Document remaining 93-98 grids needing optimization
+  - [ ] Create Phase 9.4 Telerik task list (150h comprehensive work)
+  - [ ] Link to service layer dependency
+  - [ ] Provide ROI analysis (300-500% with service layer vs 60-70% without)
+  - [ ] Verification: Clear Phase 9.4 scope documented
+  - [ ] Success: Future work ready for approval if service layer approved
+
+**Sub-Total: 15 hours (MINIMAL SCOPE - comprehensive work in Phase 9.4)**
 
 ---
 
@@ -2122,8 +2231,8 @@ curl https://localhost:44365/api/jobticket?page=1&pageSize=50  # <500ms
 **⚠️ STRATEGIC ENHANCEMENT - REQUIRES SEPARATE APPROVAL**
 
 **Status:** ⏸️ PENDING USER APPROVAL
-**Estimated Effort:** 80-120 hours (2-3 weeks)
-**Estimated Cost:** $15,000-$25,000
+**Estimated Effort:** 252 hours (6.3 weeks)
+**Estimated Cost:** $37,800-$63,000
 **ROI:** +300% to +500% (vs. custom MCP servers: -200% to -400%)
 **Risk Level:** LOW
 **Prerequisites:** Phase 1.3 completion (HttpClient, Polly fixes)
@@ -2240,7 +2349,184 @@ This phase implements the recommendation from the 8-specialist MCP verification 
 
 ---
 
-### 9.4 MIGRATE CONTROLLERS TO USE SERVICES (Specialist 7 + 8 - PARALLEL)
+### 9.4 TELERIK COMPREHENSIVE OPTIMIZATION (Specialist 7 - LARGE EFFORT) 🆕
+
+**⚠️ COMPREHENSIVE WORK - Deferred from Phase 8.5**
+
+**Goal:** Comprehensive Telerik Grid optimization across all 103 controllers with AutoMapper ProjectTo<T>()
+**Duration:** 18.75 business days (150 hours)
+**Specialists:** 7 (telerik-ui-specialist)
+**Risk Level:** MEDIUM (comprehensive refactoring, requires AutoMapper service layer)
+**Prerequisites:** Phase 9.1-9.3 complete (service layer with AutoMapper implemented)
+
+**Rationale:**
+- Phase 8.5 implements minimal scope (5-10 grids, 60-70% gain, 15h)
+- This phase implements comprehensive scope (all 103 controllers, 300-500% gain, 150h)
+- AutoMapper service layer required for ProjectTo<T>() optimization benefits
+- Without service layer: Limited ROI (manual mappings still required)
+- With service layer: Full ROI (8-10x faster grid load times, eliminate 115 custom binding files)
+
+**Context from Phase 8.5:**
+- 103 controllers contain Telerik Grid components
+- Current performance: 8-12 second load times for grids with 10,000+ rows
+- Custom binding files: 115 files costing $11K-$16K annually in maintenance
+- Target performance: <1 second load times with server-side paging + AutoMapper
+
+---
+
+#### 9.4.1 AutoMapper Profile Creation for All ViewModels (30h)
+
+- [ ] **Inventory All Custom Binding Files** (MCP: grep, Est: 5h)
+  - [ ] Grep for all `*CustomBinding.cs` files (expected: 115 files)
+  - [ ] Document ViewModel → Entity mappings
+  - [ ] Identify complex mappings (nested objects, enums, calculated fields)
+  - [ ] Verification: Complete inventory of 115 custom bindings documented
+  - [ ] Success: Clear migration plan for each custom binding file
+
+- [ ] **Create AutoMapper Profiles for Core Domains** (MCP: filesystem, Est: 15h)
+  - [ ] Create JobTicketProfile.cs (Entity → JobTicketListViewModel, JobTicketDetailsViewModel)
+  - [ ] Create InvoiceProfile.cs (Entity → InvoiceListViewModel, InvoiceDetailsViewModel)
+  - [ ] Create ProjectProfile.cs (Entity → ProjectListViewModel, ProjectDetailsViewModel)
+  - [ ] Create EquipmentProfile.cs (Entity → EquipmentListViewModel, EquipmentDetailsViewModel)
+  - [ ] Create PurchaseOrderProfile.cs (Entity → POListViewModel, PODetailsViewModel)
+  - [ ] Create CustomerProfile.cs, VendorProfile.cs, EmployeeProfile.cs
+  - [ ] Verification: All core domain profiles created with ForMember mappings
+  - [ ] Success: 8-10 core AutoMapper profiles ready for use
+
+- [ ] **Implement Custom Value Converters** (MCP: filesystem, Est: 5h)
+  - [ ] Create enum converters (JobTicketStatus → "In Progress", etc.)
+  - [ ] Create date formatters (DateTime → "yyyy-MM-dd")
+  - [ ] Create calculated field resolvers (DaysOpen, TotalAmount, etc.)
+  - [ ] Verification: All custom converters tested with unit tests
+  - [ ] Success: Reusable converters for all grid ViewModels
+
+- [ ] **Replace Custom Binding Files with AutoMapper** (MCP: filesystem + grep, Est: 5h)
+  - [ ] Update all controllers to use `_mapper.ProjectTo<T>()`
+  - [ ] Remove calls to `.ToJobTicketListViewModel()` extension methods
+  - [ ] Delete custom binding files (115 files)
+  - [ ] Verification: All controllers build with 0 errors
+  - [ ] Success: Zero custom binding files remaining, all replaced by AutoMapper
+
+---
+
+#### 9.4.2 Server-Side Paging for All Grids (60h)
+
+- [ ] **Update All Grid Controller Actions** (MCP: filesystem + mssql, Est: 35h)
+  - [ ] Add `[DataSourceRequest]` parameter to all grid actions (103 controllers)
+  - [ ] Replace `ToListAsync()` with `ToDataSourceResultAsync(request)`
+  - [ ] Convert all client-side grids to server-side paging
+  - [ ] Test with 10,000+ row datasets for each grid
+  - [ ] Verification: All grids use server-side paging
+  - [ ] Success: Grid load times <2 seconds (down from 8-12 seconds)
+
+- [ ] **Optimize Grid Configurations** (MCP: filesystem, Est: 15h)
+  - [ ] Update all `.cshtml` views with Telerik Grid server-side config
+  - [ ] Enable virtual scrolling for grids with 100K+ rows (Equipment, Assets)
+  - [ ] Configure page sizes: 50, 100, 200, 500
+  - [ ] Add server-side sorting, filtering, grouping
+  - [ ] Verification: All grid configurations updated
+  - [ ] Success: Consistent grid patterns across entire application
+
+- [ ] **AutoMapper ProjectTo<T>() Integration** (MCP: filesystem + mssql, Est: 10h)
+  - [ ] Replace manual Select() mappings with `ProjectTo<JobTicketListViewModel>()`
+  - [ ] Verify SQL SELECT queries optimized (only needed columns)
+  - [ ] Test N+1 query elimination (use `.Include()` in profiles)
+  - [ ] Benchmark query performance (before/after comparison)
+  - [ ] Verification: All grids use ProjectTo<T>() pattern
+  - [ ] Success: SQL queries optimized, minimal payload size
+
+---
+
+#### 9.4.3 Response Compression and Performance Tuning (20h)
+
+- [ ] **Enable Response Compression** (MCP: filesystem, Est: 5h)
+  - [ ] Configure Gzip/Brotli compression in Program.cs
+  - [ ] Add compression for all grid responses
+  - [ ] Test payload size reduction (expect 70-80% compression)
+  - [ ] Verification: Network tab shows `Content-Encoding: gzip`
+  - [ ] Success: Response sizes reduced by 70-80%
+
+- [ ] **Grid Performance Testing** (MCP: playwright, Est: 10h)
+  - [ ] Use Playwright to automate grid load time testing
+  - [ ] Test all 103 controllers with realistic datasets
+  - [ ] Measure load times (target: <1 second for 95th percentile)
+  - [ ] Document performance improvements (before/after)
+  - [ ] Verification: Performance testing report created
+  - [ ] Success: 95% of grids load in <1 second
+
+- [ ] **Column Virtualization for Wide Grids** (MCP: filesystem, Est: 5h)
+  - [ ] Enable column virtualization for grids with 50+ columns
+  - [ ] Test horizontal scrolling performance
+  - [ ] Verification: Wide grids render smoothly
+  - [ ] Success: No DOM rendering lag on wide grids
+
+---
+
+#### 9.4.4 Excel Export Optimization (20h)
+
+- [ ] **Implement Streaming Excel Export** (MCP: filesystem, Est: 10h)
+  - [ ] Add Excel export controllers for large datasets (10K+ rows)
+  - [ ] Use streaming export to avoid memory issues
+  - [ ] Configure Excel formatting (headers, currency, dates)
+  - [ ] Test export with 50K+ row datasets
+  - [ ] Verification: Excel exports work without timeout
+  - [ ] Success: Users can export full grids to Excel
+
+- [ ] **Excel Export for All Grids** (MCP: filesystem, Est: 10h)
+  - [ ] Add Excel export toolbar button to all 103 grids
+  - [ ] Configure AllPages(true) for full export
+  - [ ] Add custom Excel formatting (bold headers, freeze panes)
+  - [ ] Verification: All grids have Excel export capability
+  - [ ] Success: Consistent Excel export across application
+
+---
+
+#### 9.4.5 Documentation and Rollback Preparation (20h)
+
+- [ ] **Document Telerik Optimization Patterns** (MCP: filesystem, Est: 12h)
+  - [ ] Create `docs/patterns/TELERIK_GRID_PATTERNS.md`
+  - [ ] Document AutoMapper + Telerik integration
+  - [ ] Document server-side paging configuration
+  - [ ] Document virtual scrolling setup
+  - [ ] Document Excel export patterns
+  - [ ] Verification: Complete Telerik documentation created
+  - [ ] Success: Future developers can follow patterns
+
+- [ ] **Create Performance Baseline Report** (MCP: filesystem, Est: 5h)
+  - [ ] Document before/after performance metrics
+  - [ ] Calculate ROI (time saved, maintenance cost reduction)
+  - [ ] Quantify custom binding file elimination ($11K-$16K savings)
+  - [ ] Verification: Performance report approved by user
+  - [ ] Success: Clear ROI demonstrated
+
+- [ ] **Rollback Procedure** (MCP: filesystem, Est: 3h)
+  - [ ] Document rollback steps (revert AutoMapper, restore custom bindings)
+  - [ ] Test rollback scenario (git revert all changes)
+  - [ ] Verification: Rollback procedure tested
+  - [ ] Success: Safe rollback path documented
+
+**Sub-Total: 150 hours**
+
+**Success Criteria:**
+- ✅ All 103 controllers optimized with AutoMapper ProjectTo<T>()
+- ✅ All 115 custom binding files deleted
+- ✅ All grids use server-side paging (load times <1 second)
+- ✅ Response compression enabled (70-80% size reduction)
+- ✅ Excel export works for all grids (50K+ rows)
+- ✅ Performance baseline report shows 300-500% improvement
+- ✅ $11K-$16K annual maintenance savings realized
+
+**Benefits After Completion:**
+- 8-10x faster grid load times (8-12s → <1s)
+- Zero custom binding file maintenance
+- Consistent AutoMapper patterns across application
+- Optimized SQL queries (ProjectTo generates minimal SELECT)
+- Mobile-friendly adaptive rendering
+- Enhanced filtering and sorting (composite filters, multi-column)
+
+---
+
+### 9.5 MIGRATE CONTROLLERS TO USE SERVICES (Specialist 7 + 8 - PARALLEL)
 
 **Goal:** Refactor API controllers to use service layer instead of repositories
 
@@ -2269,7 +2555,7 @@ This phase implements the recommendation from the 8-specialist MCP verification 
 
 ---
 
-### 9.5 DOCUMENTATION & DEPLOYMENT (Specialist 1)
+### 9.6 DOCUMENTATION & DEPLOYMENT (Specialist 1)
 
 **Goal:** Document service layer architecture and deployment
 
@@ -2297,8 +2583,8 @@ This phase implements the recommendation from the 8-specialist MCP verification 
 ### Phase 9 Summary
 
 **Total Tasks:** 15
-**Total Effort:** 102 hours (12.75 business days, ~2.5 weeks)
-**Total Cost:** $15,300-$25,500 (assuming $150-$250/hour)
+**Total Effort:** 252 hours (31.5 business days, ~6.3 weeks)
+**Total Cost:** $37,800-$63,000 (assuming $150-$250/hour)
 **Verification Gates:** 15
 **Rollback Procedure:** Revert to repository pattern (no database changes)
 
