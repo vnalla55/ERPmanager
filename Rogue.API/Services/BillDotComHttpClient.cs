@@ -14,6 +14,8 @@ namespace Rogue.API.Services
         private readonly HttpClient _httpClient;
         private readonly ILogger<BillDotComHttpClient> _logger;
 
+        public System.Net.Http.Headers.HttpRequestHeaders DefaultRequestHeaders => _httpClient.DefaultRequestHeaders;
+
         public BillDotComHttpClient(HttpClient httpClient, ILogger<BillDotComHttpClient> logger)
         {
             _httpClient = httpClient;

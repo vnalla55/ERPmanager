@@ -1,4 +1,5 @@
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -9,6 +10,11 @@ namespace Rogue.API.Services
     /// </summary>
     public interface IBillDotComHttpClient
     {
+        /// <summary>
+        /// Gets the headers that should be sent with each request.
+        /// </summary>
+        HttpRequestHeaders DefaultRequestHeaders { get; }
+
         /// <summary>
         /// Sends an HTTP request to Bill.com API with automatic retry, circuit breaker, and timeout handling.
         /// </summary>

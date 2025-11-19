@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Rogue.API.Data;
 using Rogue.API.Helpers;
+using Rogue.API.Services;
 using Rogue.Common.DBModels;
 using Rogue.Common.Enums;
 using Rogue.Common.Helper;
@@ -116,13 +117,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         public readonly IConfiguration _configuration;
         public IHostEnvironment _hostingEnvironment;
+        private readonly IBillDotComHttpClient _billDotComHttpClient;
 
-        public BillDotComRepository(ILogger<BillDotComRepository> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment)
+        public BillDotComRepository(ILogger<BillDotComRepository> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, IBillDotComHttpClient billDotComHttpClient)
         {
             _logger = logger;
             db = _db;
             _configuration = configuration;
             _hostingEnvironment = hostingEnvironment;
+            _billDotComHttpClient = billDotComHttpClient;
         }
 
         private BillDotComSettingModel GetBillDotComSettings()
@@ -218,10 +221,8 @@ namespace Rogue.API.Repository
             try
             {
                 var billDotComSetting = GetBillDotComSettings();
-                using (HttpClient client = new HttpClient())
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 {
-                    // Setting headers
-                    client.DefaultRequestHeaders.Add("accept", "application/json");
 
                     var payload = new Dictionary<string, string>
                     {
@@ -277,10 +278,8 @@ namespace Rogue.API.Repository
             try
             {
                 var billDotComSetting = GetBillDotComSettings();
-                using (HttpClient client = new HttpClient())
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 {
-                    // Setting headers
-                    client.DefaultRequestHeaders.Add("accept", "application/json");
 
                     var payload = new
                     {
@@ -349,7 +348,7 @@ namespace Rogue.API.Repository
                         bcSetting = GetBillDotComSettings();
                     }
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100;
                         int currentPage = 1;
@@ -380,7 +379,6 @@ namespace Rogue.API.Repository
 
                             client.DefaultRequestHeaders.Clear(); // Clear headers to ensure no conflicts
 
-                            // Setting headers
                             client.DefaultRequestHeaders.Add("sessionId", bcSetting.SessionId);
                             client.DefaultRequestHeaders.Add("devKey", bcSetting.DeveloperKey);
 
@@ -582,7 +580,7 @@ namespace Rogue.API.Repository
                     }
                     var fomattedCreatedDate = lastSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -773,7 +771,7 @@ namespace Rogue.API.Repository
                     }
                     var fomattedCreatedDate = updatedSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -957,7 +955,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -1145,7 +1143,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = lastSyncsRecordsCreatedDate.Value.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -1332,7 +1330,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = updatedSyncsRecordsCreatedDate.Value.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -1514,7 +1512,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -1732,7 +1730,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = lastSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -1947,7 +1945,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = updatedSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -2138,7 +2136,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -2393,7 +2391,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = lastSyncsRecordsCreatedDate.Value.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -2669,7 +2667,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = updatedSyncsRecordsCreatedDate.Value.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -2886,7 +2884,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -3206,7 +3204,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -3486,7 +3484,7 @@ namespace Rogue.API.Repository
                     value = maxDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000"
                 });
             }
-            using (HttpClient client = new HttpClient())
+            var client = _billDotComHttpClient; // Using injected HttpClient service
             {
                 int maxRecord = 100; // up to 999 
                 int currentPage = 1;
@@ -3786,7 +3784,7 @@ namespace Rogue.API.Repository
                                                 {  "data", dataValueJson   }
                                 };
 
-                                using (HttpClient client = new HttpClient())
+                                var client = _billDotComHttpClient; // Using injected HttpClient service
                                 {
                                     var content = new FormUrlEncodedContent(payload);
                                     //Sending POST request
@@ -3850,7 +3848,7 @@ namespace Rogue.API.Repository
         {
             try
             {
-                using (HttpClient client = new HttpClient())
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 {
                     string urld = null;
                     //string urld = bcSetting.AppEnvironment == "Sandbox"
@@ -3859,7 +3857,6 @@ namespace Rogue.API.Repository
 
                     client.DefaultRequestHeaders.Clear(); // Clear headers to ensure no conflicts
 
-                    // Setting headers
                     client.DefaultRequestHeaders.Add("sessionId", bcSetting.SessionId);
 
                     //Sending POST request
@@ -4017,7 +4014,7 @@ namespace Rogue.API.Repository
                                                     {  "data", dataValueJson   }
                                     };
 
-                                    using (HttpClient client = new HttpClient())
+                                    var client = _billDotComHttpClient; // Using injected HttpClient service
                                     {
                                         var content = new FormUrlEncodedContent(payload);
                                         //Sending POST request
@@ -4122,7 +4119,7 @@ namespace Rogue.API.Repository
                                                     {  "data", dataValueJson   }
                                     };
 
-                                using (HttpClient client = new HttpClient())
+                                var client = _billDotComHttpClient; // Using injected HttpClient service
                                 {
                                     var content = new FormUrlEncodedContent(payload);
                                     //Sending POST request
@@ -4252,7 +4249,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -4476,7 +4473,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = lastSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -4691,7 +4688,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = updatedSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -4886,7 +4883,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -5166,7 +5163,7 @@ namespace Rogue.API.Repository
                 });
             }
 
-            using (HttpClient client = new HttpClient())
+            var client = _billDotComHttpClient; // Using injected HttpClient service
             {
                 int maxRecord = 100; // up to 999 
                 int currentPage = 1;
@@ -5428,7 +5425,7 @@ namespace Rogue.API.Repository
                                                 {  "data", dataValueJson   }
                                 };
 
-                                using (HttpClient client = new HttpClient())
+                                var client = _billDotComHttpClient; // Using injected HttpClient service
                                 {
                                     var content = new FormUrlEncodedContent(payload);
                                     //Sending POST request
@@ -5523,7 +5520,7 @@ namespace Rogue.API.Repository
                                                 {  "data", dataValueJson   }
                                 };
 
-                            using (HttpClient client = new HttpClient())
+                            var client = _billDotComHttpClient; // Using injected HttpClient service
                             {
                                 var content = new FormUrlEncodedContent(payload);
                                 //Sending POST request
@@ -5892,7 +5889,7 @@ namespace Rogue.API.Repository
                     var fomattedCreatedDate = lastSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
                     //var fomattedCreatedDate = lastSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff");
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -6236,7 +6233,7 @@ namespace Rogue.API.Repository
                                                 {  "data", dataValueJson   }
                                 };
 
-                using (HttpClient client = new HttpClient())
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 {
                     var content = new FormUrlEncodedContent(payload);
                     //Sending POST request
@@ -6309,7 +6306,7 @@ namespace Rogue.API.Repository
 
                     var fomattedCreatedDate = lastSyncsRecordsCreatedDate.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "+0000";
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -6694,7 +6691,7 @@ namespace Rogue.API.Repository
                                           where a.Status != (int)StatusEnum.Deleted && r.RoleName.Contains("Super Admin")
                                           select a).FirstOrDefault();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100;
                         int currentPage = 1;
@@ -6943,7 +6940,7 @@ namespace Rogue.API.Repository
                                           where a.Status != (int)StatusEnum.Deleted && r.RoleName.Contains("Super Admin")
                                           select a).FirstOrDefault();
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100;
                         int currentPage = 1;
@@ -7177,7 +7174,7 @@ namespace Rogue.API.Repository
                     }
 
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
 
 
 
@@ -7331,7 +7328,7 @@ namespace Rogue.API.Repository
                         return apiResponse;
                     }
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
 
                 var url = bcSetting.AppEnvironment == "Sandbox"
                                            ? $"{bcSetting.BaseApiUrlSandBox}Crud/Delete/Vendor.json"
@@ -7382,7 +7379,7 @@ namespace Rogue.API.Repository
                         bcSetting = GetBillDotComSettings();
                     }
 
-                    using (HttpClient client = new HttpClient())
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     {
                         int maxRecord = 100; // up to 999 
                         int currentPage = 1;
@@ -7723,7 +7720,7 @@ namespace Rogue.API.Repository
                                                : $"{bcSetting.BaseApiUrlProduction}Crud/Update/Bill.json";
                     }
 
-                    var client = new HttpClient();
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     var htttpRequest = new HttpRequestMessage
                     {
                         Method = HttpMethod.Post,
@@ -7914,7 +7911,7 @@ namespace Rogue.API.Repository
                             {
                                 try
                                 {
-                                    var client = new HttpClient();
+                                    var client = _billDotComHttpClient; // Using injected HttpClient service
                                     var docImageUrl = _configuration.GetSection("BaseAPIURL").Value + doc.GetImageURL(item.UniqueFileName, ImageTypeEnum.POInvoiceAttachment);
                                     var responsefilebytes = await client.GetAsync(docImageUrl);
                                     var fileBytes = await responsefilebytes.Content.ReadAsByteArrayAsync();
@@ -8011,7 +8008,7 @@ namespace Rogue.API.Repository
                         // V3 API - Use BaseApiUrl property
                         var url = $"{bcSetting.BaseApiUrl}documents/bills/{billComId}?name={Uri.EscapeDataString(attachmentUpload.File.FileName)}";
 
-                        var client = new HttpClient();
+                        var client = _billDotComHttpClient; // Using injected HttpClient service
                         var request = new HttpRequestMessage
                         {
                             Method = HttpMethod.Post,
@@ -8128,7 +8125,7 @@ namespace Rogue.API.Repository
                                                        ? $"{bcSetting.BaseApiUrlSandBox}SendMessage.json"
                                                        : $"{bcSetting.BaseApiUrlProduction}SendMessage.json";
 
-                            var client = new HttpClient();
+                            var client = _billDotComHttpClient; // Using injected HttpClient service
                             var request = new HttpRequestMessage
                             {
                                 Method = HttpMethod.Post,
@@ -8198,7 +8195,7 @@ namespace Rogue.API.Repository
                                                ? $"{bcSetting.BaseApiUrlSandBox}SendMessage.json"
                                                : $"{bcSetting.BaseApiUrlProduction}SendMessage.json";
 
-                    var client = new HttpClient();
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     var request = new HttpRequestMessage
                     {
                         Method = HttpMethod.Post,
@@ -8287,7 +8284,7 @@ namespace Rogue.API.Repository
                                                : $"{bcSetting.BaseApiUrlProduction}Crud/Update/Customer.json";
                     }
 
-                    var client = new HttpClient();
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     var httpRequest = new HttpRequestMessage
                     {
                         Method = HttpMethod.Post,
@@ -8352,7 +8349,7 @@ namespace Rogue.API.Repository
 
                     string jsonData = System.Text.Json.JsonSerializer.Serialize(new { id = billComId }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
 
-                    var client = new HttpClient();
+                    var client = _billDotComHttpClient; // Using injected HttpClient service
                     var httpRequest = new HttpRequestMessage
                     {
                         Method = HttpMethod.Post,
@@ -8452,7 +8449,7 @@ namespace Rogue.API.Repository
                 // V3 API - Use BaseApiUrl property
                 var url = $"{bcSetting.BaseApiUrl}documents/{documentId}";
 
-                var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 var request = new HttpRequestMessage
                 {
                     Method = HttpMethod.Get,
@@ -8505,7 +8502,7 @@ namespace Rogue.API.Repository
                 // V3 API - Use BaseApiUrl property
                 var url = $"{bcSetting.BaseApiUrl}documents/upload-status?ids={upoadedId}";
 
-                var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 var request = new HttpRequestMessage
                 {
                     Method = HttpMethod.Get,
@@ -8552,7 +8549,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 var url = "";
                 if (string.IsNullOrEmpty(billComId))
                 {
@@ -8635,7 +8632,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
 
                 var url = bcSetting.AppEnvironment == "Sandbox"
                                            ? $"{bcSetting.BaseApiUrlSandBox}Crud/Delete/ChartOfAccount.json"
@@ -8688,7 +8685,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 var url = "";
                 if (string.IsNullOrEmpty(billComId))
                 {
@@ -8757,7 +8754,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
 
                 var url = bcSetting.AppEnvironment == "Sandbox"
                                            ? $"{bcSetting.BaseApiUrlSandBox}Crud/Delete/ActgClass.json"
@@ -8809,7 +8806,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
 
 
 
@@ -8886,7 +8883,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
 
                 var url = bcSetting.AppEnvironment == "Sandbox"
                                            ? $"{bcSetting.BaseApiUrlSandBox}Crud/Delete/Location.json"
@@ -8938,7 +8935,7 @@ namespace Rogue.API.Repository
                     await BillComSessionIdCheck();
                     bcSetting = GetBillDotComSettings();
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
 
                 var url = "";
                 if (string.IsNullOrEmpty(billComId))
@@ -9092,7 +9089,7 @@ namespace Rogue.API.Repository
                                           ? $"{bcSetting.BaseApiUrlSandBox}GetSessionInfo.json"
                                           : $"{bcSetting.BaseApiUrlProduction}GetSessionInfo.json";
 
-                var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 var request = new HttpRequestMessage
                 {
                     Method = HttpMethod.Post,
@@ -9150,7 +9147,7 @@ namespace Rogue.API.Repository
                                           ? $"{bcSetting.BaseApiUrlSandBoxV3}/v3/login/session"
                                           : $"{bcSetting.BaseApiUrlProductionV3}/v3/login/session";
 
-                var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 var request = new HttpRequestMessage
                 {
                     Method = HttpMethod.Get,
@@ -9226,7 +9223,7 @@ namespace Rogue.API.Repository
                         return apiResponse;
                     }
                 }
-                using var client = new HttpClient();
+                var client = _billDotComHttpClient; // Using injected HttpClient service
                 var url = bcSetting.AppEnvironment == "Sandbox"
                                        ? $"{bcSetting.BaseApiUrlSandBox}RecordAPPayment.json"
                                        : $"{bcSetting.BaseApiUrlProduction}RecordAPPayment.json";
