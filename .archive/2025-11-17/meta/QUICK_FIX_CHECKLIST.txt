@@ -1,0 +1,121 @@
+================================================================================
+                         QUICK FIX CHECKLIST - 5 MINUTES
+================================================================================
+
+Test Failures to Fix:
+  Error 1: Empty Connection String (System.ArgumentException)
+  Error 2: Login Endpoint 404 Not Found
+
+Root Causes Identified:
+  Error 1: Missing appsettings.Development.json in test project
+  Error 2: Controller route missing "api/" prefix
+
+================================================================================
+                             ACTION CHECKLIST
+================================================================================
+
+Step 1: Create File 1 (1 minute)
+  [ ] Create: Rogue.API.Tests/appsettings.Development.json
+      With connection string: Server=4.151.208.93,1433;Database=SoloManager_Dev
+      (See EXACT_CODE_CHANGES.md for full content)
+
+Step 2: Create File 2 (1 minute)
+  [ ] Create: Rogue.API.Tests/appsettings.json
+      With same connection string as file 1
+      (See EXACT_CODE_CHANGES.md for full content)
+
+Step 3: Edit .csproj File (1 minute)
+  [ ] Edit: Rogue.API.Tests/Rogue.API.Tests.csproj
+      Add 7-line ItemGroup before </Project> tag
+      (See EXACT_CODE_CHANGES.md for exact lines)
+
+Step 4: Edit Controller (30 seconds)
+  [ ] Edit: Rogue.API/Controllers/LogInController.cs
+      Line 13: Change [Route("[controller]")]
+      To:      [Route("api/[controller]")]
+
+Step 5: Build & Test (2 minutes)
+  [ ] Run: dotnet build
+      Expected: No errors
+  [ ] Run: dotnet test Rogue.API.Tests --filter "Category=Integration"
+      Expected: All 6 tests pass
+
+Step 6: Verify (Optional, 1 minute)
+  [ ] Check: Rogue.API.Tests/bin/Debug/net6.0/ contains:
+      - appsettings.json
+      - appsettings.Development.json
+
+Total Time: 5-7 minutes
+
+================================================================================
+                           KEY INFORMATION
+================================================================================
+
+ERROR 1 ROOT CAUSE:
+  ├─ WebApplicationFactory can't find Startup class
+  ├─ Falls back to default config in test project
+  ├─ Test project has no appsettings files
+  └─ Connection string is empty → EF Core error
+
+ERROR 2 ROOT CAUSE:
+  ├─ LogInController uses [Route("[controller]")]
+  ├─ This creates route: /login (no /api prefix)
+  ├─ Test calls: /api/login
+  └─ Route mismatch → 404 Not Found
+
+FIX ORDER: Error 1 FIRST, then Error 2
+  (Infrastructure before routing)
+
+CONFIDENCE LEVEL: 95%
+
+ESTIMATED IMPACT: 5 minutes implementation, 100% test pass rate
+
+================================================================================
+                          FILES TO CREATE/MODIFY
+================================================================================
+
+CREATE (2 new files):
+  1. Rogue.API.Tests/appsettings.Development.json
+  2. Rogue.API.Tests/appsettings.json
+
+MODIFY (2 existing files):
+  3. Rogue.API.Tests/Rogue.API.Tests.csproj (add 7 lines)
+  4. Rogue.API/Controllers/LogInController.cs (change 1 line)
+
+EXACT CONTENT: See EXACT_CODE_CHANGES.md
+
+================================================================================
+                          VERIFICATION COMMANDS
+================================================================================
+
+Build:
+  > dotnet build
+
+Run all integration tests:
+  > dotnet test Rogue.API.Tests --filter "Category=Integration"
+
+Run database test:
+  > dotnet test Rogue.API.Tests --filter "Database_UsersTable_IsAccessible"
+
+Run login test:
+  > dotnet test Rogue.API.Tests --filter "Login_ValidCredentials_ReturnsSuccessAndToken"
+
+Expected result:
+  All tests PASS with 200 OK responses
+
+================================================================================
+                        DETAILED GUIDES AVAILABLE
+================================================================================
+
+For complete analysis:      See DEBUG_TEST_FAILURES.md
+For step-by-step guide:     See IMPLEMENTATION_GUIDE.md
+For exact code to copy:     See EXACT_CODE_CHANGES.md
+For visual summary:         See DEBUGGING_SUMMARY.txt
+
+================================================================================
+
+Ready to implement? Start with EXACT_CODE_CHANGES.md and copy/paste the code.
+
+Questions? Check DEBUGGING_SUMMARY.txt for explanation of root causes.
+
+================================================================================

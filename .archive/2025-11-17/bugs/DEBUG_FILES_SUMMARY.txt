@@ -1,0 +1,324 @@
+================================================================================
+                    ROOT DIRECTORY DEBUG FILES ANALYSIS
+                           November 18, 2025
+================================================================================
+
+OVERVIEW
+========
+
+Total Debug Files in Root: 18 files
+Total Size: ~95 KB (combined)
+Status: All debugging complete, migration done
+Action Required: Organization & cleanup
+
+================================================================================
+                           FILES GROUPED BY ACTION
+================================================================================
+
+GROUP 1: DELETE (3 files) - 500 bytes
+─────────────────────────────────────
+
+  1. test-login.json                (100 bytes)
+     Type: Test data
+     Status: Temporary, outdated
+     Reason: Demo credentials, no reusability
+
+  2. build_errors.txt               (28 KB)
+     Type: Build log
+     Status: Outdated, errors fixed
+     Reason: All compilation issues resolved in commit 942d337
+
+  3. nul                            (<1 byte)
+     Type: System file
+     Status: Accidental
+     Reason: PowerShell redirection artifact
+
+================================================================================
+
+GROUP 2: ARCHIVE TO .archive/bugs/2025-11-18/ (9 files) - 30 KB
+──────────────────────────────────────────────────────────────
+
+  DIAGNOSTICS & VERIFICATION SCRIPTS:
+
+  1. query_result.txt               (~200 bytes)
+     Type: Query result
+     Content: SQL Server error snapshot
+     Created: Phase 1 debugging
+     Reusability: None
+
+  2. QUICK_FIX_CHECKLIST.txt        (3.5 KB)
+     Type: Implementation checklist
+     Content: 5-minute fix steps (122 lines)
+     Created: Phase 1 investigation
+     Reusability: Low - specific fixes
+
+  3. verify-user.ps1                (~3 KB)
+     Type: Database verification
+     Content: User status check
+     Created: Phase 1 debugging
+     Reusability: Low
+
+  4. verify-user-complete.ps1       (~4 KB)
+     Type: Enhanced verification
+     Content: Evolved user verification
+     Created: Phase 1 debugging
+     Reusability: Low
+
+  5. verify-user-final.ps1          (~4 KB)
+     Type: Final verification
+     Content: Latest user check version
+     Created: Phase 1 debugging
+     Reusability: Low
+
+  6. verify-user-schema.ps1         (~3 KB)
+     Type: Schema verification
+     Content: Database schema validation
+     Created: Phase 1 debugging
+     Reusability: Low
+
+  7. verify-user-simple.ps1         (~3 KB)
+     Type: Simplified verification
+     Content: Basic user check
+     Created: Phase 1 debugging
+     Reusability: Low
+
+  8. test-login-fix.ps1             (3 KB)
+     Type: Test verification
+     Content: Login endpoint testing (80+ lines)
+     Created: Phase 1 testing
+     Reusability: Low - specific to fix
+
+================================================================================
+
+GROUP 3: ARCHIVE TO .archive/migrations/2025-11-18/ (3 files) - 14 KB
+─────────────────────────────────────────────────────────────────────
+
+  ASYNC/AWAIT MIGRATION TOOLS:
+
+  1. fix_async.py                   (4.5 KB)
+     Type: Automation script (Python)
+     Content: Phase 1 async conversion (152 lines)
+     Purpose: Add await keywords
+     Status: Completed, no longer needed
+     Reusability: Very low - one-time migration
+
+  2. fix_async_final.py             (5.5 KB)
+     Type: Automation script (Python)
+     Content: Phase 2 async conversion (179 lines)
+     Purpose: Fix remaining 107 errors
+     Status: Completed, all errors resolved
+     Reusability: Very low - one-time migration
+
+  3. fix-async-conversion.ps1       (3.5 KB)
+     Type: Automation script (PowerShell)
+     Content: Convert _apiHelper calls (95 lines)
+     Purpose: Automate Rogue.Web conversion
+     Status: Completed
+     Reusability: Very low - one-time migration
+
+================================================================================
+
+GROUP 4: MOVE TO docs/troubleshooting/ (2 files) - 28 KB
+─────────────────────────────────────────────────────────
+
+  REFERENCE DOCUMENTATION:
+
+  1. ROOT_CAUSE_DIAGRAMS.txt        (13 KB)
+     Type: Visual analysis
+     Content: ASCII diagrams of root causes (319 lines)
+     Quality: Excellent - detailed flow analysis
+     Covers:
+       - ERROR 1: Empty connection string (with dependency chain)
+       - ERROR 2: 404 login endpoint (routing analysis)
+       - Configuration loading priority
+       - Execution timeline
+
+     New Location: docs/troubleshooting/test-failure-root-causes.txt
+     Reusability: Medium - template for similar issues
+
+  2. SCRIPT_COMPARISON_TABLE.md     (15 KB)
+     Type: Technical comparison
+     Content: PowerShell vs Bash analysis (526 lines)
+     Quality: Excellent - detailed evaluation
+     Covers:
+       - Syntax & language features
+       - Binary/file detection
+       - Array handling
+       - JSON parsing
+       - Color output & formatting
+       - Error handling & null safety
+       - Portability & platform support
+       - Performance metrics
+       - Maintainability & testing
+       - 10-section evaluation with scores
+
+     New Location: docs/development/SHELL_SCRIPT_COMPARISON.md
+     Reusability: High - useful for future script decisions
+
+================================================================================
+
+GROUP 5: MOVE TO scripts/ (2 files) - 7 KB
+────────────────────────────────────────────
+
+  REUSABLE AUTOMATION SCRIPTS:
+
+  1. database-verification-report.ps1   (8 KB)
+     Type: Diagnostic tool
+     Content: Database connectivity check (228 lines)
+     Purpose:
+       - Verify SQL Server connection
+       - Check user authentication
+       - Validate role assignments
+       - Inspect table indexes
+       - Check constraints & triggers
+       - Get table statistics
+     Status: Completed debugging, highly reusable
+     New Location: scripts/database/verify-database-connectivity.ps1
+     Reusability: HIGH - valuable ongoing diagnostic tool
+     Improvement: Add parameterization for connection string
+
+  2. test-after-changes.ps1         (3.5 KB)
+     Type: CI/CD automation
+     Content: Testing pipeline (80+ lines)
+     Purpose:
+       - Run dotnet build
+       - Execute unit tests
+       - Run integration tests
+       - Health endpoint smoke test
+     Parameters: SkipIntegration, SkipSmoke, Verbose
+     Status: Active, useful for ongoing development
+     New Location: scripts/ci/run-tests.ps1
+     Reusability: HIGH - generic test automation
+     Quality: Well-structured with proper error handling
+
+================================================================================
+                           RECOMMENDATIONS
+================================================================================
+
+IMMEDIATE ACTIONS (34 minutes total)
+────────────────────────────────────
+
+  1. DELETE 3 files (2 min)
+     - test-login.json
+     - build_errors.txt
+     - nul
+
+  2. Create archive directories (5 min)
+     mkdir .archive/bugs/2025-11-18
+     mkdir .archive/migrations/2025-11-18
+
+  3. Move to .archive/bugs/ (10 min)
+     - 1 result file
+     - 1 checklist
+     - 5 verification scripts
+     - 1 test script
+
+  4. Move to .archive/migrations/ (5 min)
+     - 2 Python scripts
+     - 1 PowerShell script
+
+  5. Create script directories (5 min)
+     mkdir scripts/database
+     mkdir scripts/ci
+
+  6. Move reusable scripts (5 min)
+     - database-verification-report.ps1 → scripts/database/
+     - test-after-changes.ps1 → scripts/ci/
+
+  7. Move documentation (5 min)
+     - ROOT_CAUSE_DIAGRAMS.txt → docs/troubleshooting/
+     - SCRIPT_COMPARISON_TABLE.md → docs/development/
+
+  8. Create README files (5 min)
+     - .archive/bugs/2025-11-18/README.md
+     - .archive/migrations/2025-11-18/README.md
+
+  9. Git commit (2 min)
+     git add -A
+     git commit -m "chore: organize root debug files..."
+
+ROOT DIRECTORY IMPACT
+─────────────────────
+
+BEFORE CLEANUP:
+  ├── Root files: 40+ files
+  ├── Debug files: 18 files (scattered)
+  ├── Messy: Hard to scan quickly
+  └── Status: Difficult to identify active vs. archived
+
+AFTER CLEANUP:
+  ├── Root files: 12-15 essential files
+  ├── Debug files: 0 files (properly organized)
+  ├── Clean: 30-second scan possible
+  └── Status: Clear separation of active vs. archived
+
+================================================================================
+                         COMPLIANCE CHECKLIST
+================================================================================
+
+✅ ALIGNS WITH CLAUDE.MD FILE PLACEMENT POLICY
+   - .md files in docs/ subdirectories (not root)
+   - Completed work in .archive/YYYY-MM-DD/
+   - Scripts in scripts/ subdirectories
+   - Clear lifecycle: active vs. archived
+
+✅ MAINTAINS GIT HISTORY
+   - All files preserved in .git history
+   - Archives provide reference point
+   - Can recover any file from git
+
+✅ IMPROVES DISCOVERABILITY
+   - Root directory reduced to essentials
+   - Organized structure mirrors project architecture
+   - Clear navigation: docs/README.md → all documentation
+
+✅ FOLLOWS PROJECT STANDARDS
+   - .archive structure: .archive/[category]/YYYY-MM-DD/
+   - docs structure: docs/[domain]/filename.md
+   - scripts structure: scripts/[function]/filename.ps1
+
+================================================================================
+                        SUMMARY STATISTICS
+================================================================================
+
+Files to Delete:        3 files (500 bytes)
+Files to Archive:       12 files (44 KB)
+  ├─ Bugs investigations:  9 files (30 KB)
+  └─ Migrations:          3 files (14 KB)
+Files to Move:          4 files (35 KB)
+  ├─ Documentation:       2 files (28 KB)
+  └─ Scripts:             2 files (7 KB)
+
+Total Impact:
+  ├─ Root directory: 45→15 files (67% reduction)
+  ├─ Cleanup time: 34 minutes
+  ├─ Git commits: 1 organizing commit
+  └─ No code changes: Pure organization
+
+================================================================================
+                           NEXT STEPS
+================================================================================
+
+1. Review ROOT_DEBUG_FILES_CLEANUP_RECOMMENDATIONS.md (this document)
+   Full analysis with detailed implementation plan
+
+2. Approve cleanup plan
+   Confirm directory structure and file movements
+
+3. Execute cleanup
+   Run PowerShell commands to organize files
+
+4. Commit changes
+   One git commit with message documenting cleanup
+
+5. Update team documentation
+   Add notes about file reorganization to docs/README.md
+
+================================================================================
+
+Document Created: 2025-11-18
+Analysis Time: ~45 minutes
+Confidence: 95% (files analyzed, patterns identified, reusability assessed)
+Status: Ready for implementation
+
+================================================================================
