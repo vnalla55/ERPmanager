@@ -94,7 +94,7 @@ jobs:
 
       - name: Run unit tests with coverage
         run: |
-          dotnet test Rogue.API.Tests `
+          dotnet test Rogue.Tests `
             --configuration Release `
             --filter "Category!=Integration" `
             --logger "trx;LogFileName=test-results.trx" `
@@ -182,7 +182,7 @@ jobs:
 
       - name: Run integration tests
         run: |
-          dotnet test Rogue.API.Tests `
+          dotnet test Rogue.Tests `
             --configuration Release `
             --filter "Category=Integration" `
             --logger "trx;LogFileName=integration-test-results.trx" `
