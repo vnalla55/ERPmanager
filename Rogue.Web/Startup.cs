@@ -14,6 +14,7 @@ using Newtonsoft.Json.Serialization;
 using Rogue.Web.Helpers;
 using Rogue.Web.Models;
 using Rogue.Web.Service;
+using Rogue.Web.Services;
 using Rotativa.AspNetCore;
 using System;
 using System.Collections.Generic;
@@ -150,6 +151,7 @@ namespace Rogue.Web
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
             services.AddSingleton<IClaimsHelper, ClaimsHelper>();
+            services.AddSingleton<IImageProcessingService, SkiaSharpImageProcessingService>();
 
             services.AddRouting(options => options.LowercaseUrls = true);
             services.Configure<FormOptions>(options =>
