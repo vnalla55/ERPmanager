@@ -66,8 +66,8 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
 
-                _logger.LogInformation("[DEBUGGER:] Calling UserRepo.LoginAsync");
-                var result = await _userRepo.LoginAsync(request);
+                _logger.LogInformation("[DEBUGGER:] Calling UserRepo.Login");
+                var result = _userRepo.Login(request);
 
                 // Fix CS1973 error: Split ternary operator to avoid dynamic type
                 string isNullText = result == null ? "NULL" : "NOT NULL";
