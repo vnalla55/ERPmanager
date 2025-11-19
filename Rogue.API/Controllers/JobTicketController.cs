@@ -3863,12 +3863,12 @@ namespace Rogue.API.Controllers
 
         [HttpGet]
         [Route("RephraseDescription")]
-        public IActionResult RephraseDescription(string description)
+        public async Task<IActionResult> RephraseDescription(string description)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _jobTicketRepo.RephraseDescription(description);
+                response = await _jobTicketRepo.RephraseDescription(description);
             }
             catch (Exception ex)
             {

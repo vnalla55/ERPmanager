@@ -61,8 +61,9 @@ namespace Rogue.API.Repository
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IQuickbookRepository _quickbookRepository;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public JobTicketRepo(IOptions<AppSettingsModel> options, IHostEnvironment hostingEnvironment, ILogger<JobTicketRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
+        public JobTicketRepo(IOptions<AppSettingsModel> options, IHostEnvironment hostingEnvironment, ILogger<JobTicketRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, IHttpClientFactory httpClientFactory)
         {
             _options = options.Value;
             _hostingEnvironment = hostingEnvironment;
@@ -75,6 +76,7 @@ namespace Rogue.API.Repository
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
+            _httpClientFactory = httpClientFactory;
         }
 
         public ApiResponseModel GetAllJobTicket(SearchRequestModel searchRequest)
@@ -18077,12 +18079,25 @@ namespace Rogue.API.Repository
         }
 
         [HttpPost]
-        public ApiResponseModel RephraseDescription(string description)
+        public async Task<ApiResponseModel> RephraseDescription(string description)
         {
             ApiResponseModel response = new ApiResponseModel();
 
             try
             {
+                // Read configuration values
+                var apiKey = _configuration["ExternalServices:CohereAI:ApiKey"];
+                var apiUrl = _configuration["ExternalServices:CohereAI:ApiUrl"] ?? "https://api.cohere.ai/generate";
+                var apiVersion = _configuration["ExternalServices:CohereAI:ApiVersion"] ?? "2022-12-06";
+
+                if (string.IsNullOrEmpty(apiKey))
+                {
+                    _logger.LogWarning("Cohere AI API key not configured in appsettings.json");
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "Cohere AI service not configured";
+                    return response;
+                }
+
                 var requestBody = new
                 {
                     model = "command",
@@ -18091,30 +18106,30 @@ namespace Rogue.API.Repository
                     temperature = 0.7
                 };
 
-                using (var client = new HttpClient())
+                // Use IHttpClientFactory instead of new HttpClient()
+                var client = _httpClientFactory.CreateClient();
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+                client.DefaultRequestHeaders.Add("Cohere-Version", apiVersion);
+
+                var content = new StringContent(JsonConvert.SerializeObject(requestBody), Encoding.UTF8, "application/json");
+
+                // Use async/await instead of blocking .Result
+                var result = await client.PostAsync(apiUrl, content);
+                string json = await result.Content.ReadAsStringAsync();
+
+                if (result.IsSuccessStatusCode)
                 {
-                    string apiKey = "5SncW95H6z1DXkRrmmf0wGbCeBNot4DSQsYrz9f7";
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-                    client.DefaultRequestHeaders.Add("Cohere-Version", "2022-12-06");
+                    dynamic parsed = JsonConvert.DeserializeObject(json);
+                    string rephrased = parsed.generations[0].text.ToString().Trim();
 
-                    var content = new StringContent(JsonConvert.SerializeObject(requestBody), Encoding.UTF8, "application/json");
-                    var result = client.PostAsync("https://api.cohere.ai/generate", content).Result;
-                    string json = result.Content.ReadAsStringAsync().Result;
-
-                    if (result.IsSuccessStatusCode)
-                    {
-                        dynamic parsed = JsonConvert.DeserializeObject(json);
-                        string rephrased = parsed.generations[0].text.ToString().Trim();
-
-                        response.Code = (int)HttpStatusCode.OK;
-                        response.Message = "Rephrased successfully.";
-                        response.Data = rephrased;
-                    }
-                    else
-                    {
-                        response.Code = (int)HttpStatusCode.BadRequest;
-                        response.Message = "Cohere API error: " + json;
-                    }
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Message = "Rephrased successfully.";
+                    response.Data = rephrased;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "Cohere API error: " + json;
                 }
             }
             catch (Exception ex)

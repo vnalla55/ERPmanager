@@ -816,7 +816,7 @@ namespace Rogue.API.IRepository
         ApiResponseModel GetAFEs(string menuName, long customerId, long subcustomerId, long branchLocationId, Guid jobClassTypeId, Guid billingTypeId);
         EffectiveImageCountDto GetEffectiveImageCount(Guid itemCodeId, string afeNumber);
         ApiResponseModel TranslateDescription(string description, string targetLanguage);
-        ApiResponseModel RephraseDescription(string description);
+        Task<ApiResponseModel> RephraseDescription(string description);
         ApiResponseModel FetchServiceImagesForModal(string afeNo, string serviceId);
     }
 }
