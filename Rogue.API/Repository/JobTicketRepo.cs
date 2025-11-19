@@ -2389,24 +2389,34 @@ namespace Rogue.API.Repository
                 }
                 else // UnApproved //
                 {
-                    UserModel userRequiredInfo = (from a in db.Users
-                                                  where a.Status == (int)StatusEnum.Active
-                                                   && a.ID == adminUserId
-                                                  select new UserModel
-                                                  {
-                                                      FullName = a.FirstName + ' ' + a.LastName,
-                                                      userRoles = (from ua in db.UserRoleMapping
-                                                                   join r in db.Role on ua.RoleId equals r.RoleId
-                                                                   where ua.UserId == adminUserId
-                                                                   select r.RoleName
-                                                                                    ).ToList(),
-                                                  }).FirstOrDefault();
-                    if (userRequiredInfo == null || userRequiredInfo.userRoles == null)
+                    // Get user info - split into two queries to avoid EF Core 6 complex projection issues
+                    var user = db.Users.FirstOrDefault(a => a.Status == (int)StatusEnum.Active && a.ID == adminUserId);
+
+                    if (user == null)
                     {
                         response.Message = CommonString.NoRecordFound;
                         response.Code = (int)HttpStatusCode.NotFound;
                         return response;
                     }
+
+                    // Get user roles separately
+                    var userRoles = (from ua in db.UserRoleMapping
+                                    join r in db.Role on ua.RoleId equals r.RoleId
+                                    where ua.UserId == adminUserId
+                                    select r.RoleName).ToList();
+
+                    if (userRoles == null || userRoles.Count == 0)
+                    {
+                        response.Message = CommonString.NoRecordFound;
+                        response.Code = (int)HttpStatusCode.NotFound;
+                        return response;
+                    }
+
+                    UserModel userRequiredInfo = new UserModel
+                    {
+                        FullName = user.FirstName + ' ' + user.LastName,
+                        userRoles = userRoles
+                    };
 
                     if (jobTicket != null)
                     {

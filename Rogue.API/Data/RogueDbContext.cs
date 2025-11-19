@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Rogue.Common.DBModels;
 using System;
@@ -354,32 +354,14 @@ namespace Rogue.API.Data
 
         #region Override Methods
 
-        // FIX 1 (CRITICAL): Removed OnConfiguring override to respect dependency injection
-        // DbContext is now configured exclusively in Startup.cs via services.AddDbContext()
-        // This ensures proper environment-aware configuration (Development, Staging, Production)
-
-        // REMOVED CODE (Anti-pattern - bypassed DI):
-        // protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        // {
-        //     IConfigurationRoot configuration = new ConfigurationBuilder()
-        //     .SetBasePath(AppDomain.CurrentDomain.BaseDirectory).AddJsonFile("appsettings.json").Build();
-        //     if (!optionsBuilder.IsConfigured)
-        //     {
-        //         optionsBuilder.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
-        //     }
-        // }
+        // REMOVED: OnConfiguring method removed to prevent interference with DI-configured connection string
+        // DbContext is configured via Dependency Injection in Startup.cs (ConfigureServices method)
+        // This ensures environment-specific appsettings files (Development, Production) are properly respected
+        // Keeping OnConfiguring would bypass environment-aware configuration and always use appsettings.json only
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // FIX (CRITICAL): Ignore generic collection types that EF Core tries to map as entities
-            // These types are used in view models/DTOs but should NOT be mapped to database tables
-            // Program.cs references this fix at lines 99-100
-            modelBuilder.Ignore<List<long>>();
-            modelBuilder.Ignore<List<string>>();
-
-            // Map entity to actual table name in SoloManager_Dev
-            // Database table is named "User" (singular) under schema "dbo"
-            modelBuilder.Entity<User>().ToTable("User");
+            modelBuilder.Entity<User>().ToTable<User>("User");
             modelBuilder.Entity<PurchaseOrderDetail_Audit>().HasNoKey();
             modelBuilder.Entity<PurchaseOrderTaxDetail_Audit>().HasNoKey();
             modelBuilder.Entity<PurchaseOrderAssignToMapping_Audit>().HasNoKey();
@@ -394,6 +376,10 @@ namespace Rogue.API.Data
             modelBuilder.Entity<ProjectSupervisorMapping_Audit>().HasNoKey();
             modelBuilder.Entity<ProjectEmployeeMapping_Audit>().HasNoKey();
 
+            // Ignore generic List types that EF Core tries to map
+            modelBuilder.Ignore<List<long>>();
+            modelBuilder.Ignore<List<string>>();
+
             // Keyless DTOs for raw SQL/Stored procedure mappings
             modelBuilder.Entity<Rogue.Common.Models.AFENumberViewModel>().HasNoKey();
             modelBuilder.Entity<Rogue.Common.Models.AFENumberViewModelTemp>().HasNoKey();
@@ -407,4 +393,3 @@ namespace Rogue.API.Data
 
     }
 }
-

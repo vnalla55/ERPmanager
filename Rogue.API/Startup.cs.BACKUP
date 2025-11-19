@@ -1,4 +1,4 @@
-using Hangfire;
+﻿using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
@@ -15,7 +15,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Rogue.API.Data;
-using Rogue.API.HealthChecks;
 // using Rogue.API.HealthChecks; // Commented out - directory doesn't exist
 using Rogue.API.Helpers;
 using Rogue.API.IRepository;
@@ -34,16 +33,12 @@ namespace Rogue.API
     {
         public Startup(IWebHostEnvironment env)
         {
-            // FIX 6 (HIGH): Added environment-aware configuration loading
-            // Now properly loads appsettings.Development.json in development environment
-            // Industry standard pattern for multi-environment ASP.NET Core applications
-            var builder = new ConfigurationBuilder()
+            Configuration = new ConfigurationBuilder()
                 .SetBasePath(env.ContentRootPath)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                 .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true)
-                .AddEnvironmentVariables();
-
-            Configuration = builder.Build();
+                .AddEnvironmentVariables()
+                .Build();
         }
 
         public IConfiguration Configuration { get; }
@@ -329,27 +324,14 @@ namespace Rogue.API
             });
             // Removed AddSwaggerGenNewtonsoftSupport() - not needed with System.Text.Json
 
-            // RUNTIME DATABASE TESTING: Health Checks run automatically on startup
-            // Access via GET /health, /health/ready, /health/live
-            services.AddHealthChecks()
-                .AddCheck<DatabaseHealthCheck>("database",
-                    failureStatus: HealthStatus.Unhealthy,
-                    tags: new[] { "db", "sql", "ready" })
-                .AddCheck<LoginHealthCheck>("login",
-                    failureStatus: HealthStatus.Degraded,
-                    tags: new[] { "login", "ready" })
-                .AddDbContextCheck<RogueDbContext>("dbcontext",
-                    failureStatus: HealthStatus.Unhealthy,
-                    tags: new[] { "db", "ready" });
-
-            // Register custom health checks
-            services.AddScoped<DatabaseHealthCheck>();
-            services.AddScoped<LoginHealthCheck>();
+            // Health Checks for Azure App Service deployment
+            // DISABLED: AddSoloManagerHealthChecks extension method doesn't exist
+            // services.AddSoloManagerHealthChecks(Configuration);
         }
 
 		public void Configure(IApplicationBuilder app,
 							  IWebHostEnvironment env,
-							  ILoggerFactory loggerFactory)
+							  ILoggerFactory loggerFactory, ISchedulingHelper schedulingHelper)
 		{
 			// File logging now handled by Serilog in Program.cs
 			// loggerFactory.AddFile removed - deprecated in .NET 6
@@ -389,70 +371,19 @@ namespace Rogue.API
             // CORS - Allow all origins for development
             app.UseCors(options => options.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 
-            // HEALTH CHECKS DISABLED - Hangfire disabled for startup troubleshooting
-            // Re-enable after Hangfire is re-enabled and tested
-            /*
-            // RUNTIME DATABASE HEALTH CHECK ENDPOINTS
-            // Test database connectivity: GET https://localhost:44365/health
-            // Test readiness (DB + login): GET https://localhost:44365/health/ready
-            // Test liveness (basic): GET https://localhost:44365/health/live
-            app.UseHealthChecks("/health");
-            app.UseHealthChecks("/health/ready", new HealthCheckOptions
-            {
-                Predicate = check => check.Tags.Contains("ready"),
-                ResponseWriter = async (context, report) =>
-                {
-                    context.Response.ContentType = "application/json";
-                    var result = System.Text.Json.JsonSerializer.Serialize(new
-                    {
-                        status = report.Status.ToString(),
-                        checks = report.Entries.Select(e => new
-                        {
-                            name = e.Key,
-                            status = e.Value.Status.ToString(),
-                            description = e.Value.Description,
-                            data = e.Value.Data,
-                            duration = e.Value.Duration.TotalMilliseconds
-                        }),
-                        totalDuration = report.TotalDuration.TotalMilliseconds
-                    });
-                    await context.Response.WriteAsync(result);
-                }
-            });
-            app.UseHealthChecks("/health/live", new HealthCheckOptions
-            {
-                Predicate = _ => false // Lightweight liveness check - no DB queries
-            });
-            */
-            Console.WriteLine("[DIAGNOSTIC] Step 19.1: Health checks DISABLED (Hangfire disabled)");
-
-            // HANGFIRE RECURRING JOBS DISABLED - Hangfire disabled for startup troubleshooting
-            // Re-enable after Hangfire is re-enabled and tested
-            /*
-            // AUTO-REGISTER HANGFIRE RECURRING JOBS ON STARTUP (NON-BLOCKING)
+            // AUTO-REGISTER HANGFIRE RECURRING JOBS ON STARTUP
             // This ensures jobs are always re-registered after application restart or deployment
             // Critical for zero-downtime deployments - jobs automatically resume after app starts
-            // IMPORTANT: Run asynchronously to prevent blocking startup (database queries inside RunCronJobs)
-            Task.Run(async () =>
+            try
             {
-                try
-                {
-                    await Task.Delay(2000); // Wait 2 seconds for app to fully start
-                    using (var scope = app.ApplicationServices.CreateScope())
-                    {
-                        var delayedSchedulingHelper = scope.ServiceProvider.GetRequiredService<ISchedulingHelper>();
-                        delayedSchedulingHelper.RunCronJobs();
-                        Log.Information("Hangfire recurring jobs registered successfully at {Time}", DateTime.UtcNow);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "CRITICAL: Failed to register Hangfire recurring jobs on startup");
-                    // Don't throw - allow API to start even if job registration fails
-                }
-            });
-            */
-            Console.WriteLine("[DIAGNOSTIC] Step 19.2: Hangfire recurring jobs DISABLED (Hangfire disabled)");
+                schedulingHelper.RunCronJobs();
+                Log.Information("Hangfire recurring jobs registered successfully at {Time}", DateTime.UtcNow);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "CRITICAL: Failed to register Hangfire recurring jobs on startup");
+                // Don't throw - allow API to start even if job registration fails
+            }
 
             // SECURITY: Enforce HTTPS redirection
             app.UseHttpsRedirection();
@@ -480,13 +411,10 @@ namespace Rogue.API
 
             app.UseAuthorization();
 
-            // HANGFIRE DASHBOARD DISABLED - Hangfire services not registered
-            /*
             app.UseHangfireDashboard("/hangfire", new DashboardOptions
             {
                 Authorization = new[] { new AllowRestrictedDashboardAuthFilter(Configuration) }
             });
-            */
 
             if (Configuration.GetSection("Env").Value != "PROD")
             {
@@ -511,3 +439,4 @@ namespace Rogue.API
         }
     }
 }
+
