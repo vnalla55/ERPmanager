@@ -47,13 +47,15 @@ namespace Rogue.Web.Controllers
         private readonly IApiHelper _apiHelper;
         private readonly IHostEnvironment _hostingEnvironment;
         private readonly IActionContextAccessor _actionContext;
-        public PurchaseOrderController(ILogger<PurchaseOrderController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, IHostEnvironment hostingEnvironment, IActionContextAccessor actionContext)
+        private readonly IHttpClientFactory _httpClientFactory;
+        public PurchaseOrderController(ILogger<PurchaseOrderController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, IHostEnvironment hostingEnvironment, IActionContextAccessor actionContext, IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _claimsHelper = claimsHelper;
             _apiHelper = apiHelper;
             _hostingEnvironment = hostingEnvironment;
             _actionContext = actionContext;
+            _httpClientFactory = httpClientFactory;
         }
 
         /// <summary>
@@ -3377,7 +3379,7 @@ namespace Rogue.Web.Controllers
         {
             try
             {
-                using (var client = new HttpClient())
+                using (var client = _httpClientFactory.CreateClient())
                 {
                     // Send a HEAD request to avoid downloading the entire file
                     var request = new HttpRequestMessage(HttpMethod.Head, fileUrl);

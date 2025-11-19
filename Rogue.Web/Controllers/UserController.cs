@@ -246,7 +246,6 @@ namespace Rogue.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Add()
         {
-            // using HttpClient client = new HttpClient(); //for mocking commenting this line
             ApiResponseModel response = new ApiResponseModel();
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             response = await _apiHelper.GetAsync("User/Add", tokenValue);
@@ -300,7 +299,6 @@ namespace Rogue.Web.Controllers
             //TempData["location"] = "user";
             TempData["location"] = location;
             TempData["BranchId"] = branchId;
-            using HttpClient client = new HttpClient(); //for mocking commenting this line
             ApiResponseModel response = new ApiResponseModel();
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             response = await _apiHelper.GetAsync($"User/Add?branchId={branchId}", tokenValue);
