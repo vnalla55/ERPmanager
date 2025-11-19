@@ -3,7 +3,7 @@
 
 **Document Version:** 4.1 (UPDATED - Phase 7 EF Core Fix Completed Early) ✅
 **Created:** 2025-11-15
-**Last Updated:** 2025-11-18
+**Last Updated:** 2025-11-19
 **Author:** Claude Code + Stephen Baltazar
 **Status:** ✅ APPROVED FOR EXECUTION (Phases 1-8) | ⏸️ PENDING APPROVAL (Phase 9)
 
@@ -23,7 +23,7 @@
 - ✅ Ready for Phase 7 compiled model regeneration (no investigation needed)
 
 **Updates in v4.0:**
-- 🆕 Added Phase 9: Service Layer Refactoring (OPTIONAL - 102h, $15K-$25K)
+- 🆕 Added Phase 9: Service Layer Refactoring (OPTIONAL - 252h, $30K-$50K)
 - 🆕 Based on 8-specialist MCP verification analysis recommendation
 - 🆕 Clearly marked as NOT required for .NET 6 migration
 - 🆕 4 execution options provided (sequential, parallel, defer, skip)
