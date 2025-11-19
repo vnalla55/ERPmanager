@@ -1,3 +1,15 @@
+﻿---
+name: api-integration-resilience
+version: 1.0.0
+category: integration/resilience
+tags: [polly, retry-logic, circuit-breaker, resilience, api-integration]
+description: Resilience patterns using Polly for external API integrations (QuickBooks, Bill.com). Use when implementing retry logic for external APIs, adding circuit breakers, handling transient failures, or designing timeout/fallback strategies.
+author: Stephen Baltazar
+last_updated: 2025-11-18
+applies_to: SoloManager External Integrations
+related_agents: [api-resilience-specialist]
+related_skills: [dotnet-performance-patterns]
+---
 # API Integration Resilience Patterns for SoloManager
 
 ## Overview
@@ -25,7 +37,7 @@ Comprehensive resilience patterns using Polly for external API integrations in S
 
 **Impact:**
 - Integration success rate: ~95%
-- Cascading failures: Yes (QB down → invoice processing stops)
+- Cascading failures: Yes (QB down â†’ invoice processing stops)
 - User experience: Poor (errors exposed directly)
 
 ## Polly Resilience Library
@@ -486,3 +498,4 @@ _logger.LogWarning(
 **Last Updated:** 2025-11-13
 **Applies To:** SoloManager External Integrations
 **Related Agents:** api-resilience-specialist
+

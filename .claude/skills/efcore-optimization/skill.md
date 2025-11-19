@@ -1,3 +1,15 @@
+﻿---
+name: efcore-optimization
+version: 1.0.0
+category: database/efcore
+tags: [entity-framework, n+1-queries, eager-loading, compiled-models, performance]
+description: EF Core 6.0 performance optimization including N+1 prevention and eager loading. Use when optimizing slow database queries, eliminating N+1 patterns, implementing .Include(), or reducing query execution time.
+author: Stephen Baltazar
+last_updated: 2025-11-18
+applies_to: SoloManager EF Core 6.0
+related_agents: [efcore-migration-specialist, sql-server-optimizer]
+related_skills: [sql-server-indexing, dotnet-performance-patterns]
+---
 # Entity Framework Core Optimization for SoloManager
 
 ## Overview
@@ -34,7 +46,7 @@ Comprehensive EF Core 6.0 performance optimization strategies specifically for t
 
 **Example N+1 Pattern:**
 ```csharp
-// ❌ N+1 Query Anti-Pattern
+// âŒ N+1 Query Anti-Pattern
 // Query 1: Load all job tickets (1 query)
 var jobTickets = await _context.JobTickets.ToListAsync();
 
@@ -49,7 +61,7 @@ foreach (var ticket in jobTickets)
 
 **Solution: Eager Loading with .Include()**
 ```csharp
-// ✅ Optimized with Eager Loading (1 query)
+// âœ… Optimized with Eager Loading (1 query)
 var jobTickets = await _context.JobTickets
     .Include(jt => jt.Project)        // JOIN in single query
     .Include(jt => jt.ChangeOrders)   // Load related entities
@@ -122,7 +134,7 @@ public async Task<List<Project>> GetProjectsWithActiveTicketsAsync()
 
 **Example:**
 ```csharp
-// ❌ Loading full entities (wasteful)
+// âŒ Loading full entities (wasteful)
 var invoices = await _context.Invoices
     .Include(i => i.Customer)
     .ToListAsync();
@@ -134,7 +146,7 @@ var invoiceList = invoices.Select(i => new InvoiceListViewModel
     Total = i.Total
 }).ToList();
 
-// ✅ Projection (efficient - only loads needed columns)
+// âœ… Projection (efficient - only loads needed columns)
 var invoiceList = await _context.Invoices
     .Select(i => new InvoiceListViewModel
     {
@@ -160,7 +172,7 @@ var invoiceList = await _context.Invoices
 
 **Pattern:**
 ```csharp
-// ✅ AsNoTracking for read-only (30-40% faster)
+// âœ… AsNoTracking for read-only (30-40% faster)
 public async Task<List<JobTicket>> GetActiveJobTicketsAsync()
 {
     return await _context.JobTickets
@@ -235,38 +247,38 @@ builder.Services.AddDbContext<RogueDbContext>(options =>
 
 #### Pattern 1: Avoid Count After ToList
 ```csharp
-// ❌ Anti-Pattern: Count after materializing
+// âŒ Anti-Pattern: Count after materializing
 var tickets = await _context.JobTickets.ToListAsync();
 if (tickets.Count > 0) { }
 
-// ✅ Use Any() for existence check
+// âœ… Use Any() for existence check
 if (await _context.JobTickets.AnyAsync()) { }
 
-// ✅ Use Count() for actual count
+// âœ… Use Count() for actual count
 var count = await _context.JobTickets.CountAsync();
 ```
 
 #### Pattern 2: Avoid FirstOrDefault After ToList
 ```csharp
-// ❌ Anti-Pattern: Load all, then filter in memory
+// âŒ Anti-Pattern: Load all, then filter in memory
 var allTickets = await _context.JobTickets.ToListAsync();
 var activeTicket = allTickets.FirstOrDefault(t => t.Status == "Active");
 
-// ✅ Filter in database
+// âœ… Filter in database
 var activeTicket = await _context.JobTickets
     .FirstOrDefaultAsync(t => t.Status == "Active");
 ```
 
 #### Pattern 3: Batch Updates/Deletes
 ```csharp
-// ❌ Anti-Pattern: Load entities just to delete
+// âŒ Anti-Pattern: Load entities just to delete
 var oldTickets = await _context.JobTickets
     .Where(t => t.CreatedDate < DateTime.Now.AddYears(-5))
     .ToListAsync();
 _context.JobTickets.RemoveRange(oldTickets);
 await _context.SaveChangesAsync();
 
-// ✅ Use ExecuteDeleteAsync (EF Core 7+) or raw SQL
+// âœ… Use ExecuteDeleteAsync (EF Core 7+) or raw SQL
 await _context.JobTickets
     .Where(t => t.CreatedDate < DateTime.Now.AddYears(-5))
     .ExecuteDeleteAsync();
@@ -310,16 +322,16 @@ INCLUDE (JobTicketNumber, CreatedDate);
 **EF Core throws exception for client evaluation (good!)**
 
 ```csharp
-// ❌ Client-side evaluation (throws exception in EF Core 3+)
+// âŒ Client-side evaluation (throws exception in EF Core 3+)
 var tickets = await _context.JobTickets
     .Where(jt => IsValidTicket(jt))  // C# method - can't translate to SQL
     .ToListAsync();
 
-// ✅ Solution 1: Filter in database, then in memory
+// âœ… Solution 1: Filter in database, then in memory
 var allTickets = await _context.JobTickets.ToListAsync();
 var validTickets = allTickets.Where(jt => IsValidTicket(jt)).ToList();
 
-// ✅ Solution 2: Use database-supported expressions
+// âœ… Solution 2: Use database-supported expressions
 var tickets = await _context.JobTickets
     .Where(jt => jt.Status == "Active" && jt.Total > 0)  // SQL-compatible
     .ToListAsync();
@@ -336,26 +348,26 @@ Command Timeout=60
 
 **DbContext Lifetime:**
 ```csharp
-// ✅ Scoped lifetime (default - correct)
+// âœ… Scoped lifetime (default - correct)
 services.AddDbContext<RogueDbContext>(options =>
     options.UseSqlServer(connectionString),
     ServiceLifetime.Scoped);  // One DbContext per request
 ```
 
 **Best Practices:**
-- Scoped DbContext: ✅ Correct for web apps
-- Short-lived operations: ✅ Good connection management
-- Dispose DbContext: ✅ Automatic with DI
+- Scoped DbContext: âœ… Correct for web apps
+- Short-lived operations: âœ… Good connection management
+- Dispose DbContext: âœ… Automatic with DI
 
 ## SoloManager-Specific Optimizations
 
 ### Priority 1: Add .Include() to Repository Methods
 
 **Target Repositories (High Traffic):**
-1. JobTicketRepo - `GetByIdAsync()` → Include Project, Customer, Category
-2. InvoiceRepo - `GetAllAsync()` → Include Customer, LineItems
-3. ProjectRepo - `GetByIdAsync()` → Include JobTickets, ChangeOrders
-4. PurchaseOrderRepo - `GetAllAsync()` → Include Vendor, LineItems
+1. JobTicketRepo - `GetByIdAsync()` â†’ Include Project, Customer, Category
+2. InvoiceRepo - `GetAllAsync()` â†’ Include Customer, LineItems
+3. ProjectRepo - `GetByIdAsync()` â†’ Include JobTickets, ChangeOrders
+4. PurchaseOrderRepo - `GetAllAsync()` â†’ Include Vendor, LineItems
 
 **Effort:** 6-8 hours
 **Impact:** 80-90% query time reduction
@@ -368,7 +380,7 @@ services.AddDbContext<RogueDbContext>(options =>
 3. Test startup time improvement
 
 **Effort:** 1-2 hours
-**Impact:** 50-60% faster startup (3-5s → 1-2s)
+**Impact:** 50-60% faster startup (3-5s â†’ 1-2s)
 
 ### Priority 3: Add AsNoTracking to Read-Only Queries
 
@@ -464,7 +476,7 @@ Console.WriteLine($"Eager Loading: {sw.ElapsedMilliseconds}ms");
 
 1. **Over-Including**
    ```csharp
-   // ❌ Loading too much data
+   // âŒ Loading too much data
    var projects = await _context.Projects
        .Include(p => p.JobTickets)
            .ThenInclude(jt => jt.LineItems)
@@ -475,7 +487,7 @@ Console.WriteLine($"Eager Loading: {sw.ElapsedMilliseconds}ms");
        .ToListAsync();
    // Result: 10 MB data loaded for simple project list!
 
-   // ✅ Use projection instead
+   // âœ… Use projection instead
    var projectList = await _context.Projects
        .Select(p => new ProjectListViewModel
        {
@@ -523,3 +535,4 @@ _logger.LogInformation($"Query took {sw.ElapsedMilliseconds}ms");
 **Last Updated:** 2025-11-13
 **Applies To:** SoloManager EF Core 6.0
 **Related Agents:** efcore-migration-specialist, sql-server-optimizer
+

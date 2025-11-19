@@ -1,3 +1,15 @@
+﻿---
+name: construction-workflows
+version: 1.0.0
+category: domain/construction
+tags: [construction, business-logic, workflows, compliance, job-tickets]
+description: Construction industry domain knowledge and business workflows for SoloManager. Use when validating business logic for construction workflows, understanding equipment rental processes, implementing change order approvals, or designing financial operations.
+author: Stephen Baltazar
+last_updated: 2025-11-18
+applies_to: SoloManager Construction Management System
+related_agents: [construction-domain-expert]
+related_skills: []
+---
 # Construction Management Workflows for SoloManager
 
 ## Overview
@@ -15,7 +27,7 @@ Comprehensive construction industry domain knowledge, business workflows, and co
 ### Core Business Entities
 
 #### 1. Projects
-**Lifecycle:** Estimation → Approval → Execution → Completion → Billing
+**Lifecycle:** Estimation â†’ Approval â†’ Execution â†’ Completion â†’ Billing
 
 **Key Attributes:**
 - AFE Number (Authorization for Expenditure)
@@ -33,7 +45,7 @@ Comprehensive construction industry domain knowledge, business workflows, and co
 #### 2. Job Tickets
 **Purpose:** Work order tracking and billing units
 
-**Lifecycle:** Created → Assigned → In Progress → Completed → Invoiced → Paid
+**Lifecycle:** Created â†’ Assigned â†’ In Progress â†’ Completed â†’ Invoiced â†’ Paid
 
 **Key Attributes:**
 - Job Ticket Number (unique identifier)
@@ -67,7 +79,7 @@ Comprehensive construction industry domain knowledge, business workflows, and co
 #### 4. Change Orders
 **Purpose:** Scope modifications and budget adjustments
 
-**Workflow:** Request → Review → Approval → Execution → Billing
+**Workflow:** Request â†’ Review â†’ Approval â†’ Execution â†’ Billing
 
 **Key Attributes:**
 - Original project scope
@@ -203,10 +215,10 @@ public bool CanChangeStatus(JobTicket ticket, string newStatus)
 
 **Approval Workflow:**
 ```
-Level 1: Project Manager Review → Estimating
-Level 2: Operations Manager → Cost Verification
-Level 3: Customer Approval → Signature Required
-Level 4: Accounting Review → Budget Update
+Level 1: Project Manager Review â†’ Estimating
+Level 2: Operations Manager â†’ Cost Verification
+Level 3: Customer Approval â†’ Signature Required
+Level 4: Accounting Review â†’ Budget Update
 ```
 
 **Thresholds:**
@@ -276,13 +288,13 @@ $10,000-$50,000: Operations Manager
 ### Accounts Receivable (AR)
 **Invoice Generation:**
 ```
-Job Ticket Completed →
-  Calculate Labor (hours × rate) →
-  Calculate Equipment (hours × rental rate) →
-  Calculate Materials (quantity × cost + markup) →
-  Apply Customer Pricing →
-  Generate Invoice →
-  Send to Customer →
+Job Ticket Completed â†’
+  Calculate Labor (hours Ã— rate) â†’
+  Calculate Equipment (hours Ã— rental rate) â†’
+  Calculate Materials (quantity Ã— cost + markup) â†’
+  Apply Customer Pricing â†’
+  Generate Invoice â†’
+  Send to Customer â†’
   Track Aging
 ```
 
@@ -301,12 +313,12 @@ Job Ticket Completed →
 ### Accounts Payable (AP)
 **Payment Workflow:**
 ```
-Vendor Invoice Received →
-  Match to PO →
-  Verify Goods Receipt →
-  Approve for Payment →
-  Schedule Payment (based on terms) →
-  Generate Check/ACH →
+Vendor Invoice Received â†’
+  Match to PO â†’
+  Verify Goods Receipt â†’
+  Approve for Payment â†’
+  Schedule Payment (based on terms) â†’
+  Generate Check/ACH â†’
   Record Payment
 ```
 
@@ -385,10 +397,10 @@ public bool CanInvoiceChangeOrder(ChangeOrder co)
 **Sync Requirements:**
 - Customer master data (bidirectional)
 - Vendor master data (bidirectional)
-- GL codes (QB → SoloManager)
+- GL codes (QB â†’ SoloManager)
 - Item codes (bidirectional)
-- Invoices (SoloManager → QB)
-- Payments (QB → SoloManager)
+- Invoices (SoloManager â†’ QB)
+- Payments (QB â†’ SoloManager)
 
 **Sync Frequency:**
 - Real-time: Customer/vendor creation
@@ -401,13 +413,13 @@ public bool CanInvoiceChangeOrder(ChangeOrder co)
 
 **Workflow:**
 ```
-Email with bill PDF →
-  OCR extraction →
-  Vendor matching →
-  PO matching →
-  Line item parsing →
-  3-way match →
-  Approval routing →
+Email with bill PDF â†’
+  OCR extraction â†’
+  Vendor matching â†’
+  PO matching â†’
+  Line item parsing â†’
+  3-way match â†’
+  Approval routing â†’
   Payment scheduling
 ```
 
@@ -483,3 +495,4 @@ Email with bill PDF →
 **Last Updated:** 2025-11-13
 **Applies To:** SoloManager Construction Management System
 **Related Agents:** construction-domain-expert
+

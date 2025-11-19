@@ -1,3 +1,15 @@
+﻿---
+name: dotnet-performance-patterns
+version: 1.0.0
+category: backend/dotnet
+tags: [async-await, performance, dotnet6, threading, configureawait]
+description: .NET async/await best practices and performance optimization for SoloManager. Use when converting synchronous code to async/await, eliminating .Result/.Wait() anti-patterns, optimizing thread pool usage, or debugging deadlocks.
+author: Stephen Baltazar
+last_updated: 2025-11-18
+applies_to: SoloManager .NET 6.0 codebase
+related_agents: [dotnet-async-specialist, dotnet-core-specialist]
+related_skills: [efcore-optimization, api-integration-resilience]
+---
 # .NET Performance Patterns for SoloManager
 
 ## Overview
@@ -21,7 +33,7 @@ Comprehensive .NET async/await best practices, ConfigureAwait patterns, and perf
 
 **Good Pattern:**
 ```csharp
-// ✅ Async all the way - Non-blocking
+// âœ… Async all the way - Non-blocking
 public async Task<IActionResult> GetInvoice(int id)
 {
     var invoice = await _invoiceRepo.GetByIdAsync(id);
@@ -38,7 +50,7 @@ public async Task<Invoice> GetByIdAsync(int id)
 
 **Bad Pattern:**
 ```csharp
-// ❌ Sync-over-async - Blocks thread pool
+// âŒ Sync-over-async - Blocks thread pool
 public IActionResult GetInvoice(int id)
 {
     var invoice = _invoiceRepo.GetByIdAsync(id).Result; // BLOCKING
@@ -65,7 +77,7 @@ public IActionResult GetInvoice(int id)
 
 **Pattern:**
 ```csharp
-// ✅ Library code - Use ConfigureAwait(false)
+// âœ… Library code - Use ConfigureAwait(false)
 public async Task<List<JobTicket>> GetActiveJobTicketsAsync()
 {
     var tickets = await _context.JobTickets
@@ -76,7 +88,7 @@ public async Task<List<JobTicket>> GetActiveJobTicketsAsync()
     return tickets;
 }
 
-// ✅ Controller code - NO ConfigureAwait needed
+// âœ… Controller code - NO ConfigureAwait needed
 public async Task<IActionResult> GetActiveJobTickets()
 {
     var tickets = await _jobTicketRepo.GetActiveJobTicketsAsync();
@@ -89,41 +101,41 @@ public async Task<IActionResult> GetActiveJobTickets()
 
 #### Anti-Pattern 1: .Result Blocking
 ```csharp
-// ❌ Found in EmailHelper.cs (14+ instances)
+// âŒ Found in EmailHelper.cs (14+ instances)
 var result = SendEmailAsync(email).Result;
 
-// ✅ Fix
+// âœ… Fix
 var result = await SendEmailAsync(email).ConfigureAwait(false);
 ```
 
 #### Anti-Pattern 2: .Wait() Blocking
 ```csharp
-// ❌ Found in JobTicketController.cs
+// âŒ Found in JobTicketController.cs
 _repo.SaveAsync(ticket).Wait();
 
-// ✅ Fix
+// âœ… Fix
 await _repo.SaveAsync(ticket);
 ```
 
 #### Anti-Pattern 3: Task.Run for Database Calls
 ```csharp
-// ❌ Unnecessary thread pool usage
+// âŒ Unnecessary thread pool usage
 var invoice = await Task.Run(() => _context.Invoices.ToList());
 
-// ✅ Use async directly
+// âœ… Use async directly
 var invoice = await _context.Invoices.ToListAsync();
 ```
 
 #### Anti-Pattern 4: Sync-over-Async in Loops
 ```csharp
-// ❌ Serial blocking (very slow)
+// âŒ Serial blocking (very slow)
 foreach (var ticket in tickets)
 {
     var project = _projectRepo.GetByIdAsync(ticket.ProjectId).Result;
     // Process...
 }
 
-// ✅ Parallel async (much faster)
+// âœ… Parallel async (much faster)
 var projectTasks = tickets.Select(t =>
     _projectRepo.GetByIdAsync(t.ProjectId));
 var projects = await Task.WhenAll(projectTasks);
@@ -134,7 +146,7 @@ var projects = await Task.WhenAll(projectTasks);
 **SoloManager Current State:**
 - Thread pool size: 100 (Max Pool Size in connection string)
 - Synchronous controllers: Blocks 1 thread per request
-- With 103 controllers × 95% synchronous = ~98 blocking operations
+- With 103 controllers Ã— 95% synchronous = ~98 blocking operations
 
 **Impact:**
 - Current capacity: 40-50 concurrent users
@@ -213,7 +225,7 @@ public async Task<IActionResult> CreateInvoiceWithLineItems(InvoiceViewModel mod
 
 **Background Jobs Should Be Async:**
 ```csharp
-// ✅ Async Hangfire job
+// âœ… Async Hangfire job
 public async Task ProcessQuickBooksSync()
 {
     var items = await _qbRepo.GetPendingSyncItemsAsync()
@@ -237,10 +249,10 @@ RecurringJob.AddOrUpdate(
 
 **HTTP Client Should Be Singleton + Async:**
 ```csharp
-// ✅ Singleton HttpClient (register in Startup.cs)
+// âœ… Singleton HttpClient (register in Startup.cs)
 services.AddHttpClient<IQuickBooksService, QuickBooksService>();
 
-// ✅ Async integration method
+// âœ… Async integration method
 public async Task<QBItem> GetItemFromQuickBooksAsync(string itemId)
 {
     var response = await _httpClient.GetAsync($"/v3/item/{itemId}")
@@ -287,7 +299,7 @@ public async ValueTask<Project> GetProjectAsync(int id)
 3. ApprovalsRequestsRepo.cs - `.Result` usage
 4. JobTicketRepo.cs - `.Wait()` usage
 
-**Impact:** 30-40% capacity improvement (40-50 users → 80-100 users)
+**Impact:** 30-40% capacity improvement (40-50 users â†’ 80-100 users)
 **Effort:** 8-10 hours
 **ROI:** Break-even in <1 week
 
@@ -296,7 +308,7 @@ public async ValueTask<Project> GetProjectAsync(int id)
 **Current:** 4% async (4-5 controllers)
 **Goal:** 100% async
 
-**Impact:** 4-5x concurrent capacity (80-100 users → 2,000+ users)
+**Impact:** 4-5x concurrent capacity (80-100 users â†’ 2,000+ users)
 **Effort:** 8-10 hours (simple controllers) + 20-30 hours (complex controllers)
 **ROI:** Break-even in 2-3 weeks
 
@@ -356,28 +368,28 @@ if (env.IsDevelopment())
 
 1. **Async void** (except event handlers)
    ```csharp
-   // ❌ Never use async void
+   // âŒ Never use async void
    public async void SaveInvoice() { }
 
-   // ✅ Use async Task
+   // âœ… Use async Task
    public async Task SaveInvoiceAsync() { }
    ```
 
 2. **ConfigureAwait(false) in controllers**
    ```csharp
-   // ❌ Not needed in ASP.NET Core controllers
+   // âŒ Not needed in ASP.NET Core controllers
    var result = await _repo.GetAsync().ConfigureAwait(false);
 
-   // ✅ ASP.NET Core has no synchronization context
+   // âœ… ASP.NET Core has no synchronization context
    var result = await _repo.GetAsync();
    ```
 
 3. **Task.Run for database calls**
    ```csharp
-   // ❌ Wastes thread pool thread
+   // âŒ Wastes thread pool thread
    await Task.Run(() => _context.SaveChanges());
 
-   // ✅ Use async version
+   // âœ… Use async version
    await _context.SaveChangesAsync();
    ```
 
@@ -407,3 +419,4 @@ if (env.IsDevelopment())
 **Last Updated:** 2025-11-13
 **Applies To:** SoloManager .NET 6.0 codebase
 **Related Agents:** dotnet-async-specialist, efcore-migration-specialist
+

@@ -1,3 +1,15 @@
+﻿---
+name: sql-server-indexing
+version: 1.0.0
+category: database/sql-server
+tags: [sql-server, indexes, performance, query-optimization, foreign-keys]
+description: SQL Server index design and maintenance for SoloManager database (306+ tables). Use when creating missing foreign key indexes, optimizing slow queries, designing composite indexes, or maintaining index health.
+author: Stephen Baltazar
+last_updated: 2025-11-18
+applies_to: SoloManager SQL Server Database
+related_agents: [sql-server-optimizer, efcore-migration-specialist]
+related_skills: [efcore-optimization]
+---
 # SQL Server Indexing Strategies for SoloManager
 
 ## Overview
@@ -253,7 +265,7 @@ ORDER BY TableName, IndexName;
 
 ### 1. Column Order in Composite Indexes
 
-**Rule:** Equality → Range → Sort
+**Rule:** Equality â†’ Range â†’ Sort
 
 ```sql
 -- Query
@@ -458,3 +470,4 @@ SET STATISTICS IO OFF;
 **Last Updated:** 2025-11-13
 **Applies To:** SoloManager SQL Server Database
 **Related Agents:** sql-server-optimizer, efcore-migration-specialist
+
