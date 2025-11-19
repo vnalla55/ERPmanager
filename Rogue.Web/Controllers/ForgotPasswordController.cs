@@ -69,7 +69,7 @@ namespace Rogue.Web.Controllers
         /// the password. Otherwise, it will call the "UserSetPassword/SetPassword" endpoint to set a new password. This method does not require
         /// the user to be authenticated as it operates based on the token provided in the request.
         /// </remarks>
-        public IActionResult ResetPassword(ResetPasswordViewModel request)
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -78,11 +78,11 @@ namespace Rogue.Web.Controllers
                 //var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 if (request.IsChangePassword)
                 {
-                    response = _apiHelper.PostAsync("UserForgotPassword/ResetPassword", requestBody);
+                    response = await _apiHelper.PostAsync("UserForgotPassword/ResetPassword", requestBody);
                 }
                 else
                 {
-                    response = _apiHelper.PostAsync("UserSetPassword/SetPassword", requestBody);
+                    response = await _apiHelper.PostAsync("UserSetPassword/SetPassword", requestBody);
                 }
                 if (response.Code == (int)HttpStatusCode.OK)
                 {

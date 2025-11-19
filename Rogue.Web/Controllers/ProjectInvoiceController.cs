@@ -80,7 +80,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If the response is not successful, it returns a view with the provided request details.
         /// <br/>If an exception occurs, it logs the error and returns a JsonResult with an internal server error response.
         /// </returns>
-        public IActionResult CreateInvoice(AddProjectInvoiceViewModel request)
+        public async Task<IActionResult> CreateInvoice(AddProjectInvoiceViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -88,7 +88,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ProjectInvoice/AddProjectInvoice", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ProjectInvoice/AddProjectInvoice", requestBody, tokenValue);
                 ProjectInvoiceViewModel projectInvoiceViewModel = new ProjectInvoiceViewModel();
 
                 ViewBag.ProjectID = request.ProjectId;
@@ -152,7 +152,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If the save operation is not successful, it returns a JsonResult with the response data from the server.
         /// <br/>If an exception occurs, it logs the error and returns a JsonResult with an internal server error response.
         /// </returns>
-        public IActionResult ProjectInvoiceSave(ProjectInvoiceViewModel request)
+        public async Task<IActionResult> ProjectInvoiceSave(ProjectInvoiceViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -160,7 +160,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("ProjectInvoice/SaveProjectInvoice", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ProjectInvoice/SaveProjectInvoice", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -191,7 +191,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If the server response is successful and contains data, the view model is populated with the details returned by the server.
         /// <br/>If the response is not successful or an exception occurs, the view model is populated with default values.
         /// </returns>
-        public IActionResult AddInvoiceDetail(Guid projectId, List<Guid> jobTicketIds, decimal projectInvoiceAmount = 0, decimal index = 0)
+        public async Task<IActionResult> AddInvoiceDetail(Guid projectId, List<Guid> jobTicketIds, decimal projectInvoiceAmount = 0, decimal index = 0)
         {
             try
             {
@@ -205,7 +205,7 @@ namespace Rogue.Web.Controllers
                     ProjectInvoiceAmount = projectInvoiceAmount
                 };
                 string requestBody = JsonConvert.SerializeObject(addInvoiceDetailRequestModel, Formatting.Indented);
-                response = _apiHelper.PostAsync("ProjectInvoice/AddInvoiceDetail", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ProjectInvoice/AddInvoiceDetail", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ProjectInvoiceDetailViewModel projectInvoiceDetailViewModel = JsonConvert.DeserializeObject<ProjectInvoiceDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -242,13 +242,13 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// For BidItem & bid Class
         /// </remarks>
-        public IActionResult GetPriceAndTax(Guid projectId, Guid bidClassOrItemId, int noOfJobticketCount)
+        public async Task<IActionResult> GetPriceAndTax(Guid projectId, Guid bidClassOrItemId, int noOfJobticketCount)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ProjectInvoice/GetPriceAndTax?projectId=" + projectId + "&bidClassOrItemId=" + bidClassOrItemId + "&noOfJobticketCount=" + noOfJobticketCount, tokenValue);
+                response = await _apiHelper.GetAsync("ProjectInvoice/GetPriceAndTax?projectId=" + projectId + "&bidClassOrItemId=" + bidClassOrItemId + "&noOfJobticketCount=" + noOfJobticketCount, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -289,13 +289,13 @@ namespace Rogue.Web.Controllers
         /// Depending on the `IsStandalone` property of the view model, it selects the appropriate view for the invoice.
         /// If an exception occurs, an internal server error response is logged and returned.
         /// </remarks>
-        public IActionResult EditProjectInvoice(Guid invoiceId,Guid ProjectId)
+        public async Task<IActionResult> EditProjectInvoice(Guid invoiceId,Guid ProjectId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ProjectInvoice/GetByIdCombineAndGenerateInvoice?id=" + invoiceId, tokenValue);
+                response = await _apiHelper.GetAsync("ProjectInvoice/GetByIdCombineAndGenerateInvoice?id=" + invoiceId, tokenValue);
                 ViewBag.ProjectId = ProjectId;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {

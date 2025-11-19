@@ -45,10 +45,10 @@ namespace Rogue.Web.Controllers
         /// to be used in the view.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PerformanceReview", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PerformanceReview", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -76,7 +76,7 @@ namespace Rogue.Web.Controllers
         /// a JSON string and sends it via a POST request to the API endpoint "Common/SaveGridColumn", using the token from the current user's claims
         /// for authentication. The response from the API is returned as JSON, and any exceptions encountered during the process are logged.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -94,7 +94,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -124,13 +124,13 @@ namespace Rogue.Web.Controllers
         /// It uses the token obtained from the current user's claims for authentication. The method returns the API response as JSON.
         /// If an exception occurs during the process, it logs the error and returns the response with an internal server error status.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PerformanceReview", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PerformanceReview", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -164,7 +164,7 @@ namespace Rogue.Web.Controllers
         /// returns a JSON response with an internal server error status if an exception occurs.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllPerformanceReview([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPerformanceReview([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -178,7 +178,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("PerformanceReview/GetAllPerformanceReviewCriteria", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PerformanceReview/GetAllPerformanceReviewCriteria", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PerformanceReviewCriteriaViewModelData objDataResponse = JsonConvert.DeserializeObject<PerformanceReviewCriteriaViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -237,7 +237,7 @@ namespace Rogue.Web.Controllers
         /// "PerformanceReview/Save" using a POST request. If the API call is successful and returns a status code of OK, the response
         /// is returned as JSON. In case of any exceptions, an internal server error response is logged and returned as JSON.
         /// </remarks>
-        public IActionResult SaveOrUpdate(PerformanceReviewCriteriaViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(PerformanceReviewCriteriaViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -245,7 +245,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("PerformanceReview/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PerformanceReview/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -280,13 +280,13 @@ namespace Rogue.Web.Controllers
         /// with a new instance of `PerformanceReviewCriteriaViewModel`.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string id)
+        public async Task<IActionResult> Edit(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerformanceReview/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("PerformanceReview/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PerformanceReviewCriteriaViewModel performanceReviewCriteriaView = JsonConvert.DeserializeObject<PerformanceReviewCriteriaViewModel>(response.Data.ToString());
@@ -317,13 +317,13 @@ namespace Rogue.Web.Controllers
         /// and returned as JSON.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("PerformanceReview/Delete?id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("PerformanceReview/Delete?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -355,13 +355,13 @@ namespace Rogue.Web.Controllers
         /// or an exception occurs, an internal server error response is logged and returned as JSON.
         /// </remarks>
         [HttpGet]
-        public IActionResult GetTitleFilter()
+        public async Task<IActionResult> GetTitleFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerformanceReview/GetTitleFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PerformanceReview/GetTitleFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

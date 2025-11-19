@@ -92,8 +92,8 @@ namespace Rogue.Web
             services.AddDistributedMemoryCache();
             services.AddSignalR(options =>
             {
-                options.KeepAliveInterval = TimeSpan.FromMinutes(60); // Send keep-alive ping every 5 minutes
-                options.ClientTimeoutInterval = TimeSpan.FromMinutes(60); // Client considered disconnected if no response within 10 min
+                options.KeepAliveInterval = TimeSpan.FromSeconds(15); // Send keep-alive ping every 15 seconds
+                options.ClientTimeoutInterval = TimeSpan.FromMinutes(2); // Client considered disconnected if no response within 2 minutes (120 seconds)
             });
             services.AddHostedService<InactivityMonitorService>();
 

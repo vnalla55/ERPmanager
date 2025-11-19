@@ -27,13 +27,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             _apiHelper = apiHelper;
         }
 
-        public IActionResult AddItemCode()
+        public async Task<IActionResult> AddItemCode()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("VendorItemCode/Add", tokenValue);
+                response = await _apiHelper.GetAsync("VendorItemCode/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemCodeViewModel itemCodeViewModel = JsonConvert.DeserializeObject<ItemCodeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -55,14 +55,14 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult SaveOrUpdate(ItemCodeViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(ItemCodeViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("VendorItemCode/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("VendorItemCode/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -82,13 +82,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult AddPriceCost()
+        public async Task<IActionResult> AddPriceCost()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("VendorItemCode/AddItemPriceCostInfo", tokenValue);
+                response = await _apiHelper.GetAsync("VendorItemCode/AddItemPriceCostInfo", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemPriceCostInfoViewModel itemPriceCostInfoViewModel = JsonConvert.DeserializeObject<ItemPriceCostInfoViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -127,13 +127,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
         }
 
 
-        public IActionResult AddVendorTaxRate()
+        public async Task<IActionResult> AddVendorTaxRate()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("VendorItemCode/AddItemTaxRateDetail", tokenValue);
+                response = await _apiHelper.GetAsync("VendorItemCode/AddItemTaxRateDetail", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemTaxRatesDetailViewModel itemTaxRatesDetailViewModel = JsonConvert.DeserializeObject<ItemTaxRatesDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

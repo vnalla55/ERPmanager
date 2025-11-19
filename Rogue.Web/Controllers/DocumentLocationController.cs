@@ -57,7 +57,7 @@ namespace Rogue.Web.Controllers
         /// In case of an error, the method logs the error and returns an internal server error response.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllDocumentLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllDocumentLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -71,7 +71,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("DocumentLocation/GetAllDocumentLocation", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("DocumentLocation/GetAllDocumentLocation", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     DocumentLocationViewModelData objDataResponse = JsonConvert.DeserializeObject<DocumentLocationViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -133,7 +133,7 @@ namespace Rogue.Web.Controllers
         /// it still returns the API response, including any error details. In case of an exception, the method logs the error and
         /// returns a JSON response with a 500 status code.
         /// </remarks>
-        public IActionResult SaveOrUpdate(DocumentLocationViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(DocumentLocationViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -141,7 +141,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("DocumentLocation/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("DocumentLocation/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -176,13 +176,13 @@ namespace Rogue.Web.Controllers
         /// deserializes the response into a <see cref="DocumentLocationViewModel"/> and returns it to the partial view for editing.
         /// If an exception occurs during the process, the error is logged, and a JSON response with an error message is returned.
         /// </remarks>
-        public IActionResult Edit(string DocumentLocationId)
+        public async Task<IActionResult> Edit(string DocumentLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("DocumentLocation/Edit?id=" + DocumentLocationId, tokenValue);
+                response = await _apiHelper.GetAsync("DocumentLocation/Edit?id=" + DocumentLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     DocumentLocationViewModel accountTypeViewModel = JsonConvert.DeserializeObject<DocumentLocationViewModel>(response.Data.ToString());
@@ -215,13 +215,13 @@ namespace Rogue.Web.Controllers
         /// returns a JSON response with the result of the delete operation. If an exception occurs during the process,
         /// the error is logged, and a JSON response with an error message is returned.
         /// </remarks>
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("DocumentLocation/Delete?id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("DocumentLocation/Delete?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

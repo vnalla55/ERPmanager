@@ -34,12 +34,12 @@ namespace Rogue.Web.Controllers
         /// the specified performance review ID. The response data is deserialized into a <see cref="UserPerformanceReviewViewModel"/>.
         /// If the request fails or an exception occurs, the error is logged, and an internal server error response is returned.
         /// </remarks>
-        public IActionResult Index(string prId)
+        public async Task<IActionResult> Index(string prId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _apiHelper.GetAsync("EmployeeSignPerformance/GetUserPerformanceReview?prId=" + prId);
+                response = await _apiHelper.GetAsync("EmployeeSignPerformance/GetUserPerformanceReview?prId=" + prId);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UserPerformanceReviewViewModel userPerformanceReviewViewModel = JsonConvert.DeserializeObject<UserPerformanceReviewViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -70,13 +70,13 @@ namespace Rogue.Web.Controllers
         /// a POST request to the "EmployeeSignPerformance/SaveUserPerformanceReview" endpoint. The server's response is checked for
         /// an OK status code. In case of an error, the exception message is logged, and the response is returned to the client.
         /// </remarks>
-        public IActionResult SaveOrUpdatePerfReview(UserPerformanceReviewViewModel request)
+        public async Task<IActionResult> SaveOrUpdatePerfReview(UserPerformanceReviewViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("EmployeeSignPerformance/SaveUserPerformanceReview", requestBody);
+                response = await _apiHelper.PostAsync("EmployeeSignPerformance/SaveUserPerformanceReview", requestBody);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);

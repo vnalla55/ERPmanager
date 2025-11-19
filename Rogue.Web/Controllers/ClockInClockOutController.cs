@@ -54,10 +54,10 @@ namespace Rogue.Web.Controllers
         /// </remarks>
 
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ClockInClockOut", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ClockInClockOut", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -93,7 +93,7 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// <exception cref="Exception">Thrown if there is an issue with retrieving the token, serializing the request, or posting the data to the API.</exception>
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -111,7 +111,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -147,13 +147,13 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// <exception cref="Exception">Thrown if there is an issue with retrieving the token, sending the request, or handling the API response.</exception>
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ClockInClockOut", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ClockInClockOut", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -219,7 +219,7 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllClockInClockOut([DataSourceRequest] DataSourceRequest request, string SearchText, DateTime FromDate, DateTime ToDate)
+        public async Task<IActionResult> GetAllClockInClockOut([DataSourceRequest] DataSourceRequest request, string SearchText, DateTime FromDate, DateTime ToDate)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -236,7 +236,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ClockInClockOut/GetAllClockInClockOut", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ClockInClockOut/GetAllClockInClockOut", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ClockInClockOutViewData objDataResponse = JsonConvert.DeserializeObject<ClockInClockOutViewData>(response.Data.ToString());
@@ -281,13 +281,13 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddClockInClockOut()
+        public async Task<IActionResult> AddClockInClockOut()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ClockInClockOut/Add", tokenValue);
+                response = await _apiHelper.GetAsync("ClockInClockOut/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ClockInClockOutModel clockInClockOutModel = JsonConvert.DeserializeObject<ClockInClockOutModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -335,13 +335,13 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string Id)
+        public async Task<IActionResult> Edit(string Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ClockInClockOut/Edit?Id=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("ClockInClockOut/Edit?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ClockInClockOutModel clockInClockOutModel = JsonConvert.DeserializeObject<ClockInClockOutModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -382,7 +382,7 @@ namespace Rogue.Web.Controllers
         /// that needs to be saved or updated. The response from the API will indicate whether the operation was successful or not.
         /// </para>
         /// </remarks>
-        public IActionResult SaveOrUpdate(ClockInClockOutModel request)
+        public async Task<IActionResult> SaveOrUpdate(ClockInClockOutModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -391,7 +391,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("ClockInClockOut/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ClockInClockOut/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -436,7 +436,7 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult ChangeApprovedStatus(int Id, int approvedStatus, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(int Id, int approvedStatus, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -449,7 +449,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("ClockInClockOut/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ClockInClockOut/ChangeApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -492,13 +492,13 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(long Id)
+        public async Task<IActionResult> Delete(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("ClockInClockOut/Delete?Id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("ClockInClockOut/Delete?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -539,13 +539,13 @@ namespace Rogue.Web.Controllers
         /// The <paramref name="empId"/> parameter specifies the unique identifier of the employee for whom the supervisor name is to be fetched.
         /// </para>
         /// </remarks>
-        public IActionResult FillSupervisorName(Guid empId)
+        public async Task<IActionResult> FillSupervisorName(Guid empId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ClockInClockOut/FillSupervisorName?Id=" + empId, tokenValue);
+                response = await _apiHelper.GetAsync("ClockInClockOut/FillSupervisorName?Id=" + empId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -579,13 +579,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of clockinclockout employee names from the "ClockInClockOut/ClockInClockOutEmployeeNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult ClockInClockOutEmployeeNameFilter()
+        public async Task<IActionResult> ClockInClockOutEmployeeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ClockInClockOut/ClockInClockOutEmployeeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("ClockInClockOut/ClockInClockOutEmployeeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -617,14 +617,14 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of clockinclockout supervisors from the "ClockInClockOut/ClockInClockOutSupervisorFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult ClockInClockOutSupervisorFilter()
+        public async Task<IActionResult> ClockInClockOutSupervisorFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ClockInClockOut/ClockInClockOutSupervisorFilter", tokenValue);
+                response = await _apiHelper.GetAsync("ClockInClockOut/ClockInClockOutSupervisorFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

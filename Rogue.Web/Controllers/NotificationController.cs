@@ -33,13 +33,13 @@ namespace Rogue.Web.Controllers
         /// <returns>
         /// A JSON result indicating the outcome of the mark as read operation.
         /// </returns>
-        public IActionResult MarkAsRead(Guid id)
+        public async Task<IActionResult> MarkAsRead(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("Notification/MarkAsRead?id="+id, null, tokenValue);
+                response = await _apiHelper.PostAsync("Notification/MarkAsRead?id="+id, null, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

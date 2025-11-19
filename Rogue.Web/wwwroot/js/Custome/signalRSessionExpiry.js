@@ -17,8 +17,8 @@
             setTimeout(startConnection, 5000); // Retry after 5 seconds
         }
     }
-    connection.serverTimeoutInMilliseconds = 600000;  // 60 seconds
-    connection.keepAliveIntervalInMilliseconds = 150000;
+    connection.serverTimeoutInMilliseconds = 120000;  // 120 seconds (2 minutes) - must match server ClientTimeoutInterval
+    connection.keepAliveIntervalInMilliseconds = 15000;  // 15 seconds - must match server KeepAliveInterval
     // Listen for disconnection and retry connection
     connection.onclose(async () => {
         console.warn("⚠️ SignalR connection lost. Attempting to reconnect...");
@@ -28,7 +28,7 @@
 
     // Listen for incoming session expiry notifications
     connection.on("ReceiveNotification", function (data) {
-        if (data.sesstionType == 1) {
+        if (data.sessionType == 1) {
             // Save session expiry data to localStorage to sync across tabs
             localStorage.setItem("sessionExpiry", JSON.stringify({
                 expirationTime: data.sessionExpirationTime,

@@ -1,0 +1,259 @@
+name: .NET 6 CI with Tests
+
+on:
+  push:
+    branches: [ main, master, develop, feature/** ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+env:
+  DOTNET_VERSION: '6.0.x'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
+
+jobs:
+  # STAGE 1: Code Quality Checks (fast, run first)
+  code-quality:
+    name: Code Quality
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Configure Telerik NuGet
+        run: |
+          dotnet nuget remove source Telerik --configfile nuget.config 2>$null || true
+          dotnet nuget add source https://nuget.telerik.com/v3/index.json `
+            --name Telerik `
+            --username "api-key" `
+            --password "${{ secrets.TELERIK_NUGET_KEY }}" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore --configuration Release
+
+  # STAGE 2A: Unit Tests (fast, parallel)
+  unit-tests:
+    name: Unit Tests
+    runs-on: windows-latest
+    needs: code-quality
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Configure Telerik NuGet
+        run: |
+          dotnet nuget remove source Telerik --configfile nuget.config 2>$null || true
+          dotnet nuget add source https://nuget.telerik.com/v3/index.json `
+            --name Telerik `
+            --username "api-key" `
+            --password "${{ secrets.TELERIK_NUGET_KEY }}" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: |
+          dotnet test Rogue.API.Tests `
+            --configuration Release `
+            --filter "Category!=Integration" `
+            --logger "trx;LogFileName=test-results.trx" `
+            --collect:"XPlat Code Coverage" `
+            --no-build
+
+      - name: Publish test results
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Unit Test Results
+          path: '**/test-results.trx'
+          reporter: 'dotnet trx'
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./**/coverage.cobertura.xml
+          flags: unittests
+          fail_ci_if_error: false
+
+  # STAGE 2B: Integration Tests (slower, parallel)
+  integration-tests:
+    name: Integration Tests
+    runs-on: windows-latest
+    needs: code-quality
+    env:
+      ConnectionStrings__DefaultConnection: ${{ secrets.DEFAULT_CONNECTION }}
+      JWT__SecretKey: ${{ secrets.JWT_SECRET }}
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Configure Telerik NuGet
+        run: |
+          dotnet nuget remove source Telerik --configfile nuget.config 2>$null || true
+          dotnet nuget add source https://nuget.telerik.com/v3/index.json `
+            --name Telerik `
+            --username "api-key" `
+            --password "${{ secrets.TELERIK_NUGET_KEY }}" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run integration tests
+        run: |
+          dotnet test Rogue.API.Tests `
+            --configuration Release `
+            --filter "Category=Integration" `
+            --logger "trx;LogFileName=integration-test-results.trx" `
+            --no-build
+
+      - name: Publish integration test results
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Integration Test Results
+          path: '**/integration-test-results.trx'
+          reporter: 'dotnet trx'
+
+  # STAGE 3: Security Scanning (parallel with tests)
+  security-scan:
+    name: Security & Dependency Check
+    runs-on: windows-latest
+    needs: code-quality
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: NuGet package audit (native .NET 6)
+        run: dotnet list package --vulnerable
+
+  # STAGE 4: Smoke Test (verify health endpoints)
+  smoke-test:
+    name: Smoke Test - Health Endpoints
+    runs-on: windows-latest
+    needs: [unit-tests, integration-tests]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Configure Telerik NuGet
+        run: |
+          dotnet nuget remove source Telerik --configfile nuget.config 2>$null || true
+          dotnet nuget add source https://nuget.telerik.com/v3/index.json `
+            --name Telerik `
+            --username "api-key" `
+            --password "${{ secrets.TELERIK_NUGET_KEY }}" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+      - name: Restore & Build
+        run: |
+          dotnet restore
+          dotnet build --configuration Release --no-restore
+
+      - name: Start API in background
+        run: |
+          Start-Process -FilePath dotnet -ArgumentList 'run', '--project', 'Rogue.API', '--urls', 'https://localhost:44365' -NoNewWindow
+          Start-Sleep -Seconds 5
+
+      - name: Test health endpoints
+        run: |
+          $maxRetries = 10
+          $retryCount = 0
+          
+          while ($retryCount -lt $maxRetries) {
+              try {
+                  $response = Invoke-WebRequest -Uri https://localhost:44365/health/ready `
+                    -SkipCertificateCheck -TimeoutSec 5 -ErrorAction Stop
+                  Write-Host "✅ Health check passed: $($response.StatusCode)"
+                  exit 0
+              } catch {
+                  $retryCount++
+                  Write-Host "❌ Health check failed (attempt $retryCount/$maxRetries): $_"
+                  Start-Sleep -Seconds 2
+              }
+          }
+          
+          Write-Host "❌ Health check failed after $maxRetries attempts"
+          exit 1
+
+  # FINAL STAGE: Report Status
+  test-summary:
+    name: Test Summary
+    runs-on: windows-latest
+    needs: [unit-tests, integration-tests, smoke-test]
+    if: always()
+    permissions:
+      contents: read
+    steps:
+      - name: ✅ All Tests Passed
+        if: success()
+        run: Write-Host "✅ All CI checks passed - ready for deployment"
+
+      - name: ❌ Tests Failed
+        if: failure()
+        run: |
+          Write-Host "❌ CI checks failed - see details above"
+          exit 1

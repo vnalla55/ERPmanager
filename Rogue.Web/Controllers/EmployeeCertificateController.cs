@@ -48,10 +48,10 @@ namespace Rogue.Web.Controllers
         /// - If the API response indicates failure or no data is returned, it sets <see cref="ViewBag.CloumnList"/> to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=EmployeeCertificate", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=EmployeeCertificate", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -85,7 +85,7 @@ namespace Rogue.Web.Controllers
         /// - Returns the JSON response based on the API call result. If the call is successful, it returns the response; otherwise, it returns the response with error details.
         /// - Logs any exceptions that occur during the process with the error message.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -103,7 +103,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -136,13 +136,13 @@ namespace Rogue.Web.Controllers
         /// - Returns the JSON response based on the API call result. If the call is successful, it returns the response with the grid column configuration; otherwise, it returns the response with error details.
         /// - Logs any exceptions that occur during the process with the error message.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=EmployeeCertificate", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=EmployeeCertificate", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -180,7 +180,7 @@ namespace Rogue.Web.Controllers
         /// - Logs any exceptions that occur during the process with the error message.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllEmployeeCertificate([DataSourceRequest] DataSourceRequest request, string SearchText, int expiredInDays = -1)
+        public async Task<IActionResult> GetAllEmployeeCertificate([DataSourceRequest] DataSourceRequest request, string SearchText, int expiredInDays = -1)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -195,7 +195,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("User/GetEmployeeCertificateList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("User/GetEmployeeCertificateList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EmployeeCertificateListViewModelData objDataResponse = JsonConvert.DeserializeObject<EmployeeCertificateListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -237,13 +237,13 @@ namespace Rogue.Web.Controllers
         /// - If an exception occurs during the process, logs the error and returns a JSON response with the internal server error status and the exception message.
         /// </remarks>
         [ValidateUserPermission("Download Certificate")]
-        public IActionResult DownloadDocument(Guid userId, Guid certificatesMappingId)
+        public async Task<IActionResult> DownloadDocument(Guid userId, Guid certificatesMappingId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/DownloadCertificate?userId=" + userId + "&certificatesMappingId=" + certificatesMappingId, tokenValue);
+                response = await _apiHelper.GetAsync("User/DownloadCertificate?userId=" + userId + "&certificatesMappingId=" + certificatesMappingId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     byte[] bytes = System.IO.File.ReadAllBytes(response.Data);
@@ -302,13 +302,13 @@ namespace Rogue.Web.Controllers
         /// a list of employee names. The data is expected to be a JSON array of <see cref="SelectListItem"/> objects, which are then returned as a
         /// JSON response. In case of an error or if the response does not contain data, it will return an error response with appropriate status and message.
         /// </remarks>
-        public IActionResult EmployeeCertificateEmployeeNameFilter()
+        public async Task<IActionResult> EmployeeCertificateEmployeeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/EmployeeCertificateEmployeeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/EmployeeCertificateEmployeeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -340,14 +340,14 @@ namespace Rogue.Web.Controllers
         /// for employee certificates. The data is expected to be a JSON array of <see cref="SelectListItem"/> objects, which are then returned as a
         /// JSON response. In case of an error or if the response does not contain data, it will return an error response with appropriate status and message.
         /// </remarks>
-        public IActionResult EmployeeCertificateFilter()
+        public async Task<IActionResult> EmployeeCertificateFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/EmployeeCertificateFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/EmployeeCertificateFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -381,13 +381,13 @@ namespace Rogue.Web.Controllers
         /// returned as a JSON response. In case of an error or if the response does not contain data, it will return an error response with appropriate
         /// status and message.
         /// </remarks>
-        public IActionResult EmployeeCertificateBranchFilter()
+        public async Task<IActionResult> EmployeeCertificateBranchFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/EmployeeCertificateBranchFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/EmployeeCertificateBranchFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -420,14 +420,14 @@ namespace Rogue.Web.Controllers
         /// returned as a JSON response. In case of an error or if the response does not contain data, it will return an error response with appropriate
         /// status and message.
         /// </remarks>
-        public IActionResult EmployeeCertificateDepartmentFilter()
+        public async Task<IActionResult> EmployeeCertificateDepartmentFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/EmployeeCertificateDepartmentFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/EmployeeCertificateDepartmentFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

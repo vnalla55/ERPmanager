@@ -54,11 +54,11 @@ namespace Rogue.Web.Controllers
         /// If login credentials are stored in cookies, it decrypts and populates them into the view model. 
         /// If no credentials or return URL are provided, it returns an empty login view model.
         /// </remarks>
-        public IActionResult Index(string returnUrl = "")
+        public async Task<IActionResult> Index(string returnUrl = "")
         {
             //working code
             //string imageUrl = "/images/NoImage103x52.png"; //default value set
-            //ApiResponseModel response = _apiHelper.GetAsync("CompanyLogo/GetLogoImageUrl", null);
+            //ApiResponseModel response = await _apiHelper.GetAsync("CompanyLogo/GetLogoImageUrl", null);
             //if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             //{
             //    imageUrl = response.Data.ToString();
@@ -127,11 +127,31 @@ namespace Rogue.Web.Controllers
                 }
             }
             request.IPAddress = IpAddress;
-            _ = new ApiResponseModel();
-            //try
-            //{
-            string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-            ApiResponseModel response = _apiHelper.PostAsync("Login", requestBody, null);
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                _logger.LogInformation("[DEBUGGER:] Login attempt started for EmailId: {EmailId}", request.EmailId);
+                string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
+                _logger.LogInformation("[DEBUGGER:] Request body serialized, calling API endpoint: api/login");
+
+                response = await _apiHelper.PostAsync("api/login", requestBody, null);
+
+                _logger.LogInformation("[DEBUGGER:] API response received: {IsNull}", response == null ? "NULL" : "NOT NULL");
+
+                if (response == null)
+                {
+                    _logger.LogError("[DEBUGGER:] CRITICAL - ApiHelper returned NULL response for login");
+                    return Json(new ApiResponseModel
+                    {
+                        Code = (int)HttpStatusCode.InternalServerError,
+                        Message = "Failed to communicate with authentication service. Please try again."
+                    });
+                }
+
+                // Fix CS1973: Split to avoid dynamic type inference
+                bool hasData = response.Data != null;
+                _logger.LogInformation("[DEBUGGER:] Response Code: {Code}, Has Data: {HasData}", response.Code, hasData);
+
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 LoginSuccessResponse loginResponse = JsonConvert.DeserializeObject<LoginSuccessResponse>(response.Data.ToString());
@@ -200,13 +220,14 @@ namespace Rogue.Web.Controllers
             {
                 return Json(response);
             }
-            //}
-            //catch (Exception ex)
-            //{
-            //    response.Code = (int)HttpStatusCode.InternalServerError;
-            //    response.Message = ex.Message;
-            //    return Json(response);
-            //}
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[DEBUGGER:] Login exception caught: {Message}", ex.Message);
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "An error occurred during login. Please try again.";
+                return Json(response);
+            }
         }
 
         /// <summary>
@@ -239,13 +260,13 @@ namespace Rogue.Web.Controllers
         /// as it uses an unauthenticated endpoint for processing password reset requests.
         /// </remarks>
         [HttpPost]
-        public IActionResult SaveOrUpdate(string ForgetEmail)
+        public async Task<IActionResult> SaveOrUpdate(string ForgetEmail)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 //var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UserForgotPassword/ForgotPassword?ForgetEmail=" + ForgetEmail);
+                response = await _apiHelper.GetAsync("UserForgotPassword/ForgotPassword?ForgetEmail=" + ForgetEmail);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     //response = JsonConvert.DeserializeObject<ApiResponseModel>(response.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

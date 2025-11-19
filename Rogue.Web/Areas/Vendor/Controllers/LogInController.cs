@@ -35,7 +35,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
 
         [HttpPost]
         [Obsolete]
-        public IActionResult Login(SignInViewModel request)
+        public async Task<IActionResult> Login(SignInViewModel request)
         {
             string IpAddress = string.Empty;
             var host = Dns.GetHostEntry(Dns.GetHostName());
@@ -51,7 +51,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             //try
             //{
             string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-            response = _apiHelper.PostAsync("VendorLogin", requestBody, null);
+            response = await _apiHelper.PostAsync("VendorLogin", requestBody, null);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 VendorLoginSuccessResponse loginResponse = JsonConvert.DeserializeObject<VendorLoginSuccessResponse>(response.Data.ToString());
@@ -105,13 +105,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
         }
 
         [HttpPost]
-        public IActionResult SaveOrUpdate(string ForgetEmail)
+        public async Task<IActionResult> SaveOrUpdate(string ForgetEmail)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 //var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("VendorForgotPassword/ForgetPassword?ForgetEmail=" + ForgetEmail);
+                response = await _apiHelper.GetAsync("VendorForgotPassword/ForgetPassword?ForgetEmail=" + ForgetEmail);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     //response = JsonConvert.DeserializeObject<ApiResponseModel>(response.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

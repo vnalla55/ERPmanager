@@ -226,11 +226,7 @@ builder.Services.AddHttpClient<IBillDotComHttpClient, BillDotComHttpClient>(clie
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
 })
-.AddPolicyHandler((services, request) =>
-{
-    var logger = services.GetRequiredService<ILogger<BillDotComHttpClient>>();
-    return ResiliencePolicies.GetCombinedPolicy(logger, "Bill.com");
-})
+.AddPolicyHandler(ResiliencePolicies.GetCombinedPolicyWithSerilog("Bill.com"))
 .SetHandlerLifetime(TimeSpan.FromMinutes(5)); // Prevent socket exhaustion
 
 // QuickBooks API Client with resilience
@@ -240,11 +236,7 @@ builder.Services.AddHttpClient<IQuickBooksHttpClient, QuickBooksHttpClient>(clie
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
 })
-.AddPolicyHandler((services, request) =>
-{
-    var logger = services.GetRequiredService<ILogger<QuickBooksHttpClient>>();
-    return ResiliencePolicies.GetCombinedPolicy(logger, "QuickBooks");
-})
+.AddPolicyHandler(ResiliencePolicies.GetCombinedPolicyWithSerilog("QuickBooks"))
 .SetHandlerLifetime(TimeSpan.FromMinutes(5));
 
 // SendGrid API Client with resilience (shorter timeout for email)
@@ -254,11 +246,7 @@ builder.Services.AddHttpClient<ISendGridHttpClient, SendGridHttpClient>(client =
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(10); // Shorter timeout for email
 })
-.AddPolicyHandler((services, request) =>
-{
-    var logger = services.GetRequiredService<ILogger<SendGridHttpClient>>();
-    return ResiliencePolicies.GetCombinedPolicy(logger, "SendGrid");
-})
+.AddPolicyHandler(ResiliencePolicies.GetCombinedPolicyWithSerilog("SendGrid"))
 .SetHandlerLifetime(TimeSpan.FromMinutes(5));
 
 Console.WriteLine("[DIAGNOSTIC] Step 11.6: Resilient HttpClients configured successfully");
@@ -273,6 +261,11 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader());
 });
 
+// HANGFIRE TEMPORARILY DISABLED - Blocking startup at app.Run()
+// Root cause: AddHangfireServer() connects to database synchronously during initialization
+// Re-enable after API is confirmed working, then move to background initialization
+Console.WriteLine("[DIAGNOSTIC] Step 12.5: Hangfire DISABLED for startup troubleshooting");
+/*
 // HANGFIRE CONFIGURATION - Re-enabled with root cause fixes
 // Fixed: Added AcquireLockTimeout to prevent distributed lock indefinite wait
 // Fixed: Set PrepareSchemaIfNecessary = false (schema already exists in database)
@@ -321,11 +314,12 @@ catch (Exception ex)
     // Don't throw - allow API to start even if Hangfire fails
     // This ensures the system is available even if background jobs are unavailable
 }
+*/
 
 // Register mock IBackgroundJobClient for repositories that depend on it
-// DISABLED: MockBackgroundJobClient class doesn't exist - repositories will fail if they inject IBackgroundJobClient
-// builder.Services.AddSingleton<IBackgroundJobClient, MockBackgroundJobClient>();
-Console.WriteLine("[DIAGNOSTIC] Step 13: Mock BackgroundJobClient registration SKIPPED (class doesn't exist)");
+// Since Hangfire is disabled, use a no-op mock implementation
+builder.Services.AddSingleton<Hangfire.IBackgroundJobClient, Rogue.API.Services.MockBackgroundJobClient>();
+Console.WriteLine("[DIAGNOSTIC] Step 13: Mock BackgroundJobClient registered (Hangfire disabled)");
 
 Console.WriteLine("[DIAGNOSTIC] Step 14: Configuring JWT authentication");
 // JWT Auth
@@ -426,7 +420,10 @@ app.UseCors(policy => policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod())
 app.UseAuthentication();
 app.UseAuthorization();
 
-// HANGFIRE DASHBOARD - Re-enabled after fixing root cause
+// HANGFIRE DASHBOARD DISABLED - Hangfire services not registered (lines 276-329)
+// Root cause: UseHangfireDashboard() blocks startup when JobStorage is not configured
+// Re-enable ONLY after uncommenting AddHangfire() and AddHangfireServer() above
+/*
 Console.WriteLine("[DIAGNOSTIC] Step 19a: Enabling Hangfire dashboard at /hangfire");
 try
 {
@@ -441,6 +438,8 @@ catch (Exception ex)
     Log.Error(ex, "Failed to enable Hangfire dashboard");
     Console.WriteLine($"[DIAGNOSTIC] HANGFIRE DASHBOARD ERROR: {ex.Message}");
 }
+*/
+Console.WriteLine("[DIAGNOSTIC] Step 19: Hangfire dashboard DISABLED (services not registered)");
 
 // Swagger only when not PROD
 if (!string.Equals(app.Configuration["Env"], "PROD", StringComparison.OrdinalIgnoreCase))

@@ -45,11 +45,11 @@ namespace Rogue.Web.Controllers
         /// columns based on the current configuration.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index(string isListlocation)
+        public async Task<IActionResult> Index(string isListlocation)
         {
             TempData["IsListLocation"] = isListlocation;
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ItemClass", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ItemClass", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -77,7 +77,7 @@ namespace Rogue.Web.Controllers
         /// It then serializes this instance into a JSON request body and sends it to the API endpoint "Common/SaveGridColumn" using a POST request.
         /// The method handles any exceptions by logging the error and returning the response from the API call.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -95,7 +95,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -126,13 +126,13 @@ namespace Rogue.Web.Controllers
         /// the user's claims in the request. The method handles any exceptions by logging the error and returning the response from the
         /// API call.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ItemClass", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ItemClass", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -166,7 +166,7 @@ namespace Rogue.Web.Controllers
         /// the data and total count. Exceptions are logged, and an appropriate error response is returned in case of failure.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllEquipmentClass([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllEquipmentClass([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -180,7 +180,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ItemClass/GetAllItemClass", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ItemClass/GetAllItemClass", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemClassViewModelData objDataResponse = JsonConvert.DeserializeObject<ItemClassViewModelData>(response.Data.ToString());
@@ -221,14 +221,14 @@ namespace Rogue.Web.Controllers
         /// a view with an empty <see cref="ItemClassViewModel"/>. Any exceptions encountered during this process are logged.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddEquipmentClass(string isListlocation)
+        public async Task<IActionResult> AddEquipmentClass(string isListlocation)
         {
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemClass/Add", tokenValue);
+                response = await _apiHelper.GetAsync("ItemClass/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemClassViewModel itemClassViewModel = JsonConvert.DeserializeObject<ItemClassViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -265,7 +265,7 @@ namespace Rogue.Web.Controllers
         /// It uses the token retrieved from the user's claims for authentication. The method handles the API response and returns the result
         /// to the client. Any exceptions encountered during this process are logged with an appropriate error message.
         /// </remarks>
-        public IActionResult SaveOrUpdate(ItemClassViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(ItemClassViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -273,7 +273,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ItemClass/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ItemClass/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -310,14 +310,14 @@ namespace Rogue.Web.Controllers
         /// authentication. Any exceptions during this process are logged, and an appropriate error response is returned.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string eqclassid, string isListlocation)
+        public async Task<IActionResult> Edit(string eqclassid, string isListlocation)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemClass/Edit?itemClassId=" + eqclassid, tokenValue);
+                response = await _apiHelper.GetAsync("ItemClass/Edit?itemClassId=" + eqclassid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemClassViewModel equipmentGLCodeViewModel = JsonConvert.DeserializeObject<ItemClassViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -352,13 +352,13 @@ namespace Rogue.Web.Controllers
         /// an appropriate error response is returned.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(string eqclassid)
+        public async Task<IActionResult> DetailView(string eqclassid)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemClass/Edit?itemClassId=" + eqclassid, tokenValue);
+                response = await _apiHelper.GetAsync("ItemClass/Edit?itemClassId=" + eqclassid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemClassViewModel equipmentGLCodeViewModel = JsonConvert.DeserializeObject<ItemClassViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -392,13 +392,13 @@ namespace Rogue.Web.Controllers
         /// with status code 500 is returned if an issue occurs.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(long Id)
+        public async Task<IActionResult> Delete(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("ItemClass/Delete?itemClassId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("ItemClass/Delete?itemClassId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -433,13 +433,13 @@ namespace Rogue.Web.Controllers
         /// appropriate error code.
         /// </remarks>
         [HttpGet]
-        public IActionResult ItemClassFilter()
+        public async Task<IActionResult> ItemClassFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetAllItemClass", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetAllItemClass", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -474,13 +474,13 @@ namespace Rogue.Web.Controllers
         /// appropriate error code.
         /// </remarks>
         [HttpGet]
-        public IActionResult ItemCatFilter()
+        public async Task<IActionResult> ItemCatFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetAllItemCat", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetAllItemCat", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -513,13 +513,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs, it returns a JSON response with an error code and message.
         /// </returns>
         [HttpGet]
-        public IActionResult ApproveByFilter()
+        public async Task<IActionResult> ApproveByFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemClass/GetApproveBy", tokenValue);
+                response = await _apiHelper.GetAsync("ItemClass/GetApproveBy", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -555,7 +555,7 @@ namespace Rogue.Web.Controllers
             List<EnumModel> enumJobPayType = ((ApprovedStatusEnum[])Enum.GetValues(typeof(ApprovedStatusEnum))).Select(c => new EnumModel() { Value = (int)c, Name = c.ToString() }).Where(c => c.Value != (int)ApprovedStatusEnum.Draft).ToList();
             return Json(enumJobPayType);
         }
-        public IActionResult ChangeApprovedStatus(List<long> ids, int approvedStatus, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(List<long> ids, int approvedStatus, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -569,7 +569,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("ItemClass/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ItemClass/ChangeApprovedStatus", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -628,7 +628,7 @@ namespace Rogue.Web.Controllers
             return Json(response);
         }
         [ValidateUserPermission("Delete")]
-        public IActionResult AllDelete(List<long> ids)
+        public async Task<IActionResult> AllDelete(List<long> ids)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -636,7 +636,7 @@ namespace Rogue.Web.Controllers
 
                 string requestBody = JsonConvert.SerializeObject(ids, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("ItemClass/AllDelete", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ItemClass/AllDelete", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

@@ -42,10 +42,10 @@ namespace Rogue.Web.Controllers
         /// The index view for asset locations with the grid view column configuration.
         /// </returns>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AssetLocation", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AssetLocation", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -72,7 +72,7 @@ namespace Rogue.Web.Controllers
         /// <returns>
         /// A JSON response indicating the result of the save or update operation.
         /// </returns>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -87,7 +87,7 @@ namespace Rogue.Web.Controllers
                 agc.GridName = "AssetLocation";
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -116,13 +116,13 @@ namespace Rogue.Web.Controllers
         /// <returns>
         /// A JSON response containing the grid column configuration data if the API call is successful, or the result of the API call otherwise.
         /// </returns>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AssetLocation", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AssetLocation", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -156,7 +156,7 @@ namespace Rogue.Web.Controllers
         /// In case of errors, an internal server error response is returned.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllAssetLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllAssetLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -169,7 +169,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("AssetLocation/GetAllAssetLocation", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("AssetLocation/GetAllAssetLocation", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetLocationViewModelData objDataResponse = JsonConvert.DeserializeObject<AssetLocationViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -205,13 +205,13 @@ namespace Rogue.Web.Controllers
         /// In case of errors, an empty `AssetLocationViewModel` is passed to the partial view, allowing the user to still access the form.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddAssetLocation()
+        public async Task<IActionResult> AddAssetLocation()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("AssetLocation/Add", tokenValue);
+                response = await _apiHelper.GetAsync("AssetLocation/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetLocationViewModel assetLocationViewModel = JsonConvert.DeserializeObject<AssetLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -243,14 +243,14 @@ namespace Rogue.Web.Controllers
         /// The method checks the response code and returns a JSON result with the status of the operation.
         /// In case of an exception, the method logs the error and returns a JSON result with an internal server error status and the error message.
         /// </remarks>
-        public IActionResult SaveOrUpdate(AssetLocationViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(AssetLocationViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("AssetLocation/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("AssetLocation/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -286,13 +286,13 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs, the method logs the error and returns a JSON result with an internal server error status.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string asseiLocationId)
+        public async Task<IActionResult> Edit(string asseiLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("AssetLocation/Edit?assetLocationId=" + asseiLocationId, tokenValue);
+                response = await _apiHelper.GetAsync("AssetLocation/Edit?assetLocationId=" + asseiLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetLocationViewModel assetLocationViewModel = JsonConvert.DeserializeObject<AssetLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -326,13 +326,13 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during the delete operation, the method logs the error and returns a JSON result with an internal server error status.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("AssetLocation/Delete?assetLocationId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("AssetLocation/Delete?assetLocationId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -365,13 +365,13 @@ namespace Rogue.Web.Controllers
         /// This method sends a GET request to the API to fetch the asset location filter options.
         /// If an exception occurs during the fetch operation, the method logs the error and returns a JSON result with an internal server error status.
         /// </remarks>
-        public IActionResult AssetLocationListFilter()
+        public async Task<IActionResult> AssetLocationListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/AssetLocationListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/AssetLocationListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -405,13 +405,13 @@ namespace Rogue.Web.Controllers
         /// This method sends a GET request to the API to fetch asset branch location filter options.
         /// If an exception occurs during the fetch operation, the method logs the error and returns a JSON result with an internal server error status.
         /// </remarks>
-        public IActionResult AssetBrachLocationListFilter()
+        public async Task<IActionResult> AssetBrachLocationListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/AssetBrachLocationListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/AssetBrachLocationListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -432,7 +432,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult ChangeApprovedStatus(List<Guid> alIdS, int status, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(List<Guid> alIdS, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -446,7 +446,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("AssetLocation/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("AssetLocation/ChangeApprovedStatus", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {

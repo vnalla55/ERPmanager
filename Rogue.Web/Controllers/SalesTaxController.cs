@@ -42,10 +42,10 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "View" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=SalesTax", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=SalesTax", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -72,7 +72,7 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// The method saves the grid column configuration for the "SalesTax" grid and handles the API response accordingly.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -90,7 +90,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -120,13 +120,13 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// This method retrieves the grid column configuration for the "SalesTax" grid, suitable for rendering or further processing in the client-side application.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=SalesTax", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=SalesTax", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -158,7 +158,7 @@ namespace Rogue.Web.Controllers
         /// This method performs a search and retrieves sales tax records with pagination and sorting based on the provided request parameters. The response includes the filtered data and the total count of records.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllSalesTax([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllSalesTax([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -172,7 +172,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("SalesTax/GetAllSalesTax", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("SalesTax/GetAllSalesTax", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     SalesRViewModelData objDataResponse = JsonConvert.DeserializeObject<SalesRViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -232,7 +232,7 @@ namespace Rogue.Web.Controllers
         /// In case of failure, the response will include the error details. 
         /// If an exception occurs, the exception message is logged, and an internal server error response is returned with status code 500.
         /// </returns>
-        public IActionResult SaveOrUpdate(SalesTaxViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(SalesTaxViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -240,7 +240,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("SalesTax/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("SalesTax/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -273,13 +273,13 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Update" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string salesTaxId)
+        public async Task<IActionResult> Edit(string salesTaxId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("SalesTax/Edit?salesTaxId=" + salesTaxId, tokenValue);
+                response = await _apiHelper.GetAsync("SalesTax/Edit?salesTaxId=" + salesTaxId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     SalesTaxViewModel salesTaxViewModel = JsonConvert.DeserializeObject<SalesTaxViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -312,13 +312,13 @@ namespace Rogue.Web.Controllers
         /// <br />Requires the user to have "Delete" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("SalesTax/Delete?salesTaxId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("SalesTax/Delete?salesTaxId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -347,13 +347,13 @@ namespace Rogue.Web.Controllers
         /// If the retrieval fails or if the data is not available, the response will reflect the failure.<br />
         /// In case of an error, the exception message is logged, and a JSON result with an internal server error status code (500) is returned.
         /// </returns>
-        public IActionResult SalesTaxNameFilter()
+        public async Task<IActionResult> SalesTaxNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("SalesTax/SalesTaxNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("SalesTax/SalesTaxNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

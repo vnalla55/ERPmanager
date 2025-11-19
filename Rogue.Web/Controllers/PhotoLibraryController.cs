@@ -37,7 +37,7 @@ namespace Rogue.Web.Controllers
             _httpClient = httpClient;
         }
 
-        public IActionResult Index([FromQuery] PhotoFilterViewModel request)
+        public async Task<IActionResult> Index([FromQuery] PhotoFilterViewModel request)
         {
             try
             {
@@ -46,7 +46,7 @@ namespace Rogue.Web.Controllers
 
                 var data = JsonConvert.SerializeObject(request, Formatting.Indented);
 
-                response = _apiHelper.PostAsync("PhotoLibrary/GetImagesByFilters", data, tokenValue);
+                response = await _apiHelper.PostAsync("PhotoLibrary/GetImagesByFilters", data, tokenValue);
 
                 ViewBag.BranchLocationId = request.BranchLocationId;
                 ViewBag.AFENumberId = request.AFENumberId; 
@@ -78,7 +78,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult GetImagesByFilters([FromQuery] PhotoFilterViewModel request)
+        public async Task<IActionResult> GetImagesByFilters([FromQuery] PhotoFilterViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -87,7 +87,7 @@ namespace Rogue.Web.Controllers
 
                 var data = JsonConvert.SerializeObject(request, Formatting.Indented);
 
-                response = _apiHelper.PostAsync("PhotoLibrary/GetImagesByFilters", data, tokenValue);
+                response = await _apiHelper.PostAsync("PhotoLibrary/GetImagesByFilters", data, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -105,13 +105,13 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult FillCustomerMappingData(long branchLocationId)
+        public async Task<IActionResult> FillCustomerMappingData(long branchLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/FillCustomerMappingData?branchLocationId=" + branchLocationId, tokenValue);
+                response = await _apiHelper.GetAsync("PhotoLibrary/FillCustomerMappingData?branchLocationId=" + branchLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -128,13 +128,13 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult FillAFEMappingData(long branchLocationId, long customerId)
+        public async Task<IActionResult> FillAFEMappingData(long branchLocationId, long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/FillAFEMappingData?branchLocationId=" + branchLocationId + "&customerId=" + customerId, tokenValue);
+                response = await _apiHelper.GetAsync("PhotoLibrary/FillAFEMappingData?branchLocationId=" + branchLocationId + "&customerId=" + customerId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -152,13 +152,13 @@ namespace Rogue.Web.Controllers
         }
 
 
-        public IActionResult FillServiceMappingData(string AFENumberId)
+        public async Task<IActionResult> FillServiceMappingData(string AFENumberId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/FillServiceMappingData?AFENumberId=" + AFENumberId, tokenValue);
+                response = await _apiHelper.GetAsync("PhotoLibrary/FillServiceMappingData?AFENumberId=" + AFENumberId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -183,7 +183,7 @@ namespace Rogue.Web.Controllers
             {
                 string requestBody = JsonConvert.SerializeObject(model);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("PhotoLibrary/SaveCanvas", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PhotoLibrary/SaveCanvas", requestBody, tokenValue);
             }
             catch (Exception ex)
             {
@@ -206,7 +206,7 @@ namespace Rogue.Web.Controllers
             {
                 string requestBody = JsonConvert.SerializeObject(model, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("PhotoLibrary/SaveTags", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PhotoLibrary/SaveTags", requestBody, tokenValue);
             }
             catch (Exception ex)
             {
@@ -223,7 +223,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/GetTagsAndCommentsByDocumentId?documentId=" + documentId, tokenValue);
+                response = await _apiHelper.GetAsync("PhotoLibrary/GetTagsAndCommentsByDocumentId?documentId=" + documentId, tokenValue);
             }
             catch (Exception ex)
             {
@@ -240,7 +240,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/SearchTagsByTxt?q=" + q + "&page=" + page, tokenValue);
+                response = await _apiHelper.GetAsync("PhotoLibrary/SearchTagsByTxt?q=" + q + "&page=" + page, tokenValue);
             }
             catch (Exception ex)
             {
@@ -258,7 +258,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/SearchJobTicketNo?q=" + q + "&page=" + page, tokenValue);
+                response = await _apiHelper.GetAsync("PhotoLibrary/SearchJobTicketNo?q=" + q + "&page=" + page, tokenValue);
             }
             catch (Exception ex)
             {
@@ -275,7 +275,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/GetUsers?txt=" + txt, tokenValue);
+                response = await _apiHelper.GetAsync("PhotoLibrary/GetUsers?txt=" + txt, tokenValue);
             }
             catch (Exception ex)
             {
@@ -294,7 +294,7 @@ namespace Rogue.Web.Controllers
                 request.CreatedBy = UserSession.UserID.ToString();
                 string requestBody = JsonConvert.SerializeObject(request);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("PhotoLibrary/SaveComment", requestBody , tokenValue);
+                response = await _apiHelper.PostAsync("PhotoLibrary/SaveComment", requestBody , tokenValue);
             }
             catch (Exception ex)
             {

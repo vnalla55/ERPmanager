@@ -43,10 +43,10 @@ namespace Rogue.Web.Controllers
         /// set of columns is provided.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=OnboardingTemplate", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=OnboardingTemplate", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -76,7 +76,7 @@ namespace Rogue.Web.Controllers
         /// The server processes the request and returns a response indicating whether the save or update operation was successful.
         /// In case of an exception, the method logs the error and returns a JSON response with the error details.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -94,7 +94,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -125,13 +125,13 @@ namespace Rogue.Web.Controllers
         /// column configuration for the "OnboardingTemplate" grid. The server's response is returned as a JSON object containing the column data.
         /// In case of any errors during the process, the method logs the exception and returns a JSON response containing the error details.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=OnboardingTemplate", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=OnboardingTemplate", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -166,7 +166,7 @@ namespace Rogue.Web.Controllers
         /// In case of any errors during the process, the method logs the exception and returns a JSON response containing the error details.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllOnboardingTemplate([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllOnboardingTemplate([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -180,7 +180,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("OnboardingTemplate/GetAllOnboardingTemplate", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("OnboardingTemplate/GetAllOnboardingTemplate", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     OnboardingTemplateViewModelData objDataResponse = JsonConvert.DeserializeObject<OnboardingTemplateViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -219,13 +219,13 @@ namespace Rogue.Web.Controllers
         /// In case of any errors, the method logs the exception and returns an empty `OnboardingTemplateViewModel` to the view.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddOnboardingTemplate()
+        public async Task<IActionResult> AddOnboardingTemplate()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("OnboardingTemplate/Add", tokenValue);
+                response = await _apiHelper.GetAsync("OnboardingTemplate/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     OnboardingTemplateViewModel onboardingTemplateViewModel = JsonConvert.DeserializeObject<OnboardingTemplateViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -264,7 +264,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns a response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
         [HttpPost]
-        public IActionResult SaveOrUpdate(OnboardingTemplateViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(OnboardingTemplateViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -272,7 +272,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("OnboardingTemplate/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("OnboardingTemplate/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -309,14 +309,14 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string id)
+        public async Task<IActionResult> Edit(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("OnboardingTemplate/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("OnboardingTemplate/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     OnboardingTemplateViewModel onboardingTemplateViewModel = JsonConvert.DeserializeObject<OnboardingTemplateViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -353,13 +353,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(string id)
+        public async Task<IActionResult> DetailView(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("OnboardingTemplate/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("OnboardingTemplate/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     OnboardingTemplateViewModel onboardingTemplateViewModel = JsonConvert.DeserializeObject<OnboardingTemplateViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -393,13 +393,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns a response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("OnboardingTemplate/Delete?id=" + id, tokenValue);
+                response = await _apiHelper.DeleteAsync("OnboardingTemplate/Delete?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -433,13 +433,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of `SelectListItem` objects, which are used for populating filter options in the UI.
         /// In case of an exception, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
-        public IActionResult OnboardingTemplateNameFilter()
+        public async Task<IActionResult> OnboardingTemplateNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("OnboardingTemplate/OnboardingTemplateNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("OnboardingTemplate/OnboardingTemplateNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -471,13 +471,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs, it returns a JSON response with an error code and message.
         /// </returns>
         [HttpGet]
-        public IActionResult ApproveByFilter()
+        public async Task<IActionResult> ApproveByFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("OnboardingTemplate/GetApproveBy", tokenValue);
+                response = await _apiHelper.GetAsync("OnboardingTemplate/GetApproveBy", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -496,7 +496,7 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
-        public IActionResult ChangeApprovedStatus(List<Guid> ids, int approvedStatus, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(List<Guid> ids, int approvedStatus, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -510,7 +510,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("OnboardingTemplate/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("OnboardingTemplate/ChangeApprovedStatus", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {

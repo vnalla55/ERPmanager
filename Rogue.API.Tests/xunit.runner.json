@@ -1,0 +1,13 @@
+{
+  "$schema": "https://xunit.net/schema/current/xunit.runner.schema.json",
+  "appDomain": "denied",
+  "methodDisplay": "method",
+  "methodDisplayOptions": "all",
+  "shadowCopy": false,
+  "parallelizeAssembly": true,
+  "parallelizeTestCollections": true,
+  "maxParallelThreads": 4,
+  "longRunningTestSeconds": 10,
+  "diagnosticMessages": false,
+  "internalDiagnosticMessages": false
+}

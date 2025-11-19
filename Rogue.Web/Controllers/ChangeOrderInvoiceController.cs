@@ -105,7 +105,7 @@ namespace Rogue.Web.Controllers
         /// This method serializes the request object and sends it to the API to create a new change order invoice. It processes the response to populate a view model for the invoice.
         /// If the API call is successful, the view model is populated with the response data. If not, it falls back to the data from the request. In case of an exception, the method logs the error and returns a JSON response with the error details.
         /// </remarks>
-        public IActionResult CreateInvoice(AddChangeOrderInvoiceViewModel request)
+        public async Task<IActionResult> CreateInvoice(AddChangeOrderInvoiceViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -113,7 +113,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ChangeOrderInvoice/AddChangeOrderInvoice", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ChangeOrderInvoice/AddChangeOrderInvoice", requestBody, tokenValue);
                 ViewBag.ChangeOrderId = request.ChangeOrderId;
                 ChangeOrderInvoiceViewModel projectInvoiceViewModel = new ChangeOrderInvoiceViewModel();
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -215,7 +215,7 @@ namespace Rogue.Web.Controllers
         /// This method calls an external API endpoint (`ChangeOrderInvoice/SaveChangeOrderInvoice`) to save the invoice data.
         /// It handles any exceptions that may occur and logs error details using the application's logging mechanism.
         /// </remarks>
-        public IActionResult ChangeOrderInvoiceSave(ChangeOrderInvoiceViewModel request)
+        public async Task<IActionResult> ChangeOrderInvoiceSave(ChangeOrderInvoiceViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -223,7 +223,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("ChangeOrderInvoice/SaveChangeOrderInvoice", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ChangeOrderInvoice/SaveChangeOrderInvoice", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -273,7 +273,7 @@ namespace Rogue.Web.Controllers
         /// // Returns a PartialViewResult with the "_AddInvoiceDetail" view and a populated model.
         /// </code>
         /// </example>
-        public IActionResult AddInvoiceDetail(Guid changeOrderId, List<Guid> jobTicketIds, decimal changeOrderInvoiceAmount = 0, decimal index = 0)
+        public async Task<IActionResult> AddInvoiceDetail(Guid changeOrderId, List<Guid> jobTicketIds, decimal changeOrderInvoiceAmount = 0, decimal index = 0)
         {
             try
             {
@@ -287,7 +287,7 @@ namespace Rogue.Web.Controllers
                     ChangeOrderIdInvoiceAmount = changeOrderInvoiceAmount
                 };
                 string requestBody = JsonConvert.SerializeObject(addInvoiceDetailRequestModel, Formatting.Indented);
-                response = _apiHelper.PostAsync("ChangeOrderInvoice/AddInvoiceDetail", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ChangeOrderInvoice/AddInvoiceDetail", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ChangeOrderInvoiceDetailViewModel chnageorderInvoiceDetailViewModel = JsonConvert.DeserializeObject<ChangeOrderInvoiceDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -337,13 +337,13 @@ namespace Rogue.Web.Controllers
         /// // Returns a JsonResult containing price and tax information.
         /// </code>
         /// </example>
-        public IActionResult GetPriceAndTax(Guid changeOrderId, Guid bidClassOrItemId, int noOfJobticketCount)
+        public async Task<IActionResult> GetPriceAndTax(Guid changeOrderId, Guid bidClassOrItemId, int noOfJobticketCount)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ChangeOrderInvoice/GetPriceAndTax?changeOrderId=" + changeOrderId + "&bidClassOrItemId=" + bidClassOrItemId + "&noOfJobticketCount=" + noOfJobticketCount, tokenValue);
+                response = await _apiHelper.GetAsync("ChangeOrderInvoice/GetPriceAndTax?changeOrderId=" + changeOrderId + "&bidClassOrItemId=" + bidClassOrItemId + "&noOfJobticketCount=" + noOfJobticketCount, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -384,13 +384,13 @@ namespace Rogue.Web.Controllers
         /// Depending on the `IsStandalone` property of the view model, it selects the appropriate view for the invoice.
         /// If an exception occurs, an internal server error response is logged and returned.
         /// </remarks>
-        public IActionResult EditCOInvoice(Guid invoiceId,Guid ChangeOrderId)
+        public async Task<IActionResult> EditCOInvoice(Guid invoiceId,Guid ChangeOrderId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ChangeOrderInvoice/GetByIdCombineAndGenerateInvoice?id=" + invoiceId, tokenValue);
+                response = await _apiHelper.GetAsync("ChangeOrderInvoice/GetByIdCombineAndGenerateInvoice?id=" + invoiceId, tokenValue);
                 ViewBag.ChangeOrderId = ChangeOrderId;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {

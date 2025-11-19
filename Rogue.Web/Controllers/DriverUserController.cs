@@ -46,10 +46,10 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         [ValidateUserPermission("View")]
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=DriverList", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=DriverList", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -81,7 +81,7 @@ namespace Rogue.Web.Controllers
         /// and returned as JSON. In case of an error or exception, the exception message is logged, and an error response is returned.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetDriverUserList([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetDriverUserList([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -95,7 +95,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("User/GetDriverUserList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("User/GetDriverUserList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     DriverUserViewModelData driver = JsonConvert.DeserializeObject<DriverUserViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -134,7 +134,7 @@ namespace Rogue.Web.Controllers
         /// endpoint via a POST request. The API response is then returned as JSON. If an exception occurs during the process, the exception
         /// message is logged and the error response is returned.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -152,7 +152,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -183,13 +183,13 @@ namespace Rogue.Web.Controllers
         /// It includes the user's authentication token in the request. The API response is returned as JSON. If an exception occurs during
         /// the process, the exception message is logged and the error response is returned.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=DriverList", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=DriverList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -221,13 +221,13 @@ namespace Rogue.Web.Controllers
         /// suitable for use in filtering controls, such as dropdown lists.
         /// If an error occurs, the method logs the exception and returns a 500 Internal Server Error status code with an error message.
         /// </remarks>
-        public IActionResult DriverListDriverNameFilter()
+        public async Task<IActionResult> DriverListDriverNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/DriverListDriverNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/DriverListDriverNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -261,14 +261,14 @@ namespace Rogue.Web.Controllers
         /// suitable for use in filtering controls, such as dropdown lists.
         /// If an error occurs, the method logs the exception and returns a 500 Internal Server Error status code with an error message.
         /// </remarks>
-        public IActionResult DriverListSupervisorFilter()
+        public async Task<IActionResult> DriverListSupervisorFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/DriverListSupervisorFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/DriverListSupervisorFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -303,13 +303,13 @@ namespace Rogue.Web.Controllers
         /// suitable for use in filtering controls, such as dropdown lists.
         /// If an error occurs, the method logs the exception and returns a 500 Internal Server Error status code with an error message.
         /// </remarks>
-        public IActionResult DriverListAssignedUserFilter()
+        public async Task<IActionResult> DriverListAssignedUserFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/DriverListAssignedUserFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/DriverListAssignedUserFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -343,14 +343,14 @@ namespace Rogue.Web.Controllers
         /// suitable for use in filtering controls, such as dropdown lists.
         /// If an error occurs, the method logs the exception and returns a 500 Internal Server Error status code with an error message.
         /// </remarks>
-        public IActionResult DriverListEmployeeTitleFilter()
+        public async Task<IActionResult> DriverListEmployeeTitleFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/DriverListEmployeeTitleFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/DriverListEmployeeTitleFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

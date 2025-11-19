@@ -37,7 +37,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetAllUnitOfMeasure([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllUnitOfMeasure([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -51,7 +51,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("UnitOfMeasure/GetAllUnitOfMeasure", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("UnitOfMeasure/GetAllUnitOfMeasure", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UnitOfMeasureMasterViewModelData objDataResponse = JsonConvert.DeserializeObject<UnitOfMeasureMasterViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -74,13 +74,13 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("Add")]
-        public IActionResult AddUnitOfMeasure()
+        public async Task<IActionResult> AddUnitOfMeasure()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UnitOfMeasure/Add", tokenValue);
+                response = await _apiHelper.GetAsync("UnitOfMeasure/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UnitOfMeasureMasterViewModel unitOfMeasureMasterViewModel = JsonConvert.DeserializeObject<UnitOfMeasureMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -100,7 +100,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SaveOrUpdate(UnitOfMeasureMasterViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(UnitOfMeasureMasterViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -108,7 +108,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("UnitOfMeasure/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("UnitOfMeasure/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -129,13 +129,13 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string unitOfMeasureId)
+        public async Task<IActionResult> Edit(string unitOfMeasureId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UnitOfMeasure/Edit?unitOfMeasureId=" + unitOfMeasureId, tokenValue);
+                response = await _apiHelper.GetAsync("UnitOfMeasure/Edit?unitOfMeasureId=" + unitOfMeasureId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UnitOfMeasureMasterViewModel baseUnitOfMeasureViewModel = JsonConvert.DeserializeObject<UnitOfMeasureMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -155,13 +155,13 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("UnitOfMeasure/Delete?unitOfMeasureId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("UnitOfMeasure/Delete?unitOfMeasureId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -181,13 +181,13 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult FillBaseUnitOfMeasureDdl(Guid measureTypeId)
+        public async Task<IActionResult> FillBaseUnitOfMeasureDdl(Guid measureTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BaseUnitOfMeasure/FillBaseUnitOfMeasure?measureTypeId=" + measureTypeId, tokenValue);
+                response = await _apiHelper.GetAsync("BaseUnitOfMeasure/FillBaseUnitOfMeasure?measureTypeId=" + measureTypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

@@ -44,13 +44,13 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CompanyProfile/Add", tokenValue);
+                response = await _apiHelper.GetAsync("CompanyProfile/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     CompanyViewModel companyViewModel = JsonConvert.DeserializeObject<CompanyViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -85,13 +85,13 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or an exception occurs, the method logs the error and returns the JSON response containing the error information.
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
-        public IActionResult FillCountyDdl(long stateId)
+        public async Task<IActionResult> FillCountyDdl(long stateId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/FillCountyByStateId?stateId=" + stateId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/FillCountyByStateId?stateId=" + stateId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -126,13 +126,13 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or an exception occurs, the method logs the error and returns the JSON response containing the error information.
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
-        public IActionResult FillCityDdl(long countyId)
+        public async Task<IActionResult> FillCityDdl(long countyId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/FillCity?countyId=" + countyId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/FillCity?countyId=" + countyId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -169,7 +169,7 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [HttpPost]
-        public IActionResult SaveOrUpdate(CompanyViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(CompanyViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -188,7 +188,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("CompanyProfile/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("CompanyProfile/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ////UserSession.CompanyProfile = response.Data;

@@ -1,0 +1,150 @@
+================================================================================
+SOLOMANAGER INTEGRATION TESTING - QUICK CHECKLIST
+================================================================================
+
+PROBLEM DIAGNOSIS
+─────────────────────────────────────────────────────────────────────────────
+Status: 7 integration tests FAILING due to configuration
+Cause:  appsettings.Development.json overrides with EMPTY values
+Impact: Tests can't execute (startup fails before test runs)
+Fix:    Create 4 configuration/fixture files
+
+IMPLEMENTATION CHECKLIST
+─────────────────────────────────────────────────────────────────────────────
+
+PHASE 1: CREATE CONFIGURATION (15 minutes)
+─────────────────────────────────────────────────────────────────────────────
+[ ] Create Rogue.API/appsettings.Test.json
+    - Valid JWT secret (32+ chars)
+    - Test database connection string
+    - Environment = "Test"
+    - File size: ~1-2 KB
+
+[ ] Create SQL Server database
+    - Command: CREATE DATABASE SoloManager_Test;
+    - Server: 4.151.208.93,1433
+    - Credentials: solodevuser / 1careStar
+    - Purpose: Test data isolation
+
+PHASE 2: CREATE CUSTOM FACTORY (15 minutes)
+─────────────────────────────────────────────────────────────────────────────
+[ ] Create Rogue.API.Tests/Fixtures/TestWebApplicationFactory.cs
+    - Forces environment = "Test"
+    - Replaces DbContext with test config
+    - Automatically creates schema
+    - Seeds test data
+    - ~100-150 lines
+
+[ ] Create Rogue.API.Tests/Fixtures/TestDataBuilder.cs
+    - Factory for test data creation
+    - Methods: CreateTestUser(), CreateInactiveUser(), CreateTestUsers()
+    - ~50-75 lines
+    - No dependencies on other test code
+
+PHASE 3: UPDATE TESTS (10 minutes)
+─────────────────────────────────────────────────────────────────────────────
+[ ] Update Rogue.API.Tests/Integration/LoginIntegrationTests.cs
+    OLD: public LoginIntegrationTests(WebApplicationFactory<Startup> factory)
+    NEW: public LoginIntegrationTests(TestWebApplicationFactory factory)
+
+    OLD: IClassFixture<WebApplicationFactory<Startup>>
+    NEW: IClassFixture<TestWebApplicationFactory>
+
+PHASE 4: VERIFICATION (10 minutes)
+─────────────────────────────────────────────────────────────────────────────
+[ ] Verify file structure
+    - appsettings.Test.json exists
+    - Fixtures/ directory exists
+    - TestWebApplicationFactory.cs created
+    - TestDataBuilder.cs created
+    - LoginIntegrationTests.cs updated
+
+[ ] Verify database
+    - SoloManager_Test database exists
+    - Connection accessible
+    - Authentication works
+
+[ ] Run tests
+    Command: dotnet test --filter "Category=Integration"
+    Expected: 7 tests passed in ~5-10 seconds
+
+PHASE 5: SUCCESS CRITERIA
+─────────────────────────────────────────────────────────────────────────────
+[ ] All Tests Passing
+    - Login_ValidCredentials_ReturnsSuccessAndToken .............. PASS
+    - Login_InvalidPassword_ReturnsUnauthorized ................. PASS
+    - Login_NonExistentEmail_ReturnsError ....................... PASS
+    - Login_EmailWithWhitespace_SucceedsAfterTrimming ........... PASS
+    - Login_MissingEmail_ReturnsBadRequest ...................... PASS
+    - Database_UsersTable_IsAccessible ......................... PASS
+    - Database_UsersTable_HasCorrectTableName .................. PASS
+
+TROUBLESHOOTING
+─────────────────────────────────────────────────────────────────────────────
+Problem: "Cannot connect to database"
+Solution: Verify SoloManager_Test exists
+          Check connection string in appsettings.Test.json
+          Verify credentials: solodevuser / 1careStar
+
+Problem: "JWT Secret not configured"
+Solution: Check appsettings.Test.json has Secret (32+ chars)
+          File must be in Rogue.API/ (not test project)
+          Not empty or commented out
+
+Problem: "404 Not Found" on /api/login
+Solution: Verify controller route exists
+          Check Startup.cs routing configuration
+          Run: dotnet test --verbosity detailed
+
+TIMELINE
+─────────────────────────────────────────────────────────────────────────────
+Create appsettings.Test.json ..................... 5 minutes
+Create database .................................. 5 minutes
+Create TestWebApplicationFactory ................. 10 minutes
+Create TestDataBuilder ........................... 5 minutes
+Update LoginIntegrationTests ..................... 5 minutes
+Verify and run tests ............................. 15 minutes
+                                        TOTAL: ~50 minutes
+
+QUICK COMMANDS
+─────────────────────────────────────────────────────────────────────────────
+# Create test database
+sqlcmd -S 4.151.208.93,1433 -U solodevuser -P 1careStar \
+  -Q "CREATE DATABASE SoloManager_Test"
+
+# Run all integration tests
+dotnet test --filter "Category=Integration"
+
+# Run single test
+dotnet test --filter "Name=Login_ValidCredentials_ReturnsSuccessAndToken"
+
+# Detailed output
+dotnet test --filter "Category=Integration" --verbosity detailed
+
+DOCUMENTATION
+─────────────────────────────────────────────────────────────────────────────
+Main Guide:
+  docs/testing/INTEGRATION_TEST_IMPLEMENTATION_GUIDE.md
+  Complete step-by-step with code (30 minutes)
+
+Quick Start:
+  docs/testing/INTEGRATION_TEST_QUICK_START.md
+  5-minute problem overview
+
+Deep Analysis:
+  docs/testing/INTEGRATION_TEST_ARCHITECTURE_REVIEW.md
+  Comprehensive 15,000 word analysis
+
+NEXT STEPS
+─────────────────────────────────────────────────────────────────────────────
+1. Read: INTEGRATION_TEST_QUICK_START.md (5 min)
+2. Read: INTEGRATION_TEST_IMPLEMENTATION_GUIDE.md (30 min)
+3. Implement: Follow checklist above (30-50 min)
+4. Verify: Run tests and confirm 7/7 passing
+5. Extend: Add security/performance tests
+
+================================================================================
+Status: Ready for Implementation
+Expected Outcome: All 7 tests passing
+Time Required: ~1 hour total
+================================================================================

@@ -26,13 +26,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             _apiHelper = apiHelper;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("VendorDashBoard/GetVendorDashboardData", tokenValue);
+                response = await _apiHelper.GetAsync("VendorDashBoard/GetVendorDashboardData", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorDashboardViewModel vendorDashboardViewModel = JsonConvert.DeserializeObject<VendorDashboardViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

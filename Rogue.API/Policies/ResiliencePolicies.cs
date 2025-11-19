@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Extensions.Http;
+using Serilog;
 using System;
 using System.Net;
 using System.Net.Http;
@@ -19,7 +20,7 @@ namespace Rogue.API.Policies
         /// </summary>
         /// <param name="logger">Logger for retry events</param>
         /// <param name="serviceName">Name of the external service (for logging)</param>
-        public static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy(ILogger logger, string serviceName = "External API")
+        public static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy(Microsoft.Extensions.Logging.ILogger logger, string serviceName = "External API")
         {
             return HttpPolicyExtensions
                 .HandleTransientHttpError() // 408 (Request Timeout), 5xx (Server Errors)
@@ -45,8 +46,8 @@ namespace Rogue.API.Policies
                         // Exponential backoff: 2^1=2s, 2^2=4s, 2^3=8s
                         var exponentialDelay = TimeSpan.FromSeconds(Math.Pow(2, retryAttempt));
 
-                        // Add jitter (0-1000ms) to prevent thundering herd
-                        var jitter = TimeSpan.FromMilliseconds(new Random().Next(0, 1000));
+                        // Add jitter (0-1000ms) to prevent thundering herd (thread-safe Random in .NET 6+)
+                        var jitter = TimeSpan.FromMilliseconds(Random.Shared.Next(0, 1000));
 
                         var totalDelay = exponentialDelay + jitter;
 
@@ -73,7 +74,7 @@ namespace Rogue.API.Policies
         /// </summary>
         /// <param name="logger">Logger for circuit breaker events</param>
         /// <param name="serviceName">Name of the external service (for logging)</param>
-        public static IAsyncPolicy<HttpResponseMessage> GetCircuitBreakerPolicy(ILogger logger, string serviceName = "External API")
+        public static IAsyncPolicy<HttpResponseMessage> GetCircuitBreakerPolicy(Microsoft.Extensions.Logging.ILogger logger, string serviceName = "External API")
         {
             return HttpPolicyExtensions
                 .HandleTransientHttpError()
@@ -109,7 +110,7 @@ namespace Rogue.API.Policies
         /// <param name="logger">Logger for timeout events</param>
         /// <param name="serviceName">Name of the external service (for logging)</param>
         /// <param name="timeoutSeconds">Timeout duration in seconds (default: 30)</param>
-        public static IAsyncPolicy<HttpResponseMessage> GetTimeoutPolicy(ILogger logger, string serviceName = "External API", int timeoutSeconds = 30)
+        public static IAsyncPolicy<HttpResponseMessage> GetTimeoutPolicy(Microsoft.Extensions.Logging.ILogger logger, string serviceName = "External API", int timeoutSeconds = 30)
         {
             return Policy.TimeoutAsync<HttpResponseMessage>(
                 timeout: TimeSpan.FromSeconds(timeoutSeconds),
@@ -128,7 +129,7 @@ namespace Rogue.API.Policies
         /// </summary>
         /// <param name="logger">Logger for fallback events</param>
         /// <param name="serviceName">Name of the external service (for logging)</param>
-        public static IAsyncPolicy<HttpResponseMessage> GetFallbackPolicy(ILogger logger, string serviceName = "External API")
+        public static IAsyncPolicy<HttpResponseMessage> GetFallbackPolicy(Microsoft.Extensions.Logging.ILogger logger, string serviceName = "External API")
         {
             return Policy<HttpResponseMessage>
                 .Handle<Exception>()
@@ -164,7 +165,7 @@ namespace Rogue.API.Policies
         /// </summary>
         /// <param name="logger">Logger for all policy events</param>
         /// <param name="serviceName">Name of the external service (for logging)</param>
-        public static IAsyncPolicy<HttpResponseMessage> GetCombinedPolicy(ILogger logger, string serviceName = "External API")
+        public static IAsyncPolicy<HttpResponseMessage> GetCombinedPolicy(Microsoft.Extensions.Logging.ILogger logger, string serviceName = "External API")
         {
             return Policy.WrapAsync(
                 GetFallbackPolicy(logger, serviceName),      // Outermost: Graceful degradation
@@ -198,6 +199,84 @@ namespace Rogue.API.Policies
                    statusCode == HttpStatusCode.NotFound ||            // 404
                    statusCode == HttpStatusCode.Conflict ||            // 409
                    statusCode == HttpStatusCode.UnprocessableEntity;   // 422
+        }
+
+        /// <summary>
+        /// Combined policy using static Serilog logger to avoid blocking DI resolution during startup.
+        /// Use this method instead of GetCombinedPolicy() when registering HttpClient policies.
+        /// </summary>
+        /// <param name="serviceName">Name of the external service (for logging)</param>
+        public static IAsyncPolicy<HttpResponseMessage> GetCombinedPolicyWithSerilog(string serviceName = "External API")
+        {
+            var retryPolicy = HttpPolicyExtensions
+                .HandleTransientHttpError()
+                .Or<TaskCanceledException>()
+                .Or<HttpRequestException>()
+                .OrResult(response => response.StatusCode == HttpStatusCode.TooManyRequests)
+                .WaitAndRetryAsync(
+                    retryCount: 3,
+                    sleepDurationProvider: (retryAttempt, outcome, context) =>
+                    {
+                        // Handle Retry-After header for 429 responses
+                        if (outcome.Result?.StatusCode == HttpStatusCode.TooManyRequests)
+                        {
+                            var retryAfter = outcome.Result.Headers.RetryAfter;
+                            if (retryAfter?.Delta.HasValue == true)
+                            {
+                                Log.Warning("{Service} - Rate limited. Retrying after {Delay}s (from Retry-After header)",
+                                    serviceName, retryAfter.Delta.Value.TotalSeconds);
+                                return retryAfter.Delta.Value;
+                            }
+                        }
+
+                        var exponentialDelay = TimeSpan.FromSeconds(Math.Pow(2, retryAttempt));
+                        var jitter = TimeSpan.FromMilliseconds(Random.Shared.Next(0, 1000));
+                        return exponentialDelay + jitter;
+                    },
+                    onRetryAsync: (outcome, timespan, retryAttempt, context) =>
+                    {
+                        var statusCode = outcome.Result?.StatusCode.ToString() ?? "N/A";
+                        var reasonPhrase = outcome.Result?.ReasonPhrase ?? outcome.Exception?.Message ?? "Unknown";
+
+                        Log.Warning("{Service} - Retry {RetryAttempt}/3 triggered. Status: {StatusCode}, Reason: {Reason}, Delay: {Delay}ms",
+                            serviceName, retryAttempt, statusCode, reasonPhrase, timespan.TotalMilliseconds);
+
+                        return Task.CompletedTask;
+                    });
+
+            var circuitBreakerPolicy = HttpPolicyExtensions
+                .HandleTransientHttpError()
+                .Or<TaskCanceledException>()
+                .Or<HttpRequestException>()
+                .CircuitBreakerAsync(
+                    handledEventsAllowedBeforeBreaking: 5,
+                    durationOfBreak: TimeSpan.FromSeconds(60),
+                    onBreak: (outcome, duration, context) =>
+                    {
+                        var statusCode = outcome.Result?.StatusCode.ToString() ?? "N/A";
+                        var reasonPhrase = outcome.Result?.ReasonPhrase ?? outcome.Exception?.Message ?? "Unknown";
+
+                        Log.Error("{Service} - Circuit breaker OPENED for {Duration}s. Status: {StatusCode}, Reason: {Reason}",
+                            serviceName, duration.TotalSeconds, statusCode, reasonPhrase);
+                    },
+                    onReset: context =>
+                    {
+                        Log.Information("{Service} - Circuit breaker RESET (service recovered)", serviceName);
+                    },
+                    onHalfOpen: () =>
+                    {
+                        Log.Information("{Service} - Circuit breaker HALF-OPEN (testing if service recovered)", serviceName);
+                    });
+
+            var timeoutPolicy = Policy.TimeoutAsync<HttpResponseMessage>(
+                timeout: TimeSpan.FromSeconds(30),
+                onTimeoutAsync: (context, timespan, task) =>
+                {
+                    Log.Warning("{Service} - Request TIMEOUT after {Timeout}s", serviceName, timespan.TotalSeconds);
+                    return Task.CompletedTask;
+                });
+
+            return Policy.WrapAsync(retryPolicy, circuitBreakerPolicy, timeoutPolicy);
         }
     }
 }

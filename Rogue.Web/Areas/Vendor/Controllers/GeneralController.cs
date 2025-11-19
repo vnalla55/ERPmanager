@@ -29,14 +29,14 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             _claimsHelper = claimsHelper;
             _apiHelper = apiHelper;
         }
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 var Id = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/Edit?Id=" + Id + "&IsShowVendorPortal=" + true, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/Edit?Id=" + Id + "&IsShowVendorPortal=" + true, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorMasterViewModel vendorMasterViewModel = JsonConvert.DeserializeObject<VendorMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -55,14 +55,14 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult AddVendorItem()
+        public async Task<IActionResult> AddVendorItem()
         {
             ApiResponseModel response = new ApiResponseModel();
             VendorItemDetailsViewModel model = new VendorItemDetailsViewModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/AddVendorItem", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/AddVendorItem", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorItemDetailsViewModel vendorItemDetailsViewModel = JsonConvert.DeserializeObject<VendorItemDetailsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -275,13 +275,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult GetItemDetails(Guid itemCodeID)
+        public async Task<IActionResult> GetItemDetails(Guid itemCodeID)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorItemDetail?itemCodeID=" + itemCodeID, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorItemDetail?itemCodeID=" + itemCodeID, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ManageVendorItemAndPriceCostInfo manageVendorItemAndPriceCostInfo = JsonConvert.DeserializeObject<ManageVendorItemAndPriceCostInfo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -307,13 +307,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             return PartialView("_PriceRates", model);
         }
 
-        public IActionResult GetVendorUnitList(long vendorId, Guid itemCodeId, string itemName)
+        public async Task<IActionResult> GetVendorUnitList(long vendorId, Guid itemCodeId, string itemName)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemCode/GetVendorUnitList?vendorId=" + vendorId + "&itemCodeId=" + itemCodeId, tokenValue);
+                response = await _apiHelper.GetAsync("ItemCode/GetVendorUnitList?vendorId=" + vendorId + "&itemCodeId=" + itemCodeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<VendorItemDetailListViewModel> vendorItemDetailListViewModels = JsonConvert.DeserializeObject<List<VendorItemDetailListViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -333,13 +333,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
 
         }
 
-        public IActionResult GetVendorItemTaxesList(long vendorId, Guid itemCodeId, string itemName)
+        public async Task<IActionResult> GetVendorItemTaxesList(long vendorId, Guid itemCodeId, string itemName)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemCode/GetVendorItemTaxesList?vendorId=" + vendorId + "&itemCodeId=" + itemCodeId, tokenValue);
+                response = await _apiHelper.GetAsync("ItemCode/GetVendorItemTaxesList?vendorId=" + vendorId + "&itemCodeId=" + itemCodeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<VendorItemTaxDetailListViewModel> vendorItemDetailListViewModels = JsonConvert.DeserializeObject<List<VendorItemTaxDetailListViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -366,13 +366,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             return br.ReadBytes((Int32)sr.Length);
         }
 
-        public IActionResult ExportVendorContacts(long Id)
+        public async Task<IActionResult> ExportVendorContacts(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/ExportVendorContacts?Id=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/ExportVendorContacts?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<VendorContactsExportViewModel> vendorMasterViewModel = JsonConvert.DeserializeObject<List<VendorContactsExportViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

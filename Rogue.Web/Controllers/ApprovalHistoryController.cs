@@ -28,10 +28,10 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ApprovalHistoryList", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ApprovalHistoryList", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -55,7 +55,7 @@ namespace Rogue.Web.Controllers
         /// <br>If an exception occurs, it will log the error and return the response.
         /// </returns>
         [HttpPost]
-        public IActionResult GetApprovalHistoryList([DataSourceRequest] DataSourceRequest History, string SearchText)
+        public async Task<IActionResult> GetApprovalHistoryList([DataSourceRequest] DataSourceRequest History, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -69,7 +69,7 @@ namespace Rogue.Web.Controllers
                 string HistoryBody = JsonConvert.SerializeObject(searchHistory, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ApprovalsHistorys/GetApprovalsHistorysList", HistoryBody, tokenValue);
+                response = await _apiHelper.PostAsync("ApprovalsHistorys/GetApprovalsHistorysList", HistoryBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ApprovalsHistoryListViewModelData objDataResponse = JsonConvert.DeserializeObject<ApprovalsHistoryListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -100,13 +100,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method returns a JSON response with status code 500 (Internal Server Error) and logs the error details.
         /// </returns>
         [HttpGet]
-        public IActionResult ApprovalTypeFilter()
+        public async Task<IActionResult> ApprovalTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ApprovalsHistorys/ApprovalTypeFilter", tokenValue);
+                response = await _apiHelper.GetAsync("ApprovalsHistorys/ApprovalTypeFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

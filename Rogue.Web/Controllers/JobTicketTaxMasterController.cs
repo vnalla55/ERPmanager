@@ -42,10 +42,10 @@ namespace Rogue.Web.Controllers
         /// The column list is assigned to the ViewBag for use in the view. If the data retrieval fails or no data is available, the ViewBag.CloumnList is set to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=JobTicketTaxMaster", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=JobTicketTaxMaster", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -74,7 +74,7 @@ namespace Rogue.Web.Controllers
         /// The response from the API is returned as a JSON result.
         /// In case of an exception, an error is logged and the response contains details of the failure.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -92,7 +92,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -122,13 +122,13 @@ namespace Rogue.Web.Controllers
         /// ("JobTicketTaxMaster"). The API returns the current dynamic column configurations for the specified grid.
         /// The response is returned as a JSON result. In case of an exception, an error is logged, and the response will contain details of the failure.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=JobTicketTaxMaster", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=JobTicketTaxMaster", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -161,7 +161,7 @@ namespace Rogue.Web.Controllers
         /// an error is logged, and the response will include the error details.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllJobTicketTax([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllJobTicketTax([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -175,7 +175,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("JobTicketTaxMaster/GetAllJobTicketTax", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("JobTicketTaxMaster/GetAllJobTicketTax", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketTaxMasterViewModelData objDataResponse = JsonConvert.DeserializeObject<JobTicketTaxMasterViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -213,13 +213,13 @@ namespace Rogue.Web.Controllers
         /// or exceptions, it logs the error and returns the partial view with an empty model.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddJobTicketTax()
+        public async Task<IActionResult> AddJobTicketTax()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/Add", tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketTaxMasterViewModel jobTicketTaxMasterViewModel = JsonConvert.DeserializeObject<JobTicketTaxMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -254,7 +254,7 @@ namespace Rogue.Web.Controllers
         /// the API endpoint "JobTicketTaxMaster/Save" to either save a new record or update an existing one. It uses the token obtained from
         /// the claims of the currently authenticated user for authentication. The method handles the API response and logs any exceptions that occur.
         /// </remarks>
-        public IActionResult SaveOrUpdate(JobTicketTaxMasterViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(JobTicketTaxMasterViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -262,7 +262,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("JobTicketTaxMaster/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("JobTicketTaxMaster/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -299,13 +299,13 @@ namespace Rogue.Web.Controllers
         /// to the partial view for editing. In case of an exception, the error is logged and a response with an error message is returned.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string jobTicketTaxId)
+        public async Task<IActionResult> Edit(string jobTicketTaxId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/Edit?jobTicketTaxId=" + jobTicketTaxId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/Edit?jobTicketTaxId=" + jobTicketTaxId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketTaxMasterViewModel jobTicketTaxMasterViewModel = JsonConvert.DeserializeObject<JobTicketTaxMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -340,13 +340,13 @@ namespace Rogue.Web.Controllers
         /// with an error message is returned.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("JobTicketTaxMaster/Delete?jobTicketTaxId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("JobTicketTaxMaster/Delete?jobTicketTaxId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -382,13 +382,13 @@ namespace Rogue.Web.Controllers
         /// If the API call is successful, the list of counties is deserialized from the response data and returned as JSON. If there is an
         /// exception, the error is logged and a response with an error message is returned.
         /// </remarks>
-        public IActionResult FillCountyDdl(Guid stateAgenecyId)
+        public async Task<IActionResult> FillCountyDdl(Guid stateAgenecyId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/FillCounty?stateAgenecyId=" + stateAgenecyId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/FillCounty?stateAgenecyId=" + stateAgenecyId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -423,13 +423,13 @@ namespace Rogue.Web.Controllers
         /// If the API call is successful, the list of cities is deserialized from the response data and returned as JSON. If there is an
         /// exception, the error is logged and a response with an error message is returned.
         /// </remarks>
-        public IActionResult FillCityDdl(long countyId)
+        public async Task<IActionResult> FillCityDdl(long countyId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/FillCity?countyId=" + countyId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/FillCity?countyId=" + countyId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -463,13 +463,13 @@ namespace Rogue.Web.Controllers
         /// If the API call is successful, the list of state agencies is deserialized from the response data and returned as JSON. If there is an
         /// exception, the error is logged and a response with an error message is returned.
         /// </remarks>
-        public IActionResult JobTicketStateAgencyNameFilter()
+        public async Task<IActionResult> JobTicketStateAgencyNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/JobTicketStateAgencyNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/JobTicketStateAgencyNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -504,13 +504,13 @@ namespace Rogue.Web.Controllers
         /// If the API call is successful, the list of counties is deserialized from the response data and returned as JSON. If there is an
         /// exception, the error is logged and a response with an error message is returned.
         /// </remarks>
-        public IActionResult JobTicketTaxMasterCountyNameFilter()
+        public async Task<IActionResult> JobTicketTaxMasterCountyNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/JobTicketTaxMasterCountyNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/JobTicketTaxMasterCountyNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -545,13 +545,13 @@ namespace Rogue.Web.Controllers
         /// If the API call is successful, the list of cities is deserialized from the response data and returned as JSON. If there is an
         /// exception, the error is logged and a response with an error message is returned.
         /// </remarks>
-        public IActionResult JobTicketTaxMasterCityNameFilter()
+        public async Task<IActionResult> JobTicketTaxMasterCityNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/JobTicketTaxMasterCityNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/JobTicketTaxMasterCityNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

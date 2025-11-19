@@ -37,14 +37,14 @@ namespace Rogue.Web.Areas.Vendor.Controllers
         }
 
         [HttpPost]
-        public IActionResult ChangePassword(ChangePasswordViewModel request)
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("VendorProfile/ChangePassword", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("VendorProfile/ChangePassword", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);

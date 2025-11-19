@@ -36,7 +36,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetAllPaymentInfo([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPaymentInfo([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -50,7 +50,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("VendorPurchaseOrder/GetPaymentInfos", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("VendorPurchaseOrder/GetPaymentInfos", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PurchaseOrderPaymentInfoData objDataResponse = JsonConvert.DeserializeObject<PurchaseOrderPaymentInfoData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

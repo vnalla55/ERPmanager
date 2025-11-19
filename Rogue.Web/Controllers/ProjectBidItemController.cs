@@ -45,10 +45,10 @@ namespace Rogue.Web.Controllers
         /// in the view. If the request fails or no data is returned, <c>ViewBag.CloumnList</c> is set to null. The view is then returned.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index(string isListlocation = "No")
+        public async Task<IActionResult> Index(string isListlocation = "No")
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ProjectBidItem", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ProjectBidItem", tokenValue);
             TempData["IsListLocation"] = isListlocation;
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
@@ -77,7 +77,7 @@ namespace Rogue.Web.Controllers
         /// If the request is successful and the response code is OK, it returns the response as JSON.
         /// If an exception occurs during the process, it logs the error and returns the response with an internal server error code.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -95,7 +95,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -126,13 +126,13 @@ namespace Rogue.Web.Controllers
         /// it returns the response data as a JSON result. If an error occurs during the process, an internal server error response is returned,
         /// and the exception is logged.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ProjectBidItem", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ProjectBidItem", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -166,7 +166,7 @@ namespace Rogue.Web.Controllers
         /// and the exception is logged.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllProjectBidItem([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllProjectBidItem([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -180,7 +180,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("BidItem/GetAllBidItem", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BidItem/GetAllBidItem", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BidItemViewModelData objDataResponse = JsonConvert.DeserializeObject<BidItemViewModelData>(response.Data.ToString());
@@ -217,13 +217,13 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during the process, it logs the error and returns a view with a new <see cref="ItemClassViewModel"/>.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddProjectBidItem(string isListlocation = "No")
+        public async Task<IActionResult> AddProjectBidItem(string isListlocation = "No")
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BidItem/Add", tokenValue);
+                response = await _apiHelper.GetAsync("BidItem/Add", tokenValue);
                 TempData["IsListLocation"] = isListlocation;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -258,7 +258,7 @@ namespace Rogue.Web.Controllers
         /// It uses the token retrieved from the user's claims to authenticate the request. If the request is successful and the response is valid,
         /// it returns the response as JSON. If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code.
         /// </remarks>
-        public IActionResult SaveOrUpdate(BidItemViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(BidItemViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -266,7 +266,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("BidItem/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BidItem/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -302,13 +302,13 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string bidItemId, bool IsViewOnly = false,string isListlocation = "No")
+        public async Task<IActionResult> Edit(string bidItemId, bool IsViewOnly = false,string isListlocation = "No")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BidItem/Edit?bidItemId=" + bidItemId, tokenValue);
+                response = await _apiHelper.GetAsync("BidItem/Edit?bidItemId=" + bidItemId, tokenValue);
                 TempData["IsListLocation"] = isListlocation;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -347,13 +347,13 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(string bidItemId)
+        public async Task<IActionResult> DetailView(string bidItemId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BidItem/Edit?bidItemId=" + bidItemId, tokenValue);
+                response = await _apiHelper.GetAsync("BidItem/Edit?bidItemId=" + bidItemId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BidItemViewModel bidItemViewModel = JsonConvert.DeserializeObject<BidItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -386,13 +386,13 @@ namespace Rogue.Web.Controllers
         /// it returns the response as JSON. If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("BidItem/Delete?bidItemId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("BidItem/Delete?bidItemId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -424,14 +424,14 @@ namespace Rogue.Web.Controllers
         /// it deserializes the data into a list of <see cref="SelectListItem"/> objects and returns it as JSON. If an error occurs during the process,
         /// it logs the error and returns a JSON response with an internal server error code.
         /// </remarks>
-        public IActionResult ProjectBidItemNumberFilter()
+        public async Task<IActionResult> ProjectBidItemNumberFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ProjectBidItemNumberFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ProjectBidItemNumberFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -464,14 +464,14 @@ namespace Rogue.Web.Controllers
         /// it deserializes the data into a list of <see cref="SelectListItem"/> objects and returns it as JSON. If an error occurs during the process,
         /// it logs the error and returns a JSON response with an internal server error code.
         /// </remarks>
-        public IActionResult ProjectBidItemNameFilter()
+        public async Task<IActionResult> ProjectBidItemNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ProjectBidItemNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ProjectBidItemNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -504,14 +504,14 @@ namespace Rogue.Web.Controllers
         /// it deserializes the data into a list of <see cref="SelectListItem"/> objects and returns it as JSON. If an error occurs during the process,
         /// it logs the error and returns a JSON response with an internal server error code.
         /// </remarks>
-        public IActionResult ProjectBidClassFilter()
+        public async Task<IActionResult> ProjectBidClassFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ProjectBidClassFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ProjectBidClassFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -544,13 +544,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs, it returns a JSON response with an error code and message.
         /// </returns>
         [HttpGet]
-        public IActionResult ApproveByFilter()
+        public async Task<IActionResult> ApproveByFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BidItem/GetApproveBy", tokenValue);
+                response = await _apiHelper.GetAsync("BidItem/GetApproveBy", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -586,7 +586,7 @@ namespace Rogue.Web.Controllers
             List<EnumModel> enumJobPayType = ((ApprovedStatusEnum[])Enum.GetValues(typeof(ApprovedStatusEnum))).Select(c => new EnumModel() { Value = (int)c, Name = c.ToString() }).Where(c => c.Value != (int)ApprovedStatusEnum.Draft).ToList();
             return Json(enumJobPayType);
         }
-        public IActionResult ChangeApprovedStatus(List<Guid> ids, int approvedStatus, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(List<Guid> ids, int approvedStatus, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -600,7 +600,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("BidItem/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BidItem/ChangeApprovedStatus", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -661,7 +661,7 @@ namespace Rogue.Web.Controllers
 
         public byte[] FileContents { get; set; }
 
-        public ActionResult ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -677,7 +677,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("BidItem/GetAllBidItem", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("BidItem/GetAllBidItem", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 BidItemViewModelData objDataResponse = JsonConvert.DeserializeObject<BidItemViewModelData>(response.Data.ToString());

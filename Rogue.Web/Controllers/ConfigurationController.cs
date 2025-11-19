@@ -58,13 +58,13 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [ValidateUserPermission("View")]
-        public IActionResult SeriesSetting()
+        public async Task<IActionResult> SeriesSetting()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("SeriesNo/GetSeriesNo", tokenValue);
+                response = await _apiHelper.GetAsync("SeriesNo/GetSeriesNo", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     SeriesNoViewModel seriesNoViewModel = JsonConvert.DeserializeObject<SeriesNoViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -99,7 +99,7 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [ValidateUserPermission("Add")]
-        public IActionResult SaveOrUpdate(SeriesNoViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(SeriesNoViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -107,7 +107,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("SeriesNo/UpdateSeriesNo", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("SeriesNo/UpdateSeriesNo", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -143,13 +143,13 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs any exception that occurs during the API call.</exception>
         [ValidateUserPermission("View")]
-        public IActionResult POProfitMarginSetting()
+        public async Task<IActionResult> POProfitMarginSetting()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("POProfitMargin/GetPOProfitMarginSetting", tokenValue);
+                response = await _apiHelper.GetAsync("POProfitMargin/GetPOProfitMarginSetting", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     POProfitMarginViewModel seriesNoViewModel = JsonConvert.DeserializeObject<POProfitMarginViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -184,7 +184,7 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [ValidateUserPermission("Update")]
-        public IActionResult SaveOrUpdatePOProfitMargin(POProfitMarginViewModel request)
+        public async Task<IActionResult> SaveOrUpdatePOProfitMargin(POProfitMarginViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -192,7 +192,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("POProfitMargin/UpdatePOProfitMargin", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("POProfitMargin/UpdatePOProfitMargin", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

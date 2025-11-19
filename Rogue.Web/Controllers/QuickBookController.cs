@@ -26,11 +26,11 @@ namespace Rogue.Web.Controllers
             _claimsHelper = claimsHelper;
             _apiHelper = apiHelper;
         }
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             if (TempData["Message"] != null)
                 ViewBag.Message = (string)TempData["Message"];
-            var response = _apiHelper.GetAsync("QuickBook/GetSyncSetting");
+            var response = await _apiHelper.GetAsync("QuickBook/GetSyncSetting");
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 QuickBookSoloToQBEnableViewModel quickBookSoloToQBEnable = JsonConvert.DeserializeObject<QuickBookSoloToQBEnableViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -53,14 +53,14 @@ namespace Rogue.Web.Controllers
         /// A JSON response indicating the success or failure of the save or update operation. 
         /// The response contains the status code and any relevant data or error messages.
         /// </returns>
-        public IActionResult SaveOrUpdate(QuickBookSoloToQBEnableViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(QuickBookSoloToQBEnableViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("QuickBook/SaveSetting", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("QuickBook/SaveSetting", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -79,11 +79,11 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult ConnectQB()
+        public async Task<IActionResult> ConnectQB()
         {
             ApiResponseModel response = new ApiResponseModel();
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            response = _apiHelper.GetAsync("QuickBook/authorize");
+            response = await _apiHelper.GetAsync("QuickBook/authorize");
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 return Json(response);
@@ -91,25 +91,25 @@ namespace Rogue.Web.Controllers
             return RedirectToAction("Index");
         }
 
-        public IActionResult CallBack()
+        public async Task<IActionResult> CallBack()
         {
             string query = Request.QueryString.Value ?? "";
             var parsed = QueryHelpers.ParseQuery(query);
             if (parsed.TryGetValue("code", out var codeVals) && parsed.TryGetValue("realmId", out var realmVals))
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync($"QuickBook/callback?request={realmVals}&code={codeVals}");
+                var response = await _apiHelper.GetAsync($"QuickBook/callback?request={realmVals}&code={codeVals}");
                 TempData["Message"] = response.Message;
             }
             return RedirectToAction("Index");
         }
 
-        public IActionResult SyncQuickBookInvoiceWithUs()
+        public async Task<IActionResult> SyncQuickBookInvoiceWithUs()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookInvoiceWithUs");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookInvoiceWithUs");
                 return Json(response);
             }
             catch (Exception ex)
@@ -119,12 +119,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult UpdatePaymentwithInvoice()
+        public async Task<IActionResult> UpdatePaymentwithInvoice()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/UpdatePaymentwithInvoice");
+                var response = await _apiHelper.GetAsync("QuickBook/UpdatePaymentwithInvoice");
                 return Json(response);
             }
             catch (Exception ex)
@@ -134,12 +134,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookInvoiceWithUsAll()
+        public async Task<IActionResult> SyncQuickBookInvoiceWithUsAll()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookInvoiceWithUsAll");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookInvoiceWithUsAll");
                 return Json(response);
             }
             catch (Exception ex)
@@ -149,12 +149,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult UpdateSyncQuickBookInvoiceWithUs()
+        public async Task<IActionResult> UpdateSyncQuickBookInvoiceWithUs()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/UpdateSyncQuickBookInvoiceWithUs");
+                var response = await _apiHelper.GetAsync("QuickBook/UpdateSyncQuickBookInvoiceWithUs");
                 return Json(response);
             }
             catch (Exception ex)
@@ -164,12 +164,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickInvoiceAttachmentsWithUs()
+        public async Task<IActionResult> SyncQuickInvoiceAttachmentsWithUs()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickInvoiceAttachmentsWithUs");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickInvoiceAttachmentsWithUs");
                 return Json(response);
             }
             catch (Exception ex)
@@ -179,12 +179,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookProduct()
+        public async Task<IActionResult> SyncQuickBookProduct()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookProduct");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookProduct");
                 return Json(response);
             }
             catch (Exception ex)
@@ -194,12 +194,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookAccount()
+        public async Task<IActionResult> SyncQuickBookAccount()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookAccount");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookAccount");
                 return Json(response);
             }
             catch (Exception ex)
@@ -209,12 +209,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookCustomer()
+        public async Task<IActionResult> SyncQuickBookCustomer()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookCustomer", tokenValue);
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookCustomer", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -224,12 +224,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult UpdateSyncQuickBookCustomer()
+        public async Task<IActionResult> UpdateSyncQuickBookCustomer()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/UpdateSyncQuickBookCustomer", tokenValue);
+                var response = await _apiHelper.GetAsync("QuickBook/UpdateSyncQuickBookCustomer", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -239,12 +239,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookPayment()
+        public async Task<IActionResult> SyncQuickBookPayment()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookPayment");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookPayment");
                 return Json(response);
             }
             catch (Exception ex)
@@ -254,12 +254,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookExpense()
+        public async Task<IActionResult> SyncQuickBookExpense()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookExpense");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookExpense");
                 return Json(response);
             }
             catch (Exception ex)
@@ -269,12 +269,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickExpenseBill()
+        public async Task<IActionResult> SyncQuickExpenseBill()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickExpenseBill");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickExpenseBill");
                 return Json(response);
             }
             catch (Exception ex)
@@ -284,12 +284,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookExpenseBillPayment()
+        public async Task<IActionResult> SyncQuickBookExpenseBillPayment()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookExpenseBillPayment");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookExpenseBillPayment");
                 return Json(response);
             }
             catch (Exception ex)
@@ -299,12 +299,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookVendorUs()
+        public async Task<IActionResult> SyncQuickBookVendorUs()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookVendorUs");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookVendorUs");
                 return Json(response);
             }
             catch (Exception ex)
@@ -314,12 +314,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookUserUs()
+        public async Task<IActionResult> SyncQuickBookUserUs()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookUserUs");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookUserUs");
                 return Json(response);
             }
             catch (Exception ex)
@@ -329,12 +329,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncQuickBookExpenseAttachmentUs()
+        public async Task<IActionResult> SyncQuickBookExpenseAttachmentUs()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("QuickBook/SyncQuickBookExpenseAttachmentUs");
+                var response = await _apiHelper.GetAsync("QuickBook/SyncQuickBookExpenseAttachmentUs");
                 return Json(response);
             }
             catch (Exception ex)

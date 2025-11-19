@@ -95,6 +95,16 @@ namespace Rogue.API.Repository
         ApiResponseModel Login(SignInViewModel model);
 
         /// <summary>
+        /// Authenticates a user asynchronously by validating the provided credentials against the database.
+        /// </summary>
+        /// <param name="model"> <see cref="SignInViewModel"/>The SignIn model.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        Task<ApiResponseModel> LoginAsync(SignInViewModel model, CancellationToken ct = default);
+
+        /// <summary>
         /// Check user emailId or username duplicate exist or not in database
         /// </summary>
         /// <param name="emailId">The emailId identifier.</param>
@@ -2354,29 +2364,280 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        public ApiResponseModel Login(SignInViewModel request)
+        /// <summary>
+        /// Authenticates a user asynchronously (async implementation).
+        /// Uses tracked entity pattern for optimal EF Core performance.
+        /// </summary>
+        public async Task<ApiResponseModel> LoginAsync(SignInViewModel request, CancellationToken ct = default)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 SaveDoc doc = new SaveDoc();
                 string encryptedPassword = CommonMethods.Encrypt(request.Password);
+
+                // CRITICAL DEBUG: Output password hash comparison to console
+                Console.WriteLine($"[PASSWORD DEBUG] Input: '{request.Password}'");
+                Console.WriteLine($"[PASSWORD DEBUG] Encrypted (generated): '{encryptedPassword}'");
+                Console.WriteLine($"[PASSWORD DEBUG] Expected (database): 'VGVzdDEyM215U2VjcmV0a2V5QDEyMw=='");
+                Console.WriteLine($"[PASSWORD DEBUG] Match: {encryptedPassword == "VGVzdDEyM215U2VjcmV0a2V5QDEyMw=="}");
+
+                // FIX 2 (HIGH): Add diagnostic logging for login attempts
+                _logger.LogInformation("LoginAsync attempt for email: {Email}, encrypted password length: {PasswordLength}",
+                    request.EmailId, encryptedPassword?.Length ?? 0);
+
                 if (request == null || string.IsNullOrEmpty(encryptedPassword))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;
-
+                    _logger.LogWarning("LoginAsync failed: Invalid input values (null request or empty password)");
                     return response;
                 }
                 if (string.IsNullOrEmpty(request.EmailId))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = "Please provide EmailId Or UserName.";
-
+                    _logger.LogWarning("LoginAsync failed: No email provided");
                     return response;
                 }
+
+                // FIX 3 (MEDIUM): Add email trimming to prevent whitespace issues
+                var normalizedEmail = request.EmailId.Trim().ToLower();
+
+                // CRITICAL DEBUG: Test each WHERE clause condition separately
+                Console.WriteLine($"[WHERE DEBUG] Normalized email: '{normalizedEmail}'");
+                Console.WriteLine($"[WHERE DEBUG] Encrypted password: '{encryptedPassword}'");
+
+                // Step 1: Find user by email ONLY
+                // SQL Server collation SQL_Latin1_General_CP1_CI_AS is case-insensitive
+                // So direct comparison works without ToLower()
+                User userByEmail = null;
+                try
+                {
+                    Console.WriteLine($"[WHERE DEBUG] Attempting query...");
+                    userByEmail = await db.Users
+                        .Where(u => u.EmailId.Trim() == request.EmailId.Trim())
+                        .FirstOrDefaultAsync(ct);
+                    Console.WriteLine($"[WHERE DEBUG] Step 1 - User by email: {(userByEmail != null ? "FOUND" : "NOT FOUND")}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[WHERE DEBUG] EXCEPTION: {ex.Message}");
+                    Console.WriteLine($"[WHERE DEBUG] Stack trace: {ex.StackTrace}");
+                }
+
+                if (userByEmail != null)
+                {
+                    Console.WriteLine($"[WHERE DEBUG] User IsEnable: {userByEmail.IsEnable}");
+                    Console.WriteLine($"[WHERE DEBUG] User Status: {userByEmail.Status} (Active={( int)StatusEnum.Active})");
+                    Console.WriteLine($"[WHERE DEBUG] User Password (DB): '{userByEmail.Password}'");
+                    Console.WriteLine($"[WHERE DEBUG] Password match: {userByEmail.Password == encryptedPassword}");
+                }
+
+                // FIX 1 (CRITICAL): SQL Server collation SQL_Latin1_General_CP1_CI_AS is case-insensitive
+                // Direct comparison works without ToLower() since collation handles case-insensitivity
+                // This avoids EF Core 6.x translation issues with nested LOWER(LTRIM(RTRIM()))
+                User user = await db.Users
+                    .Where(u => u.EmailId.Trim() == request.EmailId.Trim()
+                             && u.Password == encryptedPassword
+                             && u.IsEnable
+                             && u.Status == (int)StatusEnum.Active)
+                    .FirstOrDefaultAsync(ct);
+
+                // FIX 2 (HIGH): Log when user is found or not found
+                if (user == null)
+                {
+                    _logger.LogWarning("LoginAsync failed: User not found for email: {Email}", normalizedEmail);
+                }
+                else
+                {
+                    _logger.LogInformation("LoginAsync successful: User found for email: {Email}, UserID: {UserId}", normalizedEmail, user.ID);
+                }
+
+                if (user != null)
+                {
+                    #region Here Update last login time rem.
+                    UserLoginHistory userLoginHistory = new UserLoginHistory
+                    {
+                        Id = Guid.NewGuid(),
+                        Timestamp = DateTime.Now,
+                        Email = user.EmailId,
+                        IsAuthenticationSuceessful = true,
+                        IPAddress = request.IPAddress
+                    };
+                    db.UserLoginHistory.Add(userLoginHistory);
+
+                    // Update LastLoginTime on tracked entity
+                    user.LastLoginTime = DateTime.Now;
+                    await db.SaveChangesAsync(ct);
+
+                    #endregion
+
+                    user.ProfilePhoto = user.ProfilePhoto == null ? "/images/no-image.png" : _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(user.ProfilePhoto, ImageTypeEnum.UserProfilePhoto);
+
+                    ////string companylogourl = db.Company.FirstOrDefault()?.LogoImageUrl;
+                    ////string companyFullUrl = companylogourl == null ? "/images/NoImage103x52.png" : _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(companylogourl, ImageTypeEnum.CompanyProfileLogo);
+                    string appconfiglogourl = (await db.ApplicationConfiguration.FirstOrDefaultAsync(ct))?.LogoUrl;
+                    string appconfigFullUrl = appconfiglogourl == null ? "/images/NoImage103x52.png" : $"{_configuration.GetSection("BaseAPIURL").Value}{doc.GetImageURL(appconfiglogourl, ImageTypeEnum.ApplicationconfigurationLogo)}";
+
+                    var apthemecolor = await db.ApplicationConfiguration.FirstOrDefaultAsync(ct);
+
+                    _logger.LogInformation("[DEBUGGER:] ApplicationConfiguration loaded: {IsNull}", apthemecolor == null ? "NULL" : "NOT NULL");
+
+                    if (apthemecolor == null)
+                    {
+                        _logger.LogError("[DEBUGGER:] CRITICAL - ApplicationConfiguration table is empty. Cannot complete login.");
+                        response.Code = (int)HttpStatusCode.InternalServerError;
+                        response.Message = "System configuration missing. Please contact your administrator.";
+                        return response;
+                    }
+
+                    AppConfigThemeColorModel actcm = new AppConfigThemeColorModel();
+
+                    actcm.HeaderColor = apthemecolor.HeaderColor;
+                    actcm.HeaderIconColor = apthemecolor.HeaderIconColor;
+                    actcm.MenuLinkColor = apthemecolor.MenuLinkColor;
+                    actcm.MenuButtonColor = apthemecolor.MenuLinkColor;
+                    actcm.MenuFontColor = apthemecolor.MenuFontColor;
+                    actcm.ButtonFontColor = apthemecolor.ButtonFontColor;
+                    actcm.NavigationLink = apthemecolor.NavigationLink;
+                    actcm.ActionIconGrid = apthemecolor.ActionIconGrid;
+                    actcm.MenuButtonColor = apthemecolor.MenuButtonColor;
+                    actcm.PrimaryButtonColor = apthemecolor.PrimaryButtonColor;
+                    actcm.PrimaryButtonHover = apthemecolor.PrimaryButtonHover;
+                    actcm.SideMenuBackgroundColor = apthemecolor.SideMenuBackgroundColor;
+
+                    UserModel userModel = new UserModel
+                    {
+                        ID = user.ID,
+                        FirstName = user.FirstName,
+                        LastName = user.LastName,
+                        EmailId = user.EmailId.ToLower(),
+                        ProfilePhoto = user.ProfilePhoto,
+                        LastLoginTime = user.LastLoginTime,
+                        userRoles = await (from ua in db.UserRoleMapping
+                                     join r in db.Role on ua.RoleId equals r.RoleId
+                                     where r.Status == (int)StatusEnum.Active
+                                     where ua.UserId == user.ID
+                                     select r.RoleName).ToListAsync(ct),
+                        AppConfigLogo = appconfigFullUrl,
+                        AppConfigThemeColor = actcm
+                    };
+
+                    #region Menu RolePermissions Assigning
+
+                    var userRoleMapping = await (from urm in db.UserRoleMapping
+                                           join r in db.Role on urm.RoleId equals r.RoleId
+                                           where r.Status == (int)StatusEnum.Active
+                                           where urm.UserId == user.ID
+                                           select new UserRoleMapingRoleIds
+                                           {
+                                               RoleId = urm.RoleId
+                                           }).ToListAsync(ct);
+                    if (userRoleMapping != null && userRoleMapping.Count > 0)
+                    {
+                        var roleIds = userRoleMapping.Select(p => p.RoleId).ToList();
+                        List<MenuItemPermissions> rolePermissions = await (from rpm in db.RolePermission
+                                                                     join mi in db.MenuItem on rpm.MenuItemId equals mi.MenuItemId
+                                                                     join mia in db.MenuItemAction on rpm.MenuItemActionId equals mia.MenuItemActionId
+                                                                     join a in db.MenuItem on mi.ParentID equals a.MenuItemId into aa
+                                                                     from pmi in aa.DefaultIfEmpty()
+                                                                     where roleIds.Contains(rpm.RoleId)
+                                                                     select new MenuItemPermissions
+                                                                     {
+                                                                         RoleId = rpm.RoleId,
+                                                                         MenuItemActionName = mia.ActionName,
+                                                                         MenuItemName = mi.MenuItemName,
+                                                                         MenuItemView = mi.MenuItemView,
+                                                                         MenuItemID = rpm.MenuItemId,
+                                                                         MenuItemController = mi.MenuItemController,
+                                                                         MenuItemActionId = rpm.MenuItemActionId,
+                                                                         IsAccess = rpm.IsAccess,
+                                                                         SortOrder = mi.SortOrder,
+                                                                         ParentID = mi.ParentID,
+                                                                         ParentMenuName = pmi.MenuItemName
+                                                                     }).ToListAsync(ct);
+                        if (rolePermissions != null && rolePermissions.Count > 0)
+                        {
+                            userModel.MenuPermissions = rolePermissions;
+                        }
+                    }
+
+                    #endregion
+
+                    response.Message = "Login Successfully";
+                    response.Data = userModel;
+                }
+                else
+                {
+                    UserLoginHistory userLoginHistory = new UserLoginHistory
+                    {
+                        Id = Guid.NewGuid(),
+                        Timestamp = DateTime.Now,
+                        Email = request.EmailId,
+                        IsAuthenticationSuceessful = false,
+                        IPAddress = request.IPAddress
+                    };
+                    db.UserLoginHistory.Add(userLoginHistory);
+                    await db.SaveChangesAsync(ct);
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "Email or Password is Wrong.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"UserRepo LoginAsync - {ex}");
+            }
+            return response;
+        }
+
+        /// <summary>
+        /// Synchronous wrapper for backward compatibility.
+        /// TODO: Remove this method once all callers are converted to async.
+        /// </summary>
+        public ApiResponseModel Login(SignInViewModel request)
+        {
+            // Temporary sync wrapper - calls async method
+            return LoginAsync(request).GetAwaiter().GetResult();
+        }
+
+        // Original Login implementation preserved below for reference during migration
+        // TODO: Remove once LoginAsync is fully tested and deployed
+        private ApiResponseModel Login_Original(SignInViewModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                SaveDoc doc = new SaveDoc();
+                string encryptedPassword = CommonMethods.Encrypt(request.Password);
+
+                // FIX 2 (HIGH): Add diagnostic logging for login attempts
+                _logger.LogInformation("Login attempt for email: {Email}, encrypted password length: {PasswordLength}",
+                    request.EmailId, encryptedPassword?.Length ?? 0);
+
+                if (request == null || string.IsNullOrEmpty(encryptedPassword))
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+                    _logger.LogWarning("Login failed: Invalid input values (null request or empty password)");
+                    return response;
+                }
+                if (string.IsNullOrEmpty(request.EmailId))
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "Please provide EmailId Or UserName.";
+                    _logger.LogWarning("Login failed: No email provided");
+                    return response;
+                }
+
+                // FIX 3 (MEDIUM): Add email trimming to prevent whitespace issues
+                var normalizedEmail = request.EmailId.Trim().ToLower();
+
                 User user = (from u in db.Users
-                             where (u.EmailId.ToLower() == request.EmailId.ToLower() /*|| u.UserName == request.EmailId*/)
+                             where (u.EmailId.Trim().ToLower() == normalizedEmail /*|| u.UserName == request.EmailId*/)
                              && u.Password == encryptedPassword && u.IsEnable == true && u.Status == (int)StatusEnum.Active
                              select new User()
                              {
@@ -2426,6 +2687,17 @@ namespace Rogue.API.Repository
                                  IsEnable = u.IsEnable,
                                  ProfilePhoto = u.ProfilePhoto,
                              }).FirstOrDefault();
+
+                // FIX 2 (HIGH): Log when user is found or not found
+                if (user == null)
+                {
+                    _logger.LogWarning("Login failed: User not found for email: {Email}", normalizedEmail);
+                }
+                else
+                {
+                    _logger.LogInformation("Login successful: User found for email: {Email}, UserID: {UserId}", normalizedEmail, user.ID);
+                }
+
                 if (user != null)
                 {
                     #region Here Update last login time rem.

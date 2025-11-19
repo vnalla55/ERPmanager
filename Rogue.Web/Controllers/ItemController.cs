@@ -44,12 +44,12 @@ namespace Rogue.Web.Controllers
         /// In case of failure, the <see cref="ViewBag"/> entry for columns is set to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index(string isListlocation)
+        public async Task<IActionResult> Index(string isListlocation)
         {
             TempData["IsListLocation"] = isListlocation;
 
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Item", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Item", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -79,7 +79,7 @@ namespace Rogue.Web.Controllers
         /// It then serializes the object to JSON and sends it in a POST request to the API endpoint "Common/SaveGridColumn" using the user's authentication token.
         /// The response is logged in case of an exception. The method returns the JSON result of the API call, regardless of its success or failure.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -97,7 +97,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -127,13 +127,13 @@ namespace Rogue.Web.Controllers
         /// The request includes the user's authentication token, which is retrieved from the claims.
         /// The response from the API is directly returned as JSON. In case of an exception, the error is logged and the response is returned as JSON with error details.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Item", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Item", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -165,7 +165,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, an error message is logged and the response is returned as JSON with error details.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllItem([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllItem([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -178,7 +178,7 @@ namespace Rogue.Web.Controllers
 
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("Item/GetAllItem", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Item/GetAllItem", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemListViewModelData objDataResponse = JsonConvert.DeserializeObject<ItemListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -214,14 +214,14 @@ namespace Rogue.Web.Controllers
         /// The view is configured with additional properties for the view model (`IsCustomerRate` is set to `true`). If an exception occurs, an error is logged and an empty view model is returned.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddItem(string isListlocation)
+        public async Task<IActionResult> AddItem(string isListlocation)
         {
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemCode/Add", tokenValue);
+                response = await _apiHelper.GetAsync("ItemCode/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemViewModel itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -259,14 +259,14 @@ namespace Rogue.Web.Controllers
         /// If the operation is successful and the response contains data, the JSON response will include that data. 
         /// In case of an error, a JSON response with an error message and status code is returned.
         /// </returns>
-        public IActionResult SaveOrUpdate(ItemViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(ItemViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("Item/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Item/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

@@ -40,7 +40,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetAllPurchaseOrder([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPurchaseOrder([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -54,7 +54,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("VendorPurchaseOrder/GetVendorsPurchaseOrders", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("VendorPurchaseOrder/GetVendorsPurchaseOrders", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorPurchaseOrdersData objDataResponse = JsonConvert.DeserializeObject<VendorPurchaseOrdersData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -179,13 +179,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             return Json(enumJobPayType);
         }
 
-        public IActionResult DownloadDocument(Guid InvoiceId)
+        public async Task<IActionResult> DownloadDocument(Guid InvoiceId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrderInvoice/DownloadVendorPOInvoice?InvoiceId=" + InvoiceId, tokenValue);
+                response = await _apiHelper.GetAsync("PurchaseOrderInvoice/DownloadVendorPOInvoice?InvoiceId=" + InvoiceId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     byte[] bytes = System.IO.File.ReadAllBytes(response.Data);
@@ -214,13 +214,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             return contentType;
         }
 
-        public IActionResult GetCommentDetails(Guid id, string poNo, string invNo)
+        public async Task<IActionResult> GetCommentDetails(Guid id, string poNo, string invNo)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrderInvoice/GetInvoiceComments?invoiceId=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("PurchaseOrderInvoice/GetInvoiceComments?invoiceId=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<PurchaseOrderInvoiceCommentsViewModel> purchaseOrderItemListViewModels = JsonConvert.DeserializeObject<List<PurchaseOrderInvoiceCommentsViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -241,7 +241,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
 
         }
 
-        public IActionResult SaveComment(Guid InvoiceId, string Comment)
+        public async Task<IActionResult> SaveComment(Guid InvoiceId, string Comment)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -253,7 +253,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
                     Comments = Comment
                 };
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("PurchaseOrderInvoice/AddInvoiceComment", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PurchaseOrderInvoice/AddInvoiceComment", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -273,13 +273,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult PurchaseOrderDetail(Guid purchaseOrderId, Guid invoiceId)
+        public async Task<IActionResult> PurchaseOrderDetail(Guid purchaseOrderId, Guid invoiceId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("VendorPurchaseOrder/GetVendorPurchaseOrderDetail?purchaseOrderId=" + purchaseOrderId + "&invoiceId=" + invoiceId, tokenValue);
+                response = await _apiHelper.GetAsync("VendorPurchaseOrder/GetVendorPurchaseOrderDetail?purchaseOrderId=" + purchaseOrderId + "&invoiceId=" + invoiceId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorPODetailViewModel vendorPODetailViewModel = JsonConvert.DeserializeObject<VendorPODetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -297,13 +297,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult DetailView(string purchaseOrderId)
+        public async Task<IActionResult> DetailView(string purchaseOrderId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/Edit?purchaseOrderId=" + purchaseOrderId + "&isVendorPortal=true", tokenValue);
+                response = await _apiHelper.GetAsync("PurchaseOrder/Edit?purchaseOrderId=" + purchaseOrderId + "&isVendorPortal=true", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PurchaseOrderViewModel purchaseOrderViewModel = JsonConvert.DeserializeObject<PurchaseOrderViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

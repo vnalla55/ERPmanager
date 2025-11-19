@@ -2,7 +2,7 @@
 
 **Project-Specific Agents for SoloManager Construction Management System**
 
-This directory contains 6 specialized Claude Code agents designed specifically for SoloManager's .NET Core 3.1 codebase. These agents were created based on Phase 4 resource gap analysis identifying critical skill gaps in Entity Framework Core, async/await patterns, SQL Server optimization, construction domain expertise, API resilience, and Telerik UI optimization.
+This directory contains 56 specialized Claude Code agents designed specifically for SoloManager's .NET 6 codebase. These agents cover comprehensive construction management workflows including Entity Framework Core, async/await patterns, SQL Server optimization, construction domain expertise, API resilience, Telerik UI optimization, employee management, vehicle fleet operations, Bill.com integration, financial reporting, document management, subcontractor management, API endpoint testing, authentication testing, client-side validation, and more.
 
 ## Agent Overview
 
@@ -14,24 +14,51 @@ This directory contains 6 specialized Claude Code agents designed specifically f
 | **construction-domain-expert** | Business logic validation, workflow compliance, industry regulations | "job ticket workflow", "business rules", "approval process" | Coordination |
 | **api-resilience-specialist** | Retry logic, circuit breakers, fault tolerance for external APIs | "QuickBooks error", "Bill.com timeout", "add retry logic" | Implementation |
 | **telerik-ui-specialist** | Telerik UI optimization, AutoMapper integration, grid performance | "Telerik Grid slow", "replace custom bindings", "optimize dropdown" | Implementation |
+| **employee-management-specialist** | Construction workforce lifecycle, certification tracking, onboarding/offboarding | "employee onboarding", "certification expiration", "performance review" | Implementation |
+| **vehicle-fleet-specialist** | Commercial vehicle fleet operations, DOT compliance, preventive maintenance, driver certification | "vehicle dispatch", "DOT inspection", "preventive maintenance", "driver qualification", "fuel tracking" | Implementation |
+| **billcom-integration-specialist** | Bill.com API integration for accounts payable automation, OAuth 2.0, vendor sync, bill upload, approval routing, payment scheduling | "Bill.com sync", "vendor synchronization", "bill approval", "payment scheduling", "three-way matching" | Implementation |
+| **financial-reporting-specialist** | Construction financial reporting, job costing, WIP reporting, AR/AP aging, revenue recognition, QuickBooks integration | "job cost variance", "gross profit report", "WIP schedule", "AR aging", "cash flow forecast", "percentage complete" | Implementation |
+| **document-management-specialist** | Document storage, versioning, access control, retention policies, compliance documentation (local file system + Azure Blob migration) | "file upload", "document search", "version control", "retention policy", "legal hold", "Azure Blob migration" | Implementation |
+| **subcontractor-management-specialist** | Subcontractor qualification, insurance compliance, lien waiver tracking, payment workflows, retention management | "subcontractor onboarding", "COI expired", "lien waiver", "retention release", "insurance requirements", "performance bond" | Implementation |
+| **integration-testing-specialist** | QuickBooks/Bill.com integration testing, OAuth 2.0 flows, webhook validation, API contract testing, Polly resilience policy testing | "test QuickBooks integration", "webhook validation", "OAuth 2.0 flow test", "Bill.com API test", "integration test", "contract test", "Polly retry test", "circuit breaker test" | Quality |
+| **api-endpoint-testing-specialist** | REST API endpoint testing, Swagger validation, HTTP status codes, request/response validation, WebApplicationFactory patterns, xUnit integration testing | "test API endpoint", "API integration test", "test controller", "validate REST API", "test HTTP status codes", "Swagger validation", "OpenAPI testing", "WebApplicationFactory" | Quality |
+| **authentication-testing-specialist** | JWT token testing, RBAC validation, session management, password security, authentication workflows | "test authentication", "JWT token", "role-based authorization", "test login", "password security", "session timeout" | Quality |
+| **error-handling-specialist** | Exception handling patterns, error response formats, structured logging with Serilog, resilience patterns with Polly, Application Insights monitoring | "exception handling", "error logging", "Serilog configuration", "retry logic", "circuit breaker", "error tracking", "Application Insights" | Quality |
+| **data-validation-specialist** | Input validation testing, SQL injection prevention, XSS protection, data sanitization, OWASP Top 10 compliance | "validation testing", "SQL injection", "XSS vulnerability", "security testing", "OWASP", "input validation", "ModelState" | Quality |
+| **css-framework-specialist** | CSS framework (Bootstrap 3.x/4.x), Kendo UI theming, custom CSS architecture, responsive design, performance optimization | "CSS not applying", "layout broken", "Bootstrap customization", "Kendo theme", "responsive design", "mobile layout", "dark mode", "status badges" | Implementation |
+| **client-side-validation-specialist** | Client-side form validation, jQuery Validation, unobtrusive validation, custom validation rules, remote validation, Telerik component validation | "client-side validation", "jQuery validation", "validation not triggering", "custom validation rule", "remote validation", "Telerik validation" | Quality |
+| **frontend-performance-specialist** | Frontend performance optimization, Core Web Vitals, page load speed, JavaScript performance, CSS optimization, image optimization, lazy loading, caching strategies | "slow page load", "Core Web Vitals", "LCP", "FID", "CLS", "optimize images", "lazy loading", "bundle size", "performance monitoring" | Quality |
+| **signalr-realtime-specialist** | SignalR real-time communication, WebSocket connections, hub methods, client notifications, Azure SignalR Service scaling, session expiry warnings | "SignalR connection", "real-time notifications", "WebSocket", "live updates", "broadcast to users", "Azure SignalR Service", "session expiry" | Implementation |
 
 ## Installation
 
 ### Step 1: Verify Agent Files
 
-All 6 agent files are located in:
+All agent files are located in:
 ```
-C:\Users\Stephen Baltazar\apps\solomanager-dev-master\.claude\agents\solomanager\
+C:\Users\Stephen Baltazar\apps\solomanager-dev-master\.claude\agents\
 ```
 
-Files:
+**Core Agent Files (Priority):**
 - ✅ `efcore-migration-specialist.md`
 - ✅ `dotnet-async-specialist.md`
 - ✅ `sql-server-optimizer.md`
 - ✅ `construction-domain-expert.md`
 - ✅ `api-resilience-specialist.md`
 - ✅ `telerik-ui-specialist.md`
+- ✅ `frontend-performance-specialist.md` **[NEW]**
+- ✅ `employee-management-specialist.md`
+- ✅ `vehicle-fleet-specialist.md`
+- ✅ `billcom-integration-specialist.md`
+- ✅ `financial-reporting-specialist.md`
+- ✅ `document-management-specialist.md`
+- ✅ `subcontractor-management-specialist.md`
+- ✅ `authentication-testing-specialist.md`
+- ✅ `error-handling-specialist.md`
+- ✅ `data-validation-specialist.md`
+- ✅ `client-side-validation-specialist.md`
 - ✅ `README.md` (this file)
+- ... and 40+ more specialized agents
 
 ### Step 2: Activate Agents
 
@@ -45,13 +72,23 @@ Run the following command in Claude Code to list all available agents:
 /agents
 ```
 
-You should see 6 new agents listed under "Project-Specific Agents":
+You should see 15 new agents listed under "Project-Specific Agents":
 - efcore-migration-specialist
 - dotnet-async-specialist
 - sql-server-optimizer
 - construction-domain-expert
 - api-resilience-specialist
 - telerik-ui-specialist
+- employee-management-specialist
+- vehicle-fleet-specialist
+- billcom-integration-specialist
+- financial-reporting-specialist
+- document-management-specialist
+- subcontractor-management-specialist
+- authentication-testing-specialist
+- error-handling-specialist
+- data-validation-specialist
+- css-framework-specialist
 
 ## Usage Examples
 
@@ -138,6 +175,169 @@ The Job Tickets grid is loading 10,000 rows and taking 15 seconds. Make it faste
 - Replaces custom binding with AutoMapper projections
 - Implements AJAX DataSource with `[DataSourceRequest]`
 - Verifies grid loads in <1 second
+
+### Example 7: Employee Certification Expiration Alerts
+
+**User Request:**
+```
+Set up automatic alerts for OSHA certifications expiring in the next 30 days.
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `employee-management-specialist`
+- Agent creates Hangfire recurring job for daily certification checks
+- Implements 30/60/90 day alert system with email notifications
+- Creates renewal tasks in employee dashboard
+- Flags non-compliant employees to restrict field assignments
+- Provides compliance reporting for audit purposes
+
+### Example 8: Vehicle Fleet DOT Compliance Tracking
+
+**User Request:**
+```
+Implement DOT inspection tracking and prevent dispatching vehicles with expired inspections.
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `vehicle-fleet-specialist`
+- Agent creates FleetInspectionRecords table for DOT annual inspections and DVIR tracking
+- Implements pre-dispatch validation checking DOT inspection expiration dates
+- Creates Hangfire recurring job for 30/60/90 day expiration alerts
+- Blocks vehicle assignment if DOT inspection expired
+- Creates compliance dashboard showing inspection status for all vehicles
+- Implements mobile app integration for daily DVIR (Driver Vehicle Inspection Report) completion
+
+### Example 9: Generate WIP Schedule for Month-End Close
+
+**User Request:**
+```
+Generate the Work-in-Progress schedule for all active projects as of October 31, 2025.
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `financial-reporting-specialist`
+- Agent calculates percentage-of-completion using cost-to-cost method
+- Determines earned revenue based on % complete and contract value
+- Compares earned revenue to billed-to-date amounts
+- Classifies projects as underbilled (contract asset) or overbilled (contract liability)
+- Generates WIP journal entries for month-end close
+- Exports report to Excel with QuickBooks GL account mapping
+- Provides reconciliation totals and audit trail
+
+### Example 10: Bill.com Vendor Sync Authentication Issues
+
+**User Request:**
+```
+The Bill.com vendor sync is failing with 401 Unauthorized errors. Fix the authentication.
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `billcom-integration-specialist`
+- Agent diagnoses session ID expiration (30-minute timeout)
+- Adds `BillComSessionIdCheck()` call before all API operations
+- Implements automatic re-authentication on 401 errors
+- Adds session refresh 5 minutes before expiration (proactive)
+- Implements retry logic with new session ID after re-authentication
+- Logs session lifecycle events for monitoring
+- Verifies credentials in Settings table (Username, Password, OrganizationId, DeveloperKey)
+
+### Example 10: Bill.com Three-Way Matching Validation
+
+**User Request:**
+```
+Implement three-way matching for vendor bills (PO → Receipt → Invoice validation).
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `billcom-integration-specialist`
+- Agent implements quantity validation (Invoice ≤ Receipt ≤ PO)
+- Adds price variance detection (>10% triggers manager approval)
+- Validates total amount variance (>10% requires CFO approval)
+- Blocks bill creation if no matching receipt found
+- Creates approval escalation workflow based on variance thresholds
+- Logs all validation failures with specific variance details
+- Generates variance report for accounting review
+
+### Example 11: Subcontractor Insurance Compliance
+
+**User Request:**
+```
+Block payment to subcontractor ABC Electric - their general liability insurance expired yesterday.
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `subcontractor-management-specialist`
+- Agent checks insurance expiration dates in SubcontractorInsurance table
+- Validates GL insurance expired (ExpirationDate <= today)
+- Blocks all payments to subcontractor automatically
+- Suspends subcontractor from active projects
+- Sends urgent COI renewal request to subcontractor
+- Alerts all project managers of active projects with this subcontractor
+- Generates insurance compliance report showing deficiency
+- Provides renewal workflow instructions
+
+### Example 12: Lien Waiver Generation and Validation
+
+**User Request:**
+```
+Generate conditional lien waiver for subcontractor invoice #SI-12345 ($50,000 progress payment).
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `subcontractor-management-specialist`
+- Agent retrieves invoice details and project state (e.g., California requires notarization)
+- Loads state-specific conditional lien waiver template
+- Populates template with subcontractor, project, and invoice data
+- Generates PDF document with proper legal language
+- Creates SubcontractorLienWaiver database record (unsigned)
+- Includes notarization section if required by state law
+- Emails generated waiver to subcontractor for signature
+- Validates waiver amount matches invoice amount ($50,000)
+- Blocks payment until signed waiver uploaded
+
+### Example 13: Retention Release Validation
+
+**User Request:**
+```
+Release $25,000 retention for subcontractor XYZ Concrete on Project #123.
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `subcontractor-management-specialist`
+- Agent validates all retention release requirements:
+  - Substantial completion date recorded
+  - Final completion date recorded (punchlist complete)
+  - Final unconditional lien waiver received
+  - No outstanding warranty claims
+  - No outstanding backcharges
+  - Contract balance paid (except retention)
+- If requirements NOT met: Lists specific blocking issues and action items
+- If requirements met: Processes retention release payment
+- Creates retention release invoice
+- Updates contract: RetentionHeld = $0, ContractStatus = "Complete"
+- Sends payment confirmation to subcontractor
+
+### Example 14: Authentication and Authorization Testing
+
+**User Request:**
+```
+Write comprehensive tests for login authentication and role-based authorization for the JobTicketController.
+```
+
+**Expected Behavior:**
+- Claude automatically invokes `authentication-testing-specialist`
+- Agent creates JWT token generation and validation tests
+- Implements login workflow tests (valid credentials, invalid password, inactive user, account lockout)
+- Creates RBAC test matrix for JobTicketController endpoints
+- Tests Admin role has full access to all endpoints
+- Tests Supervisor role has team-level access only
+- Tests Employee role has own-records-only access
+- Tests Vendor and Customer roles have portal access only
+- Validates 401 Unauthorized for missing/invalid tokens
+- Validates 403 Forbidden for insufficient permissions
+- Tests password security policies (strength, hashing, no plaintext storage)
+- Tests session management (token expiration, concurrent logins, refresh tokens)
+- Generates 100% code coverage for authentication and authorization logic
 
 ## Agent Capabilities
 
@@ -379,17 +579,79 @@ After implementing agent recommendations, expect:
 - **Performance Issues:** Use `sql-server-optimizer` agent to analyze queries
 - **Integration Issues:** Use `api-resilience-specialist` agent to add retry logic
 
+### Authentication Testing Specialist
+
+**Tools:** Read, Write, Grep, Bash, mcp__mssql__read_data, mcp__mssql__describe_table
+**Expertise:**
+- JWT token generation, validation, and security testing
+- Role-based authorization (RBAC) test matrix creation
+- Login workflow testing (valid credentials, invalid password, account lockout)
+- Password security testing (strength validation, hashing, no plaintext)
+- Session management testing (token expiration, concurrent logins, refresh tokens)
+- Authorization endpoint testing (401 Unauthorized, 403 Forbidden)
+- Security best practices validation (OWASP authentication checklist)
+
+**When to Use:**
+- Creating authentication test suites for API endpoints
+- Testing JWT token generation and validation logic
+- Validating role-based access control implementation
+- Testing password security policies and enforcement
+- Verifying session management and timeout behavior
+- Security testing for authentication vulnerabilities
+
+### Vehicle Fleet Management Specialist
+
+**Tools:** Read, Write, Grep, Bash, mcp__mssql__read_data, mcp__mssql__describe_table
+**Expertise:**
+- Commercial vehicle fleet operations and dispatch workflows
+- DOT compliance (annual inspections, DVIR, driver qualification files)
+- Preventive maintenance scheduling based on mileage/time/engine hours
+- Driver certification tracking (CDL classes, endorsements, DOT physicals)
+- Fuel cost allocation to job tickets with mileage-based or actual consumption
+- Fleet utilization reporting and Total Cost of Ownership (TCO) analysis
+
+**When to Use:**
+- Vehicle assignment conflicts or availability questions
+- DOT inspection tracking and compliance alerts
+- Preventive maintenance scheduling automation
+- Driver qualification validation (CDL requirements for vehicle types)
+- Fuel tracking and cost allocation to projects
+- Fleet utilization optimization and reporting
+
+### CSS Framework Specialist
+
+**Tools:** Read, Write, Edit, Grep, Bash
+**Expertise:**
+- Bootstrap 3.x/4.x framework (grid system, components, utilities, responsive design)
+- Kendo UI (Telerik) theming and customization (Grid, DropDownList, DatePicker, buttons)
+- Custom CSS architecture and utility class systems (BEM methodology, SMACSS)
+- CSS layout techniques (CSS Grid, Flexbox, positioning patterns)
+- Theming and branding (CSS variables, color palette, dark mode, typography system)
+- CSS performance optimization (bundling, minification, critical CSS, GPU acceleration)
+- Responsive design (mobile-first approach, media queries, breakpoints)
+- SoloManager-specific styling patterns (dashboard cards, navigation sidebar, forms, status badges)
+
+**When to Use:**
+- CSS not applying or being overridden by other styles
+- Layout breaks on mobile devices (horizontal scrolling, overlapping elements)
+- Bootstrap customization not working as expected
+- Kendo UI (Telerik) component styling issues or theme conflicts
+- Responsive design problems (need media queries, breakpoints, fluid layouts)
+- CSS performance issues (large bundle size, slow page load)
+- Theming and branding (implement dark mode, custom color palette, typography)
+- Need to create reusable CSS components following best practices
+
 ---
 
-**Last Updated:** 2025-11-13
-**Agent Count:** 6 project-specific agents
-**Total File Size:** ~350KB (comprehensive documentation)
+**Last Updated:** 2025-11-18
+**Agent Count:** 56+ project-specific agents
+**Total File Size:** ~1050KB (comprehensive documentation)
 **Maintained By:** Claude Code Agent Factory Guide
 
 ## Next Steps
 
 1. **Test Each Agent:**
-   - Run `/agents` to verify all 6 agents are loaded
+   - Run `/agents` to verify all 14 agents are loaded
    - Try example requests for each agent (see "Usage Examples" section)
 
 2. **Monitor Performance:**

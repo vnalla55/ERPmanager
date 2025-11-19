@@ -47,11 +47,11 @@ namespace Rogue.Web.Controllers
         /// Any messages stored in <see cref="TempData"/> are also assigned to <see cref="ViewBag.Message"/> for display in the view.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index(string isListlocation= "No")
+        public async Task<IActionResult> Index(string isListlocation= "No")
         {
             TempData["IsListLocation"] = isListlocation;
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=MileageRequest", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=MileageRequest", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -81,7 +81,7 @@ namespace Rogue.Web.Controllers
         /// The response from the API is checked for a successful status code (200 OK). 
         /// In case of an exception, the error is logged, and a JSON response with the error details is returned.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -99,7 +99,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -129,13 +129,13 @@ namespace Rogue.Web.Controllers
         /// The response from the API is returned directly to the client. 
         /// If an exception occurs during the API call, it is logged, and the response containing the error details is returned.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=MileageRequest", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=MileageRequest", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -169,7 +169,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the error is logged, and a JSON response with error details is returned.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllMileageRequest([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllMileageRequest([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -183,7 +183,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("MileageRequest/GetAllMileageRequest", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("MileageRequest/GetAllMileageRequest", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     MileageRequestViewModelData objDataResponse = JsonConvert.DeserializeObject<MileageRequestViewModelData>(response.Data.ToString());
@@ -219,14 +219,14 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or an exception occurs, the method logs the error and returns an empty <see cref="MileageRequestViewModel"/> to the view.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddMileageRequest(string isListlocation="No")
+        public async Task<IActionResult> AddMileageRequest(string isListlocation="No")
         {
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("MileageRequest/Add", tokenValue);
+                response = await _apiHelper.GetAsync("MileageRequest/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     MileageRequestViewModel mileageRequestViewModel = JsonConvert.DeserializeObject<MileageRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -265,14 +265,14 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during the process, the method logs the error and returns `null`.
         /// </remarks>
         [HttpGet]
-        public IActionResult GetMileageSetting(Guid mileageSettingId)
+        public async Task<IActionResult> GetMileageSetting(Guid mileageSettingId)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 MileageRequestViewModel mileageRequestViewModel = new MileageRequestViewModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("MileageRequest/GetMileageSetting?mileageSettingId=" + mileageSettingId, tokenValue);
+                response = await _apiHelper.GetAsync("MileageRequest/GetMileageSetting?mileageSettingId=" + mileageSettingId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     mileageRequestViewModel = JsonConvert.DeserializeObject<MileageRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -304,7 +304,7 @@ namespace Rogue.Web.Controllers
         /// If the response is not successful, it still stores the message in `TempData` and returns the JSON result.
         /// If an exception occurs during this process, the method logs the error, sets the response code to Internal Server Error (HTTP 500), and returns the error details.
         /// </remarks>
-        public IActionResult SaveOrUpdate(MileageRequestViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(MileageRequestViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -312,7 +312,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("MileageRequest/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("MileageRequest/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TempData["Message"] = response.Message;
@@ -349,14 +349,14 @@ namespace Rogue.Web.Controllers
         /// If the API call is not successful or an exception occurs, the method logs the error and returns `null`.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string Id, string isListlocation = "No")
+        public async Task<IActionResult> Edit(string Id, string isListlocation = "No")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("MileageRequest/Edit?id=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("MileageRequest/Edit?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     MileageRequestViewModel mileageRequestViewModel = JsonConvert.DeserializeObject<MileageRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -390,13 +390,13 @@ namespace Rogue.Web.Controllers
         /// and returns the JSON result containing the error details.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("MileageRequest/Delete?Id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("MileageRequest/Delete?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -433,7 +433,7 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during this process, the method logs the error and returns the JSON response containing the error details.
         /// </remarks>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult MileageRequestApproveReject(Guid id, int status, string reason = "")
+        public async Task<IActionResult> MileageRequestApproveReject(Guid id, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -446,7 +446,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("MileageRequest/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("MileageRequest/ChangeApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -515,13 +515,13 @@ namespace Rogue.Web.Controllers
         /// and returned to the view. In case of any errors, an internal server error response is logged and returned.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(string id)
+        public async Task<IActionResult> DetailView(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("MileageRequest/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("MileageRequest/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     MileageRequestViewModel MileageRequestViewModel = JsonConvert.DeserializeObject<MileageRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -552,13 +552,13 @@ namespace Rogue.Web.Controllers
         /// is logged for troubleshooting.
         /// </remarks>
         [HttpGet]
-        public IActionResult GetEmployeeFilter()
+        public async Task<IActionResult> GetEmployeeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("MileageRequest/GetEmployeeFilter", tokenValue);
+                response = await _apiHelper.GetAsync("MileageRequest/GetEmployeeFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -591,13 +591,13 @@ namespace Rogue.Web.Controllers
         /// is logged for troubleshooting.
         /// </remarks>
         [HttpGet]
-        public IActionResult GetMileageFilter()
+        public async Task<IActionResult> GetMileageFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("MileageRequest/GetMileageFilter", tokenValue);
+                response = await _apiHelper.GetAsync("MileageRequest/GetMileageFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

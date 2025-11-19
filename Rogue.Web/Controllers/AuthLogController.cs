@@ -42,10 +42,10 @@ namespace Rogue.Web.Controllers
         /// In case of an error during the API call, the method logs the error and sets the ViewBag.CloumnList to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AuthLog", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AuthLog", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -71,7 +71,7 @@ namespace Rogue.Web.Controllers
         /// This method serializes the provided grid column list and sends it to the API endpoint to save the dynamic grid columns for "AuthLog".
         /// If an exception occurs, the method logs the error and returns the API response with error details.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -89,7 +89,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -119,13 +119,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch dynamic grid columns based on the grid name "AuthLog".
         /// In case of an exception, the method logs the error and returns the API response with error details.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AuthLog", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AuthLog", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -157,7 +157,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns an API response with error details.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllAuthLog([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllAuthLog([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -171,7 +171,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("User/GetAuthLog", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("User/GetAuthLog", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UserLoginHistoryViewModelData objDataResponse = JsonConvert.DeserializeObject<UserLoginHistoryViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -205,13 +205,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns an API response with error details.
         /// </remarks>
         [HttpGet]
-        public IActionResult GetEmailFilter()
+        public async Task<IActionResult> GetEmailFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/GetAuthLogListEmailFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/GetAuthLogListEmailFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -243,13 +243,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns an API response with error details.
         /// </remarks>
         [HttpGet]
-        public IActionResult GetIPFilter()
+        public async Task<IActionResult> GetIPFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/GetAuthLogListIPFilter", tokenValue);
+                response = await _apiHelper.GetAsync("User/GetAuthLogListIPFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

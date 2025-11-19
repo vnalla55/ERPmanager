@@ -44,10 +44,10 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "View" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AccountDetailType", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AccountDetailType", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -76,7 +76,7 @@ namespace Rogue.Web.Controllers
         /// Requires a valid user token obtained from the claims in the current user’s identity.
         /// Logs any exceptions encountered during the process.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -96,7 +96,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -128,13 +128,13 @@ namespace Rogue.Web.Controllers
         /// Requires a valid user token obtained from the claims in the current user’s identity.
         /// Logs any exceptions encountered during the process.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AccountDetailType", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AccountDetailType", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -152,7 +152,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetAllAccountType([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllAccountType([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -166,7 +166,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("AccountDetailType/GetAllAccountDetailType", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("AccountDetailType/GetAllAccountDetailType", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AccountDetailTypeViewModelData objDataResponse = JsonConvert.DeserializeObject<AccountDetailTypeViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -203,13 +203,13 @@ namespace Rogue.Web.Controllers
         /// Logs any exceptions encountered during the process.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddAccountType()
+        public async Task<IActionResult> AddAccountType()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("AccountDetailType/Add", tokenValue);
+                response = await _apiHelper.GetAsync("AccountDetailType/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AccountDetailTypeViewModel accountDetailTypeViewModel = JsonConvert.DeserializeObject<AccountDetailTypeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -245,7 +245,7 @@ namespace Rogue.Web.Controllers
         /// Requires a valid user token obtained from the claims in the current user’s identity.
         /// Logs any exceptions encountered during the process.
         /// </remarks>
-        public IActionResult SaveOrUpdate(AccountDetailTypeViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(AccountDetailTypeViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -253,7 +253,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("AccountDetailType/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("AccountDetailType/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -289,13 +289,13 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs, it logs the error and returns a JSON result with the exception message.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string accounttypeId)
+        public async Task<IActionResult> Edit(string accounttypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("AccountDetailType/Edit?accountDetailTypeId=" + accounttypeId, tokenValue);
+                response = await _apiHelper.GetAsync("AccountDetailType/Edit?accountDetailTypeId=" + accounttypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AccountDetailTypeViewModel accountDetailTypeViewModel = JsonConvert.DeserializeObject<AccountDetailTypeViewModel>(response.Data.ToString());
@@ -329,13 +329,13 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs, it logs the error and returns a JSON result with the exception message.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("AccountDetailType/Delete?accountDetailTypeId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("AccountDetailType/Delete?accountDetailTypeId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -369,13 +369,13 @@ namespace Rogue.Web.Controllers
         /// If the retrieval is successful, the list is returned as a JSON response.
         /// If an exception occurs, it logs the error and returns a JSON result with the exception message.
         /// </remarks>
-        public IActionResult AccountTypeFilter()
+        public async Task<IActionResult> AccountTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("AccountDetailType/AccountTypeFilter", tokenValue);
+                response = await _apiHelper.GetAsync("AccountDetailType/AccountTypeFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -409,13 +409,13 @@ namespace Rogue.Web.Controllers
         /// If the retrieval is successful, the list is returned as a JSON response.
         /// If an exception occurs, it logs the error and returns a JSON result with the exception message.
         /// </remarks>
-        public IActionResult AccountDetailTypeFilter()
+        public async Task<IActionResult> AccountDetailTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetAllAccountDetailType", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetAllAccountDetailType", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -447,7 +447,7 @@ namespace Rogue.Web.Controllers
         /// This method uses the `CommonHelper.GetEnumLists<IncomeExpenseEnum>` to get a list of GL types, which are then returned as a JSON response.
         /// If an exception occurs during the process, it logs the error and returns a JSON result with the exception message.
         /// </remarks>
-        public IActionResult GLTypeFilter()
+        public async Task<IActionResult> GLTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -467,7 +467,7 @@ namespace Rogue.Web.Controllers
 
         public byte[] FileContents { get; set; }
 
-        public ActionResult ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -483,7 +483,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("AccountDetailType/GetAllAccountDetailType", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("AccountDetailType/GetAllAccountDetailType", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 AccountDetailTypeViewModelData objDataResponse = JsonConvert.DeserializeObject<AccountDetailTypeViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

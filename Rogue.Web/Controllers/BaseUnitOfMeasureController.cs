@@ -42,10 +42,10 @@ namespace Rogue.Web.Controllers
         /// In case of failure, the grid column data is set to null in the ViewBag.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BaseUnitOfMeasure", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BaseUnitOfMeasure", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -72,7 +72,7 @@ namespace Rogue.Web.Controllers
         /// The method serializes the column list into JSON and includes it in the request.
         /// In case of an exception, the method logs the error and returns an API response with error details.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -90,7 +90,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -120,13 +120,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch dynamic grid columns based on the grid name "BaseUnitOfMeasure".
         /// In case of an exception, the method logs the error and returns the API response with error details.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BaseUnitOfMeasure", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BaseUnitOfMeasure", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -158,7 +158,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns an API response with error details.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllBaseUnitOfMeasure([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllBaseUnitOfMeasure([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -172,7 +172,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("BaseUnitOfMeasure/GetAllBaseUnitOfMeasure", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BaseUnitOfMeasure/GetAllBaseUnitOfMeasure", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BaseUnitOfMeasureViewModelData objDataResponse = JsonConvert.DeserializeObject<BaseUnitOfMeasureViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -207,13 +207,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns a partial view with an empty view model.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddBaseUnitOfMeasure()
+        public async Task<IActionResult> AddBaseUnitOfMeasure()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BaseUnitOfMeasure/Add", tokenValue);
+                response = await _apiHelper.GetAsync("BaseUnitOfMeasure/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BaseUnitOfMeasureViewModel baseUnitOfMeasureViewModel = JsonConvert.DeserializeObject<BaseUnitOfMeasureViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -247,7 +247,7 @@ namespace Rogue.Web.Controllers
         /// If the API response is successful, the method returns the response as JSON.
         /// In case of an exception, the method logs the error and returns a JSON response with the error details.
         /// </remarks>
-        public IActionResult SaveOrUpdate(BaseUnitOfMeasureViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(BaseUnitOfMeasureViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -255,7 +255,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("BaseUnitOfMeasure/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BaseUnitOfMeasure/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -290,13 +290,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns a JSON response with the error details.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string baseUnitOfMeasureId)
+        public async Task<IActionResult> Edit(string baseUnitOfMeasureId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BaseUnitOfMeasure/Edit?baseUnitOfMeasureId=" + baseUnitOfMeasureId, tokenValue);
+                response = await _apiHelper.GetAsync("BaseUnitOfMeasure/Edit?baseUnitOfMeasureId=" + baseUnitOfMeasureId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BaseUnitOfMeasureViewModel baseUnitOfMeasureViewModel = JsonConvert.DeserializeObject<BaseUnitOfMeasureViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -331,13 +331,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns a JSON response with the error details.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("BaseUnitOfMeasure/Delete?baseUnitOfMeasureId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("BaseUnitOfMeasure/Delete?baseUnitOfMeasureId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -369,13 +369,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of base unit names from the "BaseUnitOfMeasure/BaseUnitNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BaseUnitNameFilter()
+        public async Task<IActionResult> BaseUnitNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BaseUnitOfMeasure/BaseUnitNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("BaseUnitOfMeasure/BaseUnitNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -407,13 +407,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of measure types from the "BaseUnitOfMeasure/MeasureTypeNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult MeasureTypeNameFilter()
+        public async Task<IActionResult> MeasureTypeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BaseUnitOfMeasure/MeasureTypeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("BaseUnitOfMeasure/MeasureTypeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

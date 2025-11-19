@@ -32,10 +32,10 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=WorkFlowApprovalList", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=WorkFlowApprovalList", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -58,7 +58,7 @@ namespace Rogue.Web.Controllers
         /// <br>If an exception occurs, it will log the error and return the response.
         /// </returns>
         [HttpPost]
-        public IActionResult GetWorkFlowApprovalList([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetWorkFlowApprovalList([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -72,7 +72,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("WorkFlowApproval/GetWorkFlowApprovalList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("WorkFlowApproval/GetWorkFlowApprovalList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     WorkFlowApprovalListViewModelData objDataResponse = JsonConvert.DeserializeObject<WorkFlowApprovalListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -110,7 +110,7 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Add" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult CreateApproval(string location = "Index")
+        public async Task<IActionResult> CreateApproval(string location = "Index")
         {
             TempData["location"] = location;
             List<SelectListItem> CustomerSalesTaxTypeList = Common.CommonHelper.GetEnumLists<CustomerSalesTaxTypeEnum>();
@@ -119,7 +119,7 @@ namespace Rogue.Web.Controllers
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/Add", tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     WorkFlowApprovalRequestViewModel wfapprovalViewModel = JsonConvert.DeserializeObject<WorkFlowApprovalRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -151,7 +151,7 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Add" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult EditApproval(int id, string location = "Index")
+        public async Task<IActionResult> EditApproval(int id, string location = "Index")
         {
             TempData["location"] = location;
             List<SelectListItem> CustomerSalesTaxTypeList = Common.CommonHelper.GetEnumLists<CustomerSalesTaxTypeEnum>();
@@ -160,7 +160,7 @@ namespace Rogue.Web.Controllers
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     WorkFlowApprovalRequestViewModel wfapprovalViewModel = JsonConvert.DeserializeObject<WorkFlowApprovalRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -190,13 +190,13 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Delete" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("WorkFlowApproval/Delete?id=" + id, tokenValue);
+                response = await _apiHelper.DeleteAsync("WorkFlowApproval/Delete?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -225,13 +225,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method returns a JSON response with status code 500 (Internal Server Error) and logs the error details.
         /// </returns>
         [HttpGet]
-        public IActionResult ApprovalTypeFilter()
+        public async Task<IActionResult> ApprovalTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/ApprovalTypeFilter", tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/ApprovalTypeFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -279,13 +279,13 @@ namespace Rogue.Web.Controllers
         /// If the Approval Criteria data cannot be retrieved or an error occurs, the method returns a JSON response with the error details.<br />
         /// Exceptions are caught, logged, and an internal server error response is returned.<br />
         /// </remarks>
-        public IActionResult ApprovalCriteria(string approvaltypeId)
+        public async Task<IActionResult> ApprovalCriteria(string approvaltypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/ApprovalCriteriaById?typeId=" + approvaltypeId, tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/ApprovalCriteriaById?typeId=" + approvaltypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ApprovalCriteriaViewModel acViewModel = JsonConvert.DeserializeObject<ApprovalCriteriaViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -323,7 +323,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If the API call fails, the response message is still stored in <see cref="TempData"/> and returned.
         /// <br/>In case of an exception, the response is set to an internal server error, an error message is logged, and the response is returned.
         /// </returns>
-        public IActionResult SaveOrUpdate(WorkFlowApprovalRequestViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(WorkFlowApprovalRequestViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -331,7 +331,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("WorkFlowApproval/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("WorkFlowApproval/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TempData["Message"] = response.Message;
@@ -366,13 +366,13 @@ namespace Rogue.Web.Controllers
         /// If the response code indicates success (HTTP 200 OK), it returns the raw JSON response from the API endpoint.
         /// If an error occurs during the API call, the method logs the exception and returns the JSON response with error details.
         /// </remarks>
-        public IActionResult GetBranchMappingData(long branchLocationId)
+        public async Task<IActionResult> GetBranchMappingData(long branchLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/FillBranchMappingData?branchLocationId=" + branchLocationId, tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/FillBranchMappingData?branchLocationId=" + branchLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -402,7 +402,7 @@ namespace Rogue.Web.Controllers
         /// If the response code indicates success (HTTP 200 OK), it returns the raw JSON response from the API endpoint.
         /// If an error occurs during the API call, the method logs the exception and returns the JSON response with error details.
         /// </remarks>
-        public IActionResult GetDeparmtnetsUsersData(List<Guid> deptIds)
+        public async Task<IActionResult> GetDeparmtnetsUsersData(List<Guid> deptIds)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -414,7 +414,7 @@ namespace Rogue.Web.Controllers
                 }
                 string depts = string.Join(",", deptIds);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/FillDepartmentUsersData?deptIds=" + depts, tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/FillDepartmentUsersData?deptIds=" + depts, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     WorkFlowApprovalRequestViewModel wfapprovalViewModel = JsonConvert.DeserializeObject<WorkFlowApprovalRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -445,14 +445,14 @@ namespace Rogue.Web.Controllers
         /// if an exception occurs, it logs the error and returns a JSON response with an internal server error status. The method is designed to handle potential errors by catching
         /// exceptions and providing appropriate feedback.
         /// </remarks>
-        public IActionResult GetAfeNumber(List<long> custId)
+        public async Task<IActionResult> GetAfeNumber(List<long> custId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 string custs = string.Join(",", custId);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/GetCustomerData?customerId=" + custs, tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/GetCustomerData?customerId=" + custs, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -472,14 +472,14 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult FillProjectBidClassDdl(List<Guid> projectId)
+        public async Task<IActionResult> FillProjectBidClassDdl(List<Guid> projectId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 string projid = string.Join(",", projectId);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/FillBidClass?projectId=" + projid, tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/FillBidClass?projectId=" + projid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -496,7 +496,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult FillProjectBidItemDdl(List<Guid> projectId, List<Guid> projectBidClassId)
+        public async Task<IActionResult> FillProjectBidItemDdl(List<Guid> projectId, List<Guid> projectBidClassId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -505,7 +505,7 @@ namespace Rogue.Web.Controllers
                 string probcjid = string.Join(",", projectBidClassId);
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/FillBidItem?projectId=" + projid + "&bidClassId=" + probcjid, tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/FillBidItem?projectId=" + projid + "&bidClassId=" + probcjid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -522,7 +522,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult FillProject(List<long> custId, List<string> type)
+        public async Task<IActionResult> FillProject(List<long> custId, List<string> type)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -531,7 +531,7 @@ namespace Rogue.Web.Controllers
                 string types = string.Join(",", type);
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("WorkFlowApproval/FillCustomerProjects?custId=" + cids + "&type=" + types, tokenValue);
+                response = await _apiHelper.GetAsync("WorkFlowApproval/FillCustomerProjects?custId=" + cids + "&type=" + types, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);

@@ -47,10 +47,10 @@ namespace Rogue.Web.Controllers
         /// In case of an issue with the API request, the method sets the ViewBag property "CloumnList" to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BillingType", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BillingType", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -79,7 +79,7 @@ namespace Rogue.Web.Controllers
         /// The grid name is specified as "BillingType".
         /// In case of an exception, the method logs the error and returns a JSON response indicating the failure.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -97,7 +97,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -126,13 +126,13 @@ namespace Rogue.Web.Controllers
         /// This method sends a GET request to the "Common/GetGridViewColumnDynamic" API endpoint with the grid name specified as "BillingType".
         /// In case of an exception, the method logs the error and returns a JSON response indicating the failure.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BillingType", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BillingType", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -163,7 +163,7 @@ namespace Rogue.Web.Controllers
         /// The search text is trimmed and used to filter the results. In case of an exception, the method logs the error and returns a JSON response indicating the failure.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllFieldTicketBillingTypes([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllFieldTicketBillingTypes([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -177,7 +177,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("FieldTicketBillingType/GetAllFieldTicketBillingType", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("FieldTicketBillingType/GetAllFieldTicketBillingType", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     FieldTicketBillingTypeViewModelData objDataResponse = JsonConvert.DeserializeObject<FieldTicketBillingTypeViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -206,11 +206,11 @@ namespace Rogue.Web.Controllers
         //    return View(new FieldTicketBillingTypeViewModel());
         //}
         [ValidateUserPermission("Add")]
-        public IActionResult AddFieldTicketBillingTypes()
+        public async Task<IActionResult> AddFieldTicketBillingTypes()
         {
             ApiResponseModel response = new ApiResponseModel();
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            response = _apiHelper.GetAsync("FieldTicketBillingType/Add", tokenValue);
+            response = await _apiHelper.GetAsync("FieldTicketBillingType/Add", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 FieldTicketBillingTypeViewModel jobClassTypeViewModel = JsonConvert.DeserializeObject<FieldTicketBillingTypeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -239,7 +239,7 @@ namespace Rogue.Web.Controllers
         /// The method retrieves the authentication token from the current user's claims and includes it in the API request.
         /// If the API response is successful and contains data, it returns the response as JSON. Otherwise, it logs the error and returns the response with an internal server error code.
         /// </remarks>
-        public IActionResult SaveOrUpdate(FieldTicketBillingTypeViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(FieldTicketBillingTypeViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -247,7 +247,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("FieldTicketBillingType/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("FieldTicketBillingType/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -283,13 +283,13 @@ namespace Rogue.Web.Controllers
         /// If the API response is successful and contains data, the method deserializes the data into a <see cref="FieldTicketBillingTypeViewModel"/> object and returns the "AddFieldTicketBillingTypes" view populated with this data.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string billingid)
+        public async Task<IActionResult> Edit(string billingid)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("FieldTicketBillingType/Edit?fieldTicketBillingTypeId=" + billingid, tokenValue);
+                response = await _apiHelper.GetAsync("FieldTicketBillingType/Edit?fieldTicketBillingTypeId=" + billingid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     FieldTicketBillingTypeViewModel fieldTicketBillingTypeViewModel = JsonConvert.DeserializeObject<FieldTicketBillingTypeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -314,13 +314,13 @@ namespace Rogue.Web.Controllers
         /// <param name="billingid">The ID of the billing type to view.</param>
         /// <returns>Returns the detail view of the specified field ticket billing type.</returns>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(string billingid)
+        public async Task<IActionResult> DetailView(string billingid)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("FieldTicketBillingType/Edit?fieldTicketBillingTypeId=" + billingid, tokenValue);
+                response = await _apiHelper.GetAsync("FieldTicketBillingType/Edit?fieldTicketBillingTypeId=" + billingid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     FieldTicketBillingTypeViewModel fieldTicketBillingTypeViewModel = JsonConvert.DeserializeObject<FieldTicketBillingTypeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -355,13 +355,13 @@ namespace Rogue.Web.Controllers
         /// If the API response is successful and contains data, the method returns the response as JSON. Otherwise, it logs the error and returns the response with an internal server error code.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult DeleteBillingType(string BillingTypeId)
+        public async Task<IActionResult> DeleteBillingType(string BillingTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("FieldTicketBillingType/Delete?fieldTicketBillingTypeId=" + BillingTypeId, tokenValue);
+                response = await _apiHelper.DeleteAsync("FieldTicketBillingType/Delete?fieldTicketBillingTypeId=" + BillingTypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -393,13 +393,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of billing type names from the "FieldTicketBillingType/BillingTypeNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BillingTypeNameFilter()
+        public async Task<IActionResult> BillingTypeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("FieldTicketBillingType/BillingTypeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("FieldTicketBillingType/BillingTypeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -431,13 +431,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of billing type code names from the "FieldTicketBillingType/BillingTypeCodeNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BillingTypeCodeNameFilter()
+        public async Task<IActionResult> BillingTypeCodeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("FieldTicketBillingType/BillingTypeCodeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("FieldTicketBillingType/BillingTypeCodeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -457,7 +457,7 @@ namespace Rogue.Web.Controllers
             }
         }
         [ValidateUserPermission("Delete")]
-        public IActionResult AllDelete(List<Guid> ids)
+        public async Task<IActionResult> AllDelete(List<Guid> ids)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -465,7 +465,7 @@ namespace Rogue.Web.Controllers
 
                 string requestBody = JsonConvert.SerializeObject(ids, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("FieldTicketBillingType/AllDelete", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("FieldTicketBillingType/AllDelete", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -484,7 +484,7 @@ namespace Rogue.Web.Controllers
 
         public byte[] FileContents { get; set; }
 
-        public ActionResult ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -500,7 +500,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("FieldTicketBillingType/GetAllFieldTicketBillingType", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("FieldTicketBillingType/GetAllFieldTicketBillingType", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 FieldTicketBillingTypeViewModelData objDataResponse = JsonConvert.DeserializeObject<FieldTicketBillingTypeViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

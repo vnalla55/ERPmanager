@@ -45,13 +45,13 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ApplicationConfiguration/Add", tokenValue);
+                response = await _apiHelper.GetAsync("ApplicationConfiguration/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ApplicationConfigurationViewModel ApplicationConfigurationViewModel = JsonConvert.DeserializeObject<ApplicationConfigurationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -88,7 +88,7 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [HttpPost]
-        public IActionResult SaveOrUpdate(ApplicationConfigurationViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(ApplicationConfigurationViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -107,7 +107,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ApplicationConfiguration/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ApplicationConfiguration/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AppConfigThemeColorModel theemecolorModel = JsonConvert.DeserializeObject<AppConfigThemeColorModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -150,7 +150,7 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [HttpPost]
-        public IActionResult ResetDefault(int id)
+        public async Task<IActionResult> ResetDefault(int id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -159,7 +159,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(id, Formatting.Indented);
 
-                response = _apiHelper.PostAsync("ApplicationConfiguration/Reset?Id=" + id, "", tokenValue);
+                response = await _apiHelper.PostAsync("ApplicationConfiguration/Reset?Id=" + id, "", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AppConfigThemeColorModel theemecolorModel = JsonConvert.DeserializeObject<AppConfigThemeColorModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

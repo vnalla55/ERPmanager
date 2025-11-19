@@ -29,12 +29,12 @@ namespace Rogue.Web.Controllers
         }
         #endregion
 
-        public IActionResult CustomerApproval(Guid projectId)
+        public async Task<IActionResult> CustomerApproval(Guid projectId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _apiHelper.GetAsync("ProjectCustomerApproval/GetQuoteCustomerApprovalData?projectId=" + projectId);
+                response = await _apiHelper.GetAsync("ProjectCustomerApproval/GetQuoteCustomerApprovalData?projectId=" + projectId);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     GetQuoteCustomerApprovalInfoViewModel quoteCustomerApprovalInfoViewModel = JsonConvert.DeserializeObject<GetQuoteCustomerApprovalInfoViewModel>(response.Data.ToString());
@@ -54,7 +54,7 @@ namespace Rogue.Web.Controllers
         }
 
 
-        public IActionResult ProjectCustomerApproveReject(Guid id, int status, string reason = "")
+        public async Task<IActionResult> ProjectCustomerApproveReject(Guid id, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -66,7 +66,7 @@ namespace Rogue.Web.Controllers
                     RejectReason = reason
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
-                response = _apiHelper.PostAsync("ProjectCustomerApproval/ChangeCustomerApprovedStatus", requestBody);
+                response = await _apiHelper.PostAsync("ProjectCustomerApproval/ChangeCustomerApprovedStatus", requestBody);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);

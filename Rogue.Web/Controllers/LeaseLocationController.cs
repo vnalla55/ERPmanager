@@ -53,12 +53,12 @@ namespace Rogue.Web.Controllers
         /// If the API call is unsuccessful or no data is returned, <see cref="ViewBag.CloumnList"/> is set to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index(string isListlocation)
+        public async Task<IActionResult> Index(string isListlocation)
         {
             TempData["IsListLocation"] = isListlocation;
 
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=LeaseLocation", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=LeaseLocation", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -87,7 +87,7 @@ namespace Rogue.Web.Controllers
         /// It then serializes the object to JSON and sends a POST request to the API endpoint "Common/SaveGridColumn" with the serialized data and authentication token.
         /// The response from the API is returned as JSON. In case of an exception, the error message is logged and the response is returned as JSON with the appropriate error code.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -105,7 +105,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -135,13 +135,13 @@ namespace Rogue.Web.Controllers
         /// It retrieves the dynamic grid column settings for the specified grid name. If the API call is successful and returns data, the data is returned as JSON.
         /// In case of failure or no data, the response from the API is returned as JSON. If an exception occurs, the error message is logged, and the response is returned as JSON with the appropriate error details.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=LeaseLocation", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=LeaseLocation", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -173,7 +173,7 @@ namespace Rogue.Web.Controllers
         /// In case of failure or no data, the response from the API is returned as JSON with a false value. If an exception occurs, the error message is logged, and the response is returned as JSON with appropriate error details.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllLeaseLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllLeaseLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -187,7 +187,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("LeaseLocation/GetAllLeaseLocation", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("LeaseLocation/GetAllLeaseLocation", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     LeaseLocationViewModelData objDataResponse = JsonConvert.DeserializeObject<LeaseLocationViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -225,7 +225,7 @@ namespace Rogue.Web.Controllers
         /// The <paramref name="isListlocation"/> parameter is stored in <see cref="TempData"/> to indicate if the location is part of a list.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddLeaseLocation(string isListlocation)
+        public async Task<IActionResult> AddLeaseLocation(string isListlocation)
         {
             try
             {
@@ -233,7 +233,7 @@ namespace Rogue.Web.Controllers
 
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/Add", tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     LeaseLocationViewModel leaseLocationViewModel = JsonConvert.DeserializeObject<LeaseLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -269,7 +269,7 @@ namespace Rogue.Web.Controllers
         /// It handles any exceptions that may occur during this process by logging the error message and returning an Internal Server Error response with the exception message.
         /// The method also includes the necessary authentication token extracted from the user's claims for authorization purposes.
         /// </remarks>
-        public IActionResult SaveOrUpdate(LeaseLocationViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(LeaseLocationViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -280,7 +280,7 @@ namespace Rogue.Web.Controllers
                     request.BranchsIds = JsonConvert.DeserializeObject<List<long>>(request.BranchsIdsJson);
                 }
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("LeaseLocation/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("LeaseLocation/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -317,14 +317,14 @@ namespace Rogue.Web.Controllers
         /// The method also includes the necessary authentication token extracted from the user's claims for authorization purposes.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string leaseid, string isListlocation, bool IsViewOnly = false)
+        public async Task<IActionResult> Edit(string leaseid, string isListlocation, bool IsViewOnly = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/Edit?leaselocationId=" + leaseid, tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/Edit?leaselocationId=" + leaseid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     LeaseLocationViewModel leaseLocationViewModel = JsonConvert.DeserializeObject<LeaseLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -363,7 +363,7 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during the process, the method logs the error message and returns an Internal Server Error response with the exception message.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             var leaseLocationId = Id.ToString();
             ApiResponseModel response = new ApiResponseModel();
@@ -371,7 +371,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("LeaseLocation/Delete?leaselocationId=" + leaseLocationId, tokenValue);
+                response = await _apiHelper.DeleteAsync("LeaseLocation/Delete?leaselocationId=" + leaseLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -409,7 +409,7 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during the process, the method logs the error message and returns an Internal Server Error response with the exception message.
         /// </remarks>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult ChangeApprovedStatus(List<Guid> lIdS, int status, string rejectReason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(List<Guid> lIdS, int status, string rejectReason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -422,7 +422,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("LeaseLocation/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("LeaseLocation/ChangeApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     string statusText = status == 2 ? "Approved" : status == 3 ? "Rejected" : "Pending";
@@ -503,13 +503,13 @@ namespace Rogue.Web.Controllers
         /// If the request is successful, the method deserializes the response data into a list of `SelectListItem` objects and returns it as a JSON response.
         /// If an exception occurs during the process, the method logs the error message and returns a JSON response with the error information.
         /// </remarks>
-        public IActionResult FillCountyDdl(long stateId)
+        public async Task<IActionResult> FillCountyDdl(long stateId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/FillCounty?stateId=" + stateId, tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/FillCounty?stateId=" + stateId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -543,13 +543,13 @@ namespace Rogue.Web.Controllers
         /// If the request is successful, the method deserializes the response data into a list of `SelectListItem` objects and returns it as a JSON response.
         /// If an exception occurs during the process, the method logs the error message and returns a JSON response with the error information.
         /// </remarks>
-        public IActionResult FillCityDdl(long countyId)
+        public async Task<IActionResult> FillCityDdl(long countyId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/FillCity?countyId=" + countyId, tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/FillCity?countyId=" + countyId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -605,14 +605,14 @@ namespace Rogue.Web.Controllers
         /// The method also sets a `TempData` value to indicate whether the view should be in list location mode.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult Views(string leaseid, string isListlocation)
+        public async Task<IActionResult> Views(string leaseid, string isListlocation)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/Edit?leaselocationId=" + leaseid, tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/Edit?leaselocationId=" + leaseid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     LeaseLocationViewModel leaseLocationViewModel = JsonConvert.DeserializeObject<LeaseLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -646,13 +646,13 @@ namespace Rogue.Web.Controllers
         /// If there is an error during data retrieval, an error is logged, and an empty `HistoryDetailListViewModel` is passed to the view.
         /// </remarks>
         [HttpGet]
-        public IActionResult ViewHistoryDetail(Guid id)
+        public async Task<IActionResult> ViewHistoryDetail(Guid id)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/ViewHistoryDetail?historyId=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/ViewHistoryDetail?historyId=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     HistoryDetailListViewModel historyDetailListViewModel = JsonConvert.DeserializeObject<HistoryDetailListViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -683,13 +683,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during data retrieval, the error is logged, and the response code is set to `InternalServerError`.
         /// </remarks>
         [HttpGet]
-        public IActionResult AFEFilter()
+        public async Task<IActionResult> AFEFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetAllJTAFE", tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetAllJTAFE", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -723,13 +723,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during data retrieval, the error is logged, and the response code is set to `InternalServerError`.
         /// </remarks>
         [HttpGet]
-        public IActionResult LeaseLocFilter()
+        public async Task<IActionResult> LeaseLocFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetAllLeaseLocsList", tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetAllLeaseLocsList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -763,13 +763,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during data retrieval, the error is logged, and the response code is set to `InternalServerError`.
         /// </remarks>
         [HttpGet]
-        public IActionResult CustomerFilter()
+        public async Task<IActionResult> CustomerFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetAllCustomersList", tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetAllCustomersList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -803,13 +803,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs, it returns a JSON response with an error code and message.
         /// </returns>
         [HttpGet]
-        public IActionResult GetSubCustomers(long customerId)
+        public async Task<IActionResult> GetSubCustomers(long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetSubCustomersByCustomerId?customerId=" + customerId, token);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetSubCustomersByCustomerId?customerId=" + customerId, token);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -843,13 +843,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during data retrieval, the error is logged, and the response code is set to `InternalServerError`.
         /// </remarks>
         [HttpGet]
-        public IActionResult ByFilter()
+        public async Task<IActionResult> ByFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetAllJTOrderBy", tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetAllJTOrderBy", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -883,13 +883,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during data retrieval, the error is logged, and the response code is set to `InternalServerError`.
         /// </remarks>
         [HttpGet]
-        public IActionResult CityFilter()
+        public async Task<IActionResult> CityFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetAllCity", tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetAllCity", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -923,13 +923,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during data retrieval, the error is logged, and the response code is set to `InternalServerError`.
         /// </remarks>
         [HttpGet]
-        public IActionResult StateFilter()
+        public async Task<IActionResult> StateFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetAllState", tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetAllState", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -963,13 +963,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during data retrieval, the error is logged, and the response code is set to `InternalServerError`.
         /// </remarks>
         [HttpGet]
-        public IActionResult CountryFilter()
+        public async Task<IActionResult> CountryFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetAllCountry", tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetAllCountry", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1007,7 +1007,7 @@ namespace Rogue.Web.Controllers
         /// Otherwise, appropriate error messages are returned for invalid file types or missing files.
         /// </remarks>
         [HttpPost]
-        public IActionResult UploadExcel(IFormFile files)
+        public async Task<IActionResult> UploadExcel(IFormFile files)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1103,7 +1103,7 @@ namespace Rogue.Web.Controllers
                                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                                 string requestBody = JsonConvert.SerializeObject(custpriceViewModels, Formatting.Indented);
-                                response = _apiHelper.PostAsync("LeaseLocation/ImportExcelSave", requestBody, tokenValue);
+                                response = await _apiHelper.PostAsync("LeaseLocation/ImportExcelSave", requestBody, tokenValue);
                                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                                 {
                                     return Json(response);
@@ -1161,7 +1161,7 @@ namespace Rogue.Web.Controllers
 
         public byte[] FileContents { get; set; }
 
-        public ActionResult ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -1177,7 +1177,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("LeaseLocation/GetAllLeaseLocation", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("LeaseLocation/GetAllLeaseLocation", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 LeaseLocationViewModelData objDataResponse = JsonConvert.DeserializeObject<LeaseLocationViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1225,13 +1225,13 @@ namespace Rogue.Web.Controllers
         }
 
 
-        public IActionResult GetBranchLocation(long customerId)
+        public async Task<IActionResult> GetBranchLocation(long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/GetBranchLocation?customerId=" + customerId, tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/GetBranchLocation?customerId=" + customerId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1251,13 +1251,13 @@ namespace Rogue.Web.Controllers
         }
 
 
-        public IActionResult FillBranchsLocations(long customerId)
+        public async Task<IActionResult> FillBranchsLocations(long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/FillBranchsLocations?customerId=" + customerId, tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/FillBranchsLocations?customerId=" + customerId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data!=null)
                 {
                     CustomerBranchsLocationsModel data = JsonConvert.DeserializeObject<CustomerBranchsLocationsModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1276,13 +1276,13 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult FillLeaseLocationsBySubCustomer(long subCustomerId)
+        public async Task<IActionResult> FillLeaseLocationsBySubCustomer(long subCustomerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=" + subCustomerId, tokenValue);
+                response = await _apiHelper.GetAsync("LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=" + subCustomerId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     CustomerBranchsLocationsModel data = JsonConvert.DeserializeObject<CustomerBranchsLocationsModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1303,7 +1303,7 @@ namespace Rogue.Web.Controllers
 
 
         [ValidateUserPermission("Delete")]
-        public IActionResult AllDelete(List<Guid> ids)
+        public async Task<IActionResult> AllDelete(List<Guid> ids)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1311,7 +1311,7 @@ namespace Rogue.Web.Controllers
 
                 string requestBody = JsonConvert.SerializeObject(ids, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("LeaseLocation/AllDelete", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("LeaseLocation/AllDelete", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

@@ -24,7 +24,7 @@ namespace Rogue.Web.Helpers
         /// This method constructs a POST request with the specified endpoint and JSON body. If a JWT token is provided, it is added to the request's authorization header. The method captures the response from the API and deserializes it into an <see cref="ApiResponseModel"/>.
         /// In case of any exception, the method logs the error and returns an <see cref="ApiResponseModel"/> with a status code of 500 and the exception message.
         /// </remarks>
-        public ApiResponseModel PostAsync(string endpoint, string body, string jwtToken = null);
+        public Task<ApiResponseModel> PostAsync(string endpoint, string body, string jwtToken = null);
 
         /// <summary>
         /// Sends an asynchronous GET request to the specified API endpoint with an optional JWT token.
@@ -36,7 +36,7 @@ namespace Rogue.Web.Helpers
         /// This method constructs a GET request with the specified endpoint. If a JWT token is provided, it is added to the request's authorization header. The method captures the response from the API and deserializes it into an <see cref="ApiResponseModel"/>.
         /// In case of any exception, the method logs the error and returns an <see cref="ApiResponseModel"/> with a status code of 500 and the exception message.
         /// </remarks>
-        public ApiResponseModel GetAsync(string endpoint, string jwtToken = null);
+        public Task<ApiResponseModel> GetAsync(string endpoint, string jwtToken = null);
 
         /// <summary>
         /// Sends an asynchronous POST request to the specified API endpoint with multipart form data and an optional JWT token.
@@ -61,7 +61,7 @@ namespace Rogue.Web.Helpers
         /// This method constructs a DELETE request with the specified endpoint. If a JWT token is provided, it is added to the request's authorization header. The method captures the response from the API and deserializes it into an <see cref="ApiResponseModel"/>.
         /// In case of any exception, the method logs the error and returns an <see cref="ApiResponseModel"/> with a status code of 500 and the exception message.
         /// </remarks>
-        public ApiResponseModel DeleteAsync(string endpoint, string jwtToken = null);
+        public Task<ApiResponseModel> DeleteAsync(string endpoint, string jwtToken = null);
     }
 
     public class ApiHelper : IApiHelper
@@ -82,7 +82,7 @@ namespace Rogue.Web.Helpers
            
         }
 
-        public ApiResponseModel PostAsync(string endpoint, string body, string jwtToken = null)
+        public async Task<ApiResponseModel> PostAsync(string endpoint, string body, string jwtToken = null)
         {
             //_url = _url + endpoint;
             if (body == null)
@@ -95,17 +95,40 @@ namespace Rogue.Web.Helpers
                 {
                     _httpClient.BaseAddress = new Uri(baseAddress);
                 }
+
+                _logger.LogInformation($"[DEBUGGER:] API Base Address: {_httpClient.BaseAddress}");
+                _logger.LogInformation($"[DEBUGGER:] API Endpoint: {endpoint}");
+                _logger.LogInformation($"[DEBUGGER:] Full URL: {_httpClient.BaseAddress}{endpoint}");
+
                 if (jwtToken != null)
                     _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
                 var contentData = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
-                HttpResponseMessage response = _httpClient.PostAsync(endpoint, contentData).Result;
-                string output = response.Content.ReadAsStringAsync().Result;
+                HttpResponseMessage response = await _httpClient.PostAsync(endpoint, contentData);
+                string output = await response.Content.ReadAsStringAsync();
 
                 // DIAGNOSTIC: Log raw API response
-                _logger.LogInformation($"API Response Status: {response.StatusCode}");
-                _logger.LogInformation($"API Response Body (first 500 chars): {(output.Length > 500 ? output.Substring(0, 500) : output)}");
+                _logger.LogInformation($"[DEBUGGER:] API Response Status: {response.StatusCode}");
+                _logger.LogInformation($"[DEBUGGER:] API Response Content-Type: {response.Content.Headers.ContentType}");
+                _logger.LogInformation($"[DEBUGGER:] API Response Body (first 500 chars): {(output.Length > 500 ? output.Substring(0, 500) : output)}");
 
-                return JsonConvert.DeserializeObject<ApiResponseModel>(output);
+                _logger.LogInformation($"[DEBUGGER:] Attempting to deserialize response as ApiResponseModel");
+                var deserializedResponse = JsonConvert.DeserializeObject<ApiResponseModel>(output);
+
+                if (deserializedResponse == null)
+                {
+                    _logger.LogError($"[DEBUGGER:] CRITICAL - Deserialization returned NULL! Response was not valid JSON.");
+                    _logger.LogError($"[DEBUGGER:] HTTP Status: {response.StatusCode}");
+                    _logger.LogError($"[DEBUGGER:] Raw output: {output}");
+
+                    return new ApiResponseModel
+                    {
+                        Code = (int)response.StatusCode,
+                        Message = $"API returned invalid response (HTTP {(int)response.StatusCode}). Expected JSON, received: {response.Content.Headers.ContentType}"
+                    };
+                }
+
+                _logger.LogInformation($"[DEBUGGER:] Deserialization successful");
+                return deserializedResponse;
             }
             catch (Exception ex)
             {
@@ -161,7 +184,7 @@ namespace Rogue.Web.Helpers
             }
         }
 
-        public ApiResponseModel GetAsync(string endpoint, string jwtToken = null)
+        public async Task<ApiResponseModel> GetAsync(string endpoint, string jwtToken = null)
         {
             try
             {
@@ -173,9 +196,20 @@ namespace Rogue.Web.Helpers
                 }
                 if (jwtToken != null)
                     _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
-                HttpResponseMessage response = _httpClient.GetAsync(endpoint).Result;
-                string output = response.Content.ReadAsStringAsync().Result;
-                return JsonConvert.DeserializeObject<ApiResponseModel>(output);
+                HttpResponseMessage response = await _httpClient.GetAsync(endpoint);
+                string output = await response.Content.ReadAsStringAsync();
+
+                var deserializedResponse = JsonConvert.DeserializeObject<ApiResponseModel>(output);
+                if (deserializedResponse == null)
+                {
+                    _logger.LogError($"[DEBUGGER:] GetAsync deserialization returned NULL for endpoint: {endpoint}");
+                    return new ApiResponseModel
+                    {
+                        Code = (int)response.StatusCode,
+                        Message = $"API returned invalid response (HTTP {(int)response.StatusCode})"
+                    };
+                }
+                return deserializedResponse;
             }
             catch (Exception ex)
             {
@@ -189,7 +223,7 @@ namespace Rogue.Web.Helpers
             }
         }
 
-        public ApiResponseModel DeleteAsync(string endpoint, string jwtToken = null)
+        public async Task<ApiResponseModel> DeleteAsync(string endpoint, string jwtToken = null)
         {
             try
             {
@@ -200,9 +234,20 @@ namespace Rogue.Web.Helpers
                 }
                 if (jwtToken != null)
                     _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
-                HttpResponseMessage response = _httpClient.DeleteAsync(endpoint).Result;
-                string output = response.Content.ReadAsStringAsync().Result;
-                return JsonConvert.DeserializeObject<ApiResponseModel>(output);
+                HttpResponseMessage response = await _httpClient.DeleteAsync(endpoint);
+                string output = await response.Content.ReadAsStringAsync();
+
+                var deserializedResponse = JsonConvert.DeserializeObject<ApiResponseModel>(output);
+                if (deserializedResponse == null)
+                {
+                    _logger.LogError($"[DEBUGGER:] DeleteAsync deserialization returned NULL for endpoint: {endpoint}");
+                    return new ApiResponseModel
+                    {
+                        Code = (int)response.StatusCode,
+                        Message = $"API returned invalid response (HTTP {(int)response.StatusCode})"
+                    };
+                }
+                return deserializedResponse;
             }
             catch (Exception ex)
             {

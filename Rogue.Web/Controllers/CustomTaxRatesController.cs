@@ -44,10 +44,10 @@ namespace Rogue.Web.Controllers
         /// via the <see cref="ViewBag"/> for rendering.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=CustomTaxRates", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=CustomTaxRates", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -76,7 +76,7 @@ namespace Rogue.Web.Controllers
         /// the grid name "CustomTaxRates". The method handles both successful and unsuccessful responses, logging any errors that
         /// occur during the process.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -94,7 +94,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -125,13 +125,13 @@ namespace Rogue.Web.Controllers
         /// It uses the token from the user's claims for authentication. The method handles both successful and unsuccessful responses,
         /// logging any errors that occur during the process.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=CustomTaxRates", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=CustomTaxRates", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -164,7 +164,7 @@ namespace Rogue.Web.Controllers
         /// request. The method handles both successful and unsuccessful responses, logging any errors that occur during the process.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllCustomTaxRates([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllCustomTaxRates([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -178,7 +178,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("CustomTaxRates/GetAllCustomTaxRates", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("CustomTaxRates/GetAllCustomTaxRates", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     CustomTaxRatesViewModelData objDataResponse = JsonConvert.DeserializeObject<CustomTaxRatesViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -215,13 +215,13 @@ namespace Rogue.Web.Controllers
         /// flags to control the state of the form.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddCustomTaxRates()
+        public async Task<IActionResult> AddCustomTaxRates()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomTaxRates/Add", tokenValue);
+                response = await _apiHelper.GetAsync("CustomTaxRates/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     CustomTaxRatesViewModel customTaxRatesViewModel = JsonConvert.DeserializeObject<CustomTaxRatesViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -256,7 +256,7 @@ namespace Rogue.Web.Controllers
         /// for saving or updating the custom tax rate. The method uses the user's authentication token to authorize the request. It handles
         /// both success and failure scenarios, logging any exceptions that occur during the process.
         /// </remarks>
-        public IActionResult SaveOrUpdate(CustomTaxRatesViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(CustomTaxRatesViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -264,7 +264,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("CustomTaxRates/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("CustomTaxRates/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -300,13 +300,13 @@ namespace Rogue.Web.Controllers
         /// both successful data retrieval and error scenarios, logging exceptions as needed.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string id)
+        public async Task<IActionResult> Edit(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomTaxRates/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("CustomTaxRates/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     CustomTaxRatesViewModel customTaxRatesViewModel = JsonConvert.DeserializeObject<CustomTaxRatesViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -340,13 +340,13 @@ namespace Rogue.Web.Controllers
         /// is returned.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("CustomTaxRates/Delete?id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("CustomTaxRates/Delete?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -380,13 +380,13 @@ namespace Rogue.Web.Controllers
         /// the method handles these scenarios by logging the error and returning a JSON response with the error details.
         /// </remarks>
         [HttpGet]
-        public IActionResult CustomTaxNameFilter()
+        public async Task<IActionResult> CustomTaxNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomTaxRates/CustomTaxNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("CustomTaxRates/CustomTaxNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -420,13 +420,13 @@ namespace Rogue.Web.Controllers
         /// the method handles these scenarios by logging the error and returning a JSON response with the error details.
         /// </remarks>
         [HttpGet]
-        public IActionResult StateAgencyNameFilter()
+        public async Task<IActionResult> StateAgencyNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomTaxRates/StateAgencyNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("CustomTaxRates/StateAgencyNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -460,13 +460,13 @@ namespace Rogue.Web.Controllers
         /// the method handles these scenarios by logging the error and returning a JSON response with the error details.
         /// </remarks>
         [HttpGet]
-        public IActionResult TaxDepartmentNameFilter()
+        public async Task<IActionResult> TaxDepartmentNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomTaxRates/TaxDepartmentNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("CustomTaxRates/TaxDepartmentNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

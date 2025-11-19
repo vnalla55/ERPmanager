@@ -32,7 +32,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetAllYardLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllYardLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -46,7 +46,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("YardLocation/GetAllYardLocation", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("YardLocation/GetAllYardLocation", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     YardLocationViewModelData objDataResponse = JsonConvert.DeserializeObject<YardLocationViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -75,7 +75,7 @@ namespace Rogue.Web.Controllers
             return View(new YardLocationViewModel());
         }
 
-        public IActionResult SaveOrUpdate(YardLocationViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(YardLocationViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -83,7 +83,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("YardLocation/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("YardLocation/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -103,13 +103,13 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult Edit(string yardid, bool IsViewOnly = false)
+        public async Task<IActionResult> Edit(string yardid, bool IsViewOnly = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("YardLocation/Edit?yardLocationId=" + yardid, tokenValue);
+                response = await _apiHelper.GetAsync("YardLocation/Edit?yardLocationId=" + yardid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     YardLocationViewModel yardLocationViewModel = JsonConvert.DeserializeObject<YardLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

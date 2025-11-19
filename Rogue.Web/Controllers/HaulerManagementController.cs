@@ -44,10 +44,10 @@ namespace Rogue.Web.Controllers
         /// to be used in the view. If the response indicates an error or no data, it sets the `ViewBag.CloumnList` to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=HaulerManagement", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=HaulerManagement", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -76,7 +76,7 @@ namespace Rogue.Web.Controllers
         /// - Serializing the data to JSON and sending it to the server using a POST request.
         /// - Handling responses based on the success or failure of the API call and logging any exceptions encountered.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -94,7 +94,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -127,13 +127,13 @@ namespace Rogue.Web.Controllers
         /// - Returns the response as JSON if the API call fails or if no data is available.
         /// - Logs any exceptions encountered during the process.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=HaulerManagement", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=HaulerManagement", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -170,7 +170,7 @@ namespace Rogue.Web.Controllers
         /// - Logs any exceptions encountered during the process.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllHauler([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllHauler([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -184,7 +184,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("HaulerManagement/GetAllHauler", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("HaulerManagement/GetAllHauler", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     HaulerViewModelData objDataResponse = JsonConvert.DeserializeObject<HaulerViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -247,7 +247,7 @@ namespace Rogue.Web.Controllers
         /// It uses the user's token for authentication. 
         /// If an exception occurs, it logs the error and returns an internal server error response with the exception message.
         /// </remarks>
-        public IActionResult SaveOrUpdate(HaulerViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(HaulerViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -255,7 +255,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("HaulerManagement/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("HaulerManagement/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -289,13 +289,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, it logs the error and returns an internal server error response with the exception message.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string Id)
+        public async Task<IActionResult> Edit(string Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("HaulerManagement/Edit?haulerId=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("HaulerManagement/Edit?haulerId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     HaulerViewModel haulerManagementViewModel = JsonConvert.DeserializeObject<HaulerViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -328,13 +328,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, it logs the error and returns an internal server error response with the exception message.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(string Id)
+        public async Task<IActionResult> DetailView(string Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("HaulerManagement/Edit?haulerId=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("HaulerManagement/Edit?haulerId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     HaulerViewModel haulerManagementViewModel = JsonConvert.DeserializeObject<HaulerViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -367,13 +367,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, it logs the error and returns an internal server error response with the exception message.
         /// </remarks
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(string Id)
+        public async Task<IActionResult> Delete(string Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("HaulerManagement/Delete?haulerId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("HaulerManagement/Delete?haulerId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -404,13 +404,13 @@ namespace Rogue.Web.Controllers
         /// This method sends a GET request to the "Common/GetAllHaulerName" endpoint to fetch the list of hauler names.
         /// It uses the user's token for authentication. In case of an exception, it logs the error and returns an internal server error response with the exception message.
         /// </remarks>
-        public IActionResult HaulerNameFilter()
+        public async Task<IActionResult> HaulerNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetAllHaulerName", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetAllHaulerName", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -432,7 +432,7 @@ namespace Rogue.Web.Controllers
 
         public byte[] FileContents { get; set; }
 
-        public ActionResult ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -448,7 +448,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("HaulerManagement/GetAllHauler", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("HaulerManagement/GetAllHauler", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 HaulerViewModelData objDataResponse = JsonConvert.DeserializeObject<HaulerViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -488,7 +488,7 @@ namespace Rogue.Web.Controllers
             }
         }
         [ValidateUserPermission("Delete")]
-        public IActionResult AllDelete(List<Guid> ids)
+        public async Task<IActionResult> AllDelete(List<Guid> ids)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -496,7 +496,7 @@ namespace Rogue.Web.Controllers
 
                 string requestBody = JsonConvert.SerializeObject(ids, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("HaulerManagement/AllDelete", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("HaulerManagement/AllDelete", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

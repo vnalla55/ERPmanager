@@ -39,11 +39,11 @@ namespace Rogue.Web.Controllers
         /// - If the API request is successful and data is returned, it deserializes the data into a list of <see cref="EmailNoticeRecipientsViewModel"/> objects and returns it as a partial view.
         /// - If the API request fails or no data is returned, it returns a JSON response containing an empty <see cref="EmailNoticeRecipientsViewModel"/> object with a success status code of 200.
         /// </remarks>
-        public IActionResult EmailNoticeRecipientsList()
+        public async Task<IActionResult> EmailNoticeRecipientsList()
         {
             ApiResponseModel response = new ApiResponseModel();
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            response = _apiHelper.GetAsync("EmailNoticeRecipients/GetEmailNoticeRecipientsList", tokenValue);
+            response = await _apiHelper.GetAsync("EmailNoticeRecipients/GetEmailNoticeRecipientsList", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 var emailNoticeRecipientsViewModel = JsonConvert.DeserializeObject<List<EmailNoticeRecipientsViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -72,7 +72,7 @@ namespace Rogue.Web.Controllers
         /// - In case of an exception, it logs the error and returns a JSON response with an empty <see cref="EmailNoticeRecipientsViewModel"/> object and a success status code of 200.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             try
             {
@@ -80,7 +80,7 @@ namespace Rogue.Web.Controllers
                 //    ViewBag.Message = (string)TempData["Message"];
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("EmailNoticeRecipients/GetEmailNoticeRecipients", tokenValue);
+                response = await _apiHelper.GetAsync("EmailNoticeRecipients/GetEmailNoticeRecipients", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     var emailNoticeRecipientsViewModel = JsonConvert.DeserializeObject<EmailNoticeRecipientsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -117,7 +117,7 @@ namespace Rogue.Web.Controllers
         /// - In case of an exception, it logs the error and returns a JSON response with an internal server error status code (500) and the exception message.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult SaveOrUpdateEmailNoticeRecipients(EmailNoticeRecipientsViewModel request)
+        public async Task<IActionResult> SaveOrUpdateEmailNoticeRecipients(EmailNoticeRecipientsViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -125,7 +125,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("EmailNoticeRecipients/UpdateEmailNoticeRecipients", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("EmailNoticeRecipients/UpdateEmailNoticeRecipients", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     //TempData["Message"] = response.Message;

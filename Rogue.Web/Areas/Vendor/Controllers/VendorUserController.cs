@@ -33,7 +33,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetAllUsers([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllUsers([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -47,7 +47,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("VendorUsers/GetVendorUsers", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("VendorUsers/GetVendorUsers", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorUsersListViewModelData userListModel = JsonConvert.DeserializeObject<VendorUsersListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -69,13 +69,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult AddVendorUser()
+        public async Task<IActionResult> AddVendorUser()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("VendorUsers/AddVendorUser", tokenValue);
+                response = await _apiHelper.GetAsync("VendorUsers/AddVendorUser", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorUserViewModel vendorUserViewModel = JsonConvert.DeserializeObject<VendorUserViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -96,7 +96,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult SaveOrUpdate(VendorUserViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(VendorUserViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -104,7 +104,7 @@ namespace Rogue.Web.Areas.Vendor.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("VendorUsers/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("VendorUsers/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -124,13 +124,13 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             }
         }
 
-        public IActionResult Edit(string id, bool IsViewOnly = false)
+        public async Task<IActionResult> Edit(string id, bool IsViewOnly = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("VendorUsers/Edit?Id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("VendorUsers/Edit?Id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorUserViewModel vendorUserViewModel = JsonConvert.DeserializeObject<VendorUserViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

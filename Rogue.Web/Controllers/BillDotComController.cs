@@ -24,10 +24,10 @@ namespace Rogue.Web.Controllers
             _apiHelper = apiHelper;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("BillDotCom/GetWriteToBillComSetting", tokenValue);
+            var response = await _apiHelper.GetAsync("BillDotCom/GetWriteToBillComSetting", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 SoloToBillDotComEnableViewModel soloToBillDotComEnableViewModel = JsonConvert.DeserializeObject<SoloToBillDotComEnableViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -46,14 +46,14 @@ namespace Rogue.Web.Controllers
         /// The method returns a JSON response indicating the result of the operation. 
         /// If an error occurs during the operation, it logs the error and returns an internal server error response.
         /// </remarks>
-        public IActionResult SaveOrUpdate(SoloToBillDotComEnableViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(SoloToBillDotComEnableViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("BillDotCom/SaveSetting", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BillDotCom/SaveSetting", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -76,7 +76,7 @@ namespace Rogue.Web.Controllers
         //{
         //    try
         //    {
-        //        var response = _apiHelper.GetAsync("BillDotCom/Login");
+        //        var response = await _apiHelper.GetAsync("BillDotCom/Login");
         //        return Json(response);
         //    }
         //    catch (Exception ex)
@@ -86,12 +86,12 @@ namespace Rogue.Web.Controllers
         //    }
         //}
 
-        public IActionResult SyncBillDotComVendor()
+        public async Task<IActionResult> SyncBillDotComVendor()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComVendor", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComVendor", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -101,12 +101,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComPaymentTerms()
+        public async Task<IActionResult> SyncBillDotComPaymentTerms()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComPaymentTerms", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComPaymentTerms", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -116,12 +116,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComLocations()
+        public async Task<IActionResult> SyncBillDotComLocations()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComLocations", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComLocations", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -131,12 +131,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComChartOfAccounts()
+        public async Task<IActionResult> SyncBillDotComChartOfAccounts()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComChartOfAccounts", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComChartOfAccounts", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -146,12 +146,12 @@ namespace Rogue.Web.Controllers
             }
         }
         
-        public IActionResult PeriodicSyncBillComChartOfAccountsAddUpdate()
+        public async Task<IActionResult> PeriodicSyncBillComChartOfAccountsAddUpdate()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/PeriodicSyncBillDotComChartOfAccountsAUD", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/PeriodicSyncBillDotComChartOfAccountsAUD", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -163,12 +163,12 @@ namespace Rogue.Web.Controllers
 
 
 
-        public IActionResult SyncBillDotComBills()
+        public async Task<IActionResult> SyncBillDotComBills()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComBills", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComBills", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -178,12 +178,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComBillPay()
+        public async Task<IActionResult> SyncBillDotComBillPay()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComBillPay", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComBillPay", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -193,12 +193,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComBillAttachments()
+        public async Task<IActionResult> SyncBillDotComBillAttachments()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComBillAttachments", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComBillAttachments", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -208,12 +208,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComBillNotes()
+        public async Task<IActionResult> SyncBillDotComBillNotes()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComBillNotes", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComBillNotes", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -223,12 +223,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComAccountingClass()
+        public async Task<IActionResult> SyncBillDotComAccountingClass()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComAccountingClass", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComAccountingClass", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -238,12 +238,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComCustomer()
+        public async Task<IActionResult> SyncBillDotComCustomer()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComCustomers", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComCustomers", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -253,12 +253,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SyncBillDotComBillApprovers()
+        public async Task<IActionResult> SyncBillDotComBillApprovers()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/SyncBillDotComBillApprovers", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/SyncBillDotComBillApprovers", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -270,12 +270,12 @@ namespace Rogue.Web.Controllers
 
 
 
-        public IActionResult UpdateBillsIdsData()
+        public async Task<IActionResult> UpdateBillsIdsData()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("BillDotCom/UpdateBillsIdsData", tokenValue);
+                var response = await _apiHelper.GetAsync("BillDotCom/UpdateBillsIdsData", tokenValue);
                 return Json(response);
             }
             catch (Exception ex)

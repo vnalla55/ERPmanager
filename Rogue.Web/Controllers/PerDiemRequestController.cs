@@ -47,10 +47,10 @@ namespace Rogue.Web.Controllers
         /// If the API request fails or no data is found, ViewBag.CloumnList is set to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PerDiemRequest", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PerDiemRequest", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -79,7 +79,7 @@ namespace Rogue.Web.Controllers
         /// It uses the token obtained from user claims for authentication.
         /// In case of an exception, an error message is logged, and the response is returned with an appropriate error status.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -97,7 +97,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -128,13 +128,13 @@ namespace Rogue.Web.Controllers
         /// It uses the token obtained from user claims for authentication.
         /// In case of an exception, an error message is logged, and the response is returned with an appropriate error status.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PerDiemRequest", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PerDiemRequest", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -167,7 +167,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, an error message is logged, and the response is returned with an appropriate error status.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllPerDiemRequest([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPerDiemRequest([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -181,7 +181,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("PerDiemRequest/GetAllPerDiemRequest", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PerDiemRequest/GetAllPerDiemRequest", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PerDiemRequestListViewModelData objDataResponse = JsonConvert.DeserializeObject<PerDiemRequestListViewModelData>(response.Data.ToString());
@@ -219,13 +219,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, an error message is logged, and an empty view model is returned.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddPerDiemRequest()
+        public async Task<IActionResult> AddPerDiemRequest()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerDiemRequest/Add", tokenValue);
+                response = await _apiHelper.GetAsync("PerDiemRequest/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PerDiemRequestViewModel itemClassViewModel = JsonConvert.DeserializeObject<PerDiemRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -267,14 +267,14 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during the process, an error message is logged, and `null` is returned.
         /// </remarks>
         [HttpGet]
-        public IActionResult GetPerDiem(Guid perdiemId)
+        public async Task<IActionResult> GetPerDiem(Guid perdiemId)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 PerDiemRequestViewModel perdiemModel = new PerDiemRequestViewModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerDiemRequest/GetPerDiem?perdiemId=" + perdiemId, tokenValue);
+                response = await _apiHelper.GetAsync("PerDiemRequest/GetPerDiem?perdiemId=" + perdiemId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     perdiemModel = JsonConvert.DeserializeObject<PerDiemRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -309,7 +309,7 @@ namespace Rogue.Web.Controllers
         /// If the response does not meet these criteria, the response is returned as is.
         /// In case of an exception, the error message is logged, and an internal server error response is returned.
         /// </remarks>
-        public IActionResult SaveOrUpdate(PerDiemRequestViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(PerDiemRequestViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -317,7 +317,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("PerDiemRequest/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PerDiemRequest/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -353,13 +353,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the error is logged, and an internal server error response is returned.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string Id)
+        public async Task<IActionResult> Edit(string Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerDiemRequest/Edit?id=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("PerDiemRequest/Edit?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PerDiemRequestViewModel perDiemRequestViewModel = JsonConvert.DeserializeObject<PerDiemRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -395,13 +395,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the error message is logged, and an internal server error response is returned.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("PerDiemRequest/Delete?Id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("PerDiemRequest/Delete?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -439,7 +439,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the error message is logged, and a JSON response indicating an internal server error is returned.
         /// </remarks>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult PerDiemRequestApproveReject(Guid id, int status, string reason = "")
+        public async Task<IActionResult> PerDiemRequestApproveReject(Guid id, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -452,7 +452,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("PerDiemRequest/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PerDiemRequest/ChangeApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -519,13 +519,13 @@ namespace Rogue.Web.Controllers
         /// it logs the error and returns a JSON response with the error details.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(string id)
+        public async Task<IActionResult> DetailView(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerDiemRequest/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("PerDiemRequest/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PerDiemRequestViewModel perDiemRequestViewModel = JsonConvert.DeserializeObject<PerDiemRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -555,13 +555,13 @@ namespace Rogue.Web.Controllers
         /// The names are returned as a list of `SelectListItem` objects, which can be used to populate a dropdown or filter.
         /// If the API call fails or an exception occurs, the method logs the error and returns a JSON response with error information.
         /// </remarks>
-        public IActionResult PerDiemRequestEmployeeNameFilter()
+        public async Task<IActionResult> PerDiemRequestEmployeeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerDiemRequest/PerDiemRequestEmployeeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PerDiemRequest/PerDiemRequestEmployeeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -593,14 +593,14 @@ namespace Rogue.Web.Controllers
         /// The names are returned as a list of `SelectListItem` objects, which can be used to populate a dropdown or filter.
         /// If the API call fails or an exception occurs, the method logs the error and returns a JSON response with error information.
         /// </remarks>
-        public IActionResult PerDiemRequestNameFilter()
+        public async Task<IActionResult> PerDiemRequestNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerDiemRequest/PerDiemRequestNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PerDiemRequest/PerDiemRequestNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -633,13 +633,13 @@ namespace Rogue.Web.Controllers
         /// The UOM values are returned as a list of `SelectListItem` objects, which can be used to populate a dropdown or filter.
         /// If the API call fails or an exception occurs, the method logs the error and returns a JSON response with error information.
         /// </remarks>
-        public IActionResult PerDiemRequestUOMFilter()
+        public async Task<IActionResult> PerDiemRequestUOMFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerDiemRequest/PerDiemRequestUOMFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PerDiemRequest/PerDiemRequestUOMFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -671,13 +671,13 @@ namespace Rogue.Web.Controllers
         /// The job types are returned as a list of `SelectListItem` objects, which can be used to populate a dropdown or filter.
         /// If the API call fails or an exception occurs, the method logs the error and returns a JSON response with error information.
         /// </remarks>
-        public IActionResult PerDiemJTFilter()
+        public async Task<IActionResult> PerDiemJTFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PerDiemRequest/PerDiemJTFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PerDiemRequest/PerDiemJTFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

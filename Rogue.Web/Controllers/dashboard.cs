@@ -39,13 +39,13 @@ namespace Rogue.Web.Controllers
         /// and passed to the view. If the API call fails or an exception occurs, the method handles these scenarios by logging the error 
         /// and returning a JSON response with the error details.
         /// </remarks>
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetUserDashboardData", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetUserDashboardData", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UserDashboardViewModel data = JsonConvert.DeserializeObject<UserDashboardViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -80,14 +80,14 @@ namespace Rogue.Web.Controllers
         /// into a list of <see cref="SelectListItem"/> and returned to the client. If there is an error in retrieving the data or an 
         /// exception occurs, the method handles these scenarios by logging the error and returning a JSON response with the error details.
         /// </remarks>
-        public IActionResult GetMenuNames(string menuName)
+        public async Task<IActionResult> GetMenuNames(string menuName)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetAllMenuItems?menuName=" + menuName, tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetAllMenuItems?menuName=" + menuName, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

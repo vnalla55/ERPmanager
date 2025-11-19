@@ -41,13 +41,13 @@ namespace Rogue.Web.Controllers
         /// It expects a JSON response containing the user's profile data, which is deserialized into a `UserProfileViewModel` object.
         /// In the event of an error or if the data cannot be retrieved, the view will still be displayed, but with an empty profile view model.
         /// </remarks>
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/AddProfile", tokenValue);
+                response = await _apiHelper.GetAsync("User/AddProfile", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UserProfileViewModel companyViewModel = JsonConvert.DeserializeObject<UserProfileViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -80,13 +80,13 @@ namespace Rogue.Web.Controllers
         /// It expects a JSON response containing a list of counties, which is deserialized into a list of `SelectListItem` objects.
         /// If an error occurs during the process, the method logs the error and returns the response with the error details.
         /// </remarks>
-        public IActionResult FillCountyDdl(long stateId)
+        public async Task<IActionResult> FillCountyDdl(long stateId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/FillCountyByStateId?stateId=" + stateId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/FillCountyByStateId?stateId=" + stateId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -119,13 +119,13 @@ namespace Rogue.Web.Controllers
         /// It expects a JSON response containing a list of cities, which is deserialized into a list of `SelectListItem` objects.
         /// If an error occurs during the process, the method logs the error and returns the response with the error details.
         /// </remarks>
-        public IActionResult FillCityDdl(long countyId)
+        public async Task<IActionResult> FillCityDdl(long countyId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/FillCity?countyId=" + countyId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/FillCity?countyId=" + countyId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -175,14 +175,14 @@ namespace Rogue.Web.Controllers
         /// In case of any errors during the process, the method logs the exception and returns a JSON response containing the error details.
         /// </remarks>
         [HttpPost]
-        public IActionResult ChangePassword(ChangePasswordViewModel request)
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("User/ChangePassword", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("User/ChangePassword", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -217,7 +217,7 @@ namespace Rogue.Web.Controllers
         /// In case of any errors during the process, the method logs the exception and returns a JSON response containing the error details.
         /// </remarks>
         [HttpPost]
-        public IActionResult SaveOrUpdate(UserProfileViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(UserProfileViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -236,7 +236,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("User/ProfileSave", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("User/ProfileSave", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UserSession.FullName = request.FirstName + " " + request.LastName;

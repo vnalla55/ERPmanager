@@ -51,10 +51,10 @@ namespace Rogue.Web.Controllers
         /// In case of failure, it initializes the <see cref="ViewBag.CloumnList"/> with null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Holiday", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Holiday", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -82,7 +82,7 @@ namespace Rogue.Web.Controllers
         /// serializes this object to JSON and sends it to the API for saving. The user's authentication token is used to authorize the request.
         /// In case of an exception, the error is logged and the response returned indicates failure.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -100,7 +100,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -130,13 +130,13 @@ namespace Rogue.Web.Controllers
         /// for the "Holiday" page. The request includes the user's authentication token. If the API call succeeds and returns data, it is 
         /// included in the JSON response. In case of an exception, the error is logged, and the response will indicate failure or an empty result.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Holiday", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Holiday", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -169,7 +169,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the error is logged, and the response will reflect failure or an empty result.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetHoliday([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetHoliday([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -183,7 +183,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("Holiday/GetAllHolidays", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Holiday/GetAllHolidays", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     HolidayMasterViewModelData objDataResponse = JsonConvert.DeserializeObject<HolidayMasterViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -238,7 +238,7 @@ namespace Rogue.Web.Controllers
         /// The API token is obtained from the user's claims. If the API call is successful and returns data, the response is returned as JSON. 
         /// If any errors occur during the process, the method catches the exception, logs it, and returns an internal server error response as JSON.
         /// </remarks>
-        public IActionResult SaveOrUpdate(HolidayMasterViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(HolidayMasterViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -246,7 +246,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("Holiday/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Holiday/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -281,13 +281,13 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or an exception is thrown, the method logs the error and returns an internal server error response as JSON.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(long Id)
+        public async Task<IActionResult> Edit(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Holiday/Edit?Id=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("Holiday/Edit?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     HolidayMasterViewModel holidayMasterViewModel = JsonConvert.DeserializeObject<HolidayMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -321,13 +321,13 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or an exception is thrown, the method logs the error and returns an internal server error response as JSON.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(long Id)
+        public async Task<IActionResult> DetailView(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Holiday/Edit?Id=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("Holiday/Edit?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     HolidayMasterViewModel holidayMasterViewModel = JsonConvert.DeserializeObject<HolidayMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -360,13 +360,13 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or an exception is thrown, the method logs the error and returns an internal server error response as JSON.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(long Id)
+        public async Task<IActionResult> Delete(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("Holiday/Delete?Id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("Holiday/Delete?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -425,7 +425,7 @@ namespace Rogue.Web.Controllers
         /// Otherwise, appropriate error messages are returned for invalid file types or missing files.
         /// </remarks>
         [HttpPost]
-        public IActionResult UploadExcel(IFormFile files)
+        public async Task<IActionResult> UploadExcel(IFormFile files)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -484,7 +484,7 @@ namespace Rogue.Web.Controllers
                                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                                 string requestBody = JsonConvert.SerializeObject(holidayMasterViewModels, Formatting.Indented);
-                                response = _apiHelper.PostAsync("Holiday/ImportExcelSave", requestBody, tokenValue);
+                                response = await _apiHelper.PostAsync("Holiday/ImportExcelSave", requestBody, tokenValue);
                                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                                 {
                                     return Json(response);
@@ -553,13 +553,13 @@ namespace Rogue.Web.Controllers
         /// or if the response is not successful, the method will return a JSON object with the appropriate status code and error message.
         /// </remarks>
         [HttpGet]
-        public IActionResult GetHolidayNameFilter()
+        public async Task<IActionResult> GetHolidayNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Holiday/GetHolidayNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Holiday/GetHolidayNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

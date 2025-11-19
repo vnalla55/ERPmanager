@@ -45,10 +45,10 @@ namespace Rogue.Web.Controllers
         /// `ViewBag.CloumnList` is set to null. The view is then returned with this column configuration.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult POReleaseLog()
+        public async Task<IActionResult> POReleaseLog()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=POReleaseLog", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=POReleaseLog", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -76,7 +76,7 @@ namespace Rogue.Web.Controllers
         /// if the list is empty; if so, it returns a response with data set to 0. If the save operation is successful (HTTP status 200 OK),
         /// it returns the response from the API. In case of an error, it logs the exception and returns the response object.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -94,7 +94,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -126,13 +126,13 @@ namespace Rogue.Web.Controllers
         /// If the API call is successful and data is available, it returns the JSON response with the grid configuration.
         /// If an exception occurs during the process, it logs the error and returns the response object, potentially with an error message.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=POReleaseLog", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=POReleaseLog", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -167,7 +167,7 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs during the process, the error is logged, and an error response is returned.
         /// </remarks>
         [HttpPost]
-        public IActionResult POReleaseLog([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> POReleaseLog([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -181,7 +181,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("PurchaseOrder/POReleaseLog", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PurchaseOrder/POReleaseLog", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ReleaseAndTransferLogViewModelData objDataResponse = JsonConvert.DeserializeObject<ReleaseAndTransferLogViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -218,13 +218,13 @@ namespace Rogue.Web.Controllers
         /// These items can be used for populating filter options in a user interface.
         /// If an exception occurs during the process, the error is logged, and an error response is returned.
         /// </remarks>
-        public IActionResult POReleaseNumberFilter()
+        public async Task<IActionResult> POReleaseNumberFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/POReleaseNumberFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PurchaseOrder/POReleaseNumberFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -258,13 +258,13 @@ namespace Rogue.Web.Controllers
         /// These items can be used for populating filter options in a user interface.
         /// If an exception occurs during the process, the error is logged, and an error response is returned.
         /// </remarks>
-        public IActionResult POReleaseUserNameFilter()
+        public async Task<IActionResult> POReleaseUserNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/POReleaseUserNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PurchaseOrder/POReleaseUserNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -298,13 +298,13 @@ namespace Rogue.Web.Controllers
         /// These items can be used for populating filter options in a user interface.
         /// If an exception occurs during the process, the error is logged, and an error response is returned.
         /// </remarks>
-        public IActionResult POReleaseGLCodeNameFilter()
+        public async Task<IActionResult> POReleaseGLCodeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/POReleaseGLCodeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PurchaseOrder/POReleaseGLCodeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -338,13 +338,13 @@ namespace Rogue.Web.Controllers
         /// These items can be used for populating filter options in a user interface.
         /// If an exception occurs during the process, the error is logged, and an error response is returned.
         /// </remarks>
-        public IActionResult POReleaseHaulerNameFilter()
+        public async Task<IActionResult> POReleaseHaulerNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/POReleaseHaulerNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("PurchaseOrder/POReleaseHaulerNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

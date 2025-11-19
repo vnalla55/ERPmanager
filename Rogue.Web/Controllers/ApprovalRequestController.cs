@@ -28,10 +28,10 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ApprovalRequestList", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ApprovalRequestList", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -55,7 +55,7 @@ namespace Rogue.Web.Controllers
         /// <br>If an exception occurs, it will log the error and return the response.
         /// </returns>
         [HttpPost]
-        public IActionResult GetApprovalRequestList([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetApprovalRequestList([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -69,7 +69,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ApprovalsRequests/GetApprovalsRequestsList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ApprovalsRequests/GetApprovalsRequestsList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ApprovalsRequestsListViewModelData objDataResponse = JsonConvert.DeserializeObject<ApprovalsRequestsListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -100,13 +100,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method returns a JSON response with status code 500 (Internal Server Error) and logs the error details.
         /// </returns>
         [HttpGet]
-        public IActionResult ApprovalTypeFilter()
+        public async Task<IActionResult> ApprovalTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ApprovalsRequests/ApprovalTypeFilter", tokenValue);
+                response = await _apiHelper.GetAsync("ApprovalsRequests/ApprovalTypeFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -138,7 +138,7 @@ namespace Rogue.Web.Controllers
         /// The method returns a JSON response with the result of the operation. If an exception occurs, it logs the error and returns an internal server error response.
         /// </remarks>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult ChangeApprovedStatus(Guid Id, int approvedStatus, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(Guid Id, int approvedStatus, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -151,7 +151,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("ApprovalsRequests/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ApprovalsRequests/ChangeApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);

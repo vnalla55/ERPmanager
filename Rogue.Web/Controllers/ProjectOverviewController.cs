@@ -33,11 +33,11 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             string gridNames = "GrossProfitByProject,CostByProject,StatusByProject";
-            var response = _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=" + gridNames, tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=" + gridNames, tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -55,7 +55,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetGrossProfitByProject([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetGrossProfitByProject([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -69,7 +69,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ProjectOverview/GetGrossProfitByProject", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ProjectOverview/GetGrossProfitByProject", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     GrossProfitByProjectViewModelData objDataResponse = JsonConvert.DeserializeObject<GrossProfitByProjectViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -92,7 +92,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetCostByProject([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetCostByProject([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -106,7 +106,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ProjectOverview/GetCostByProject", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ProjectOverview/GetCostByProject", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     CostByProjectViewModelData objDataResponse = JsonConvert.DeserializeObject<CostByProjectViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -129,7 +129,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetStatusByProject([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetStatusByProject([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -143,7 +143,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ProjectOverview/GetStatusByProject", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ProjectOverview/GetStatusByProject", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     StatusByProjectViewModelData objDataResponse = JsonConvert.DeserializeObject<StatusByProjectViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -167,7 +167,7 @@ namespace Rogue.Web.Controllers
 
         public byte[] FileContents { get; set; }
 
-        public ActionResult ExportGrossProjAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportGrossProjAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -183,7 +183,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("ProjectOverview/GetGrossProfitByProject", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("ProjectOverview/GetGrossProfitByProject", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 GrossProfitByProjectViewModelData objDataResponse = JsonConvert.DeserializeObject<GrossProfitByProjectViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -228,7 +228,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public ActionResult ExportCostProjAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportCostProjAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -244,7 +244,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("ProjectOverview/GetCostByProject", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("ProjectOverview/GetCostByProject", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 CostByProjectViewModelData objDataResponse = JsonConvert.DeserializeObject<CostByProjectViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -291,7 +291,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public ActionResult ExportStatusProjAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportStatusProjAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -307,7 +307,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("ProjectOverview/GetStatusByProject", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("ProjectOverview/GetStatusByProject", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 StatusByProjectViewModelData objDataResponse = JsonConvert.DeserializeObject<StatusByProjectViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

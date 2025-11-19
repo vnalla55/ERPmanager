@@ -41,10 +41,10 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "View" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=UOMforCustomerAndVendor", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=UOMforCustomerAndVendor", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -68,7 +68,7 @@ namespace Rogue.Web.Controllers
         /// A JsonResult indicating the success or failure of the operation. If the list is empty, a response with a data value of 0 is returned. 
         /// If an exception occurs, it will log the error and return the response.
         /// </returns>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -86,7 +86,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -111,13 +111,13 @@ namespace Rogue.Web.Controllers
         /// A JsonResult containing the grid column configuration. If an exception occurs, it will log the error and return the response.
         ///  <br> If an exception occurs, it will log the error and return the response.
         /// </returns>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=UOMforCustomerAndVendor", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=UOMforCustomerAndVendor", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -144,7 +144,7 @@ namespace Rogue.Web.Controllers
         /// <br>If an exception occurs, it will log the error and return the response.
         /// </returns>
         [HttpPost]
-        public IActionResult GetAllUOMforCustomerAndVendor([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllUOMforCustomerAndVendor([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -158,7 +158,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("UOMforCustomerAndVendor/GetAllUOMforCustomerAndVendor", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("UOMforCustomerAndVendor/GetAllUOMforCustomerAndVendor", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UOMforCustomerAndVendorListViewModelData objDataResponse = JsonConvert.DeserializeObject<UOMforCustomerAndVendorListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -192,13 +192,13 @@ namespace Rogue.Web.Controllers
         /// Requires the "Add" permission as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddUOMforCustomerAndVendor()
+        public async Task<IActionResult> AddUOMforCustomerAndVendor()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/Add", tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UOMforCustomerAndVendorViewModel uOMforCustomerAndVendorViewModel = JsonConvert.DeserializeObject<UOMforCustomerAndVendorViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -228,7 +228,7 @@ namespace Rogue.Web.Controllers
         /// A JsonResult containing the result of the save or update operation. 
         /// <br>If an exception occurs, it will log the error and return a JsonResult with the error details.
         /// </returns>
-        public IActionResult SaveOrUpdate(UOMforCustomerAndVendorViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(UOMforCustomerAndVendorViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -236,7 +236,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("UOMforCustomerAndVendor/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("UOMforCustomerAndVendor/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TempData["Message"] = response.Message;
@@ -271,13 +271,13 @@ namespace Rogue.Web.Controllers
         /// Requires the "Update" permission as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string id, bool IsViewOnly = false)
+        public async Task<IActionResult> Edit(string id, bool IsViewOnly = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UOMforCustomerAndVendorViewModel uOMforCustomerAndVendorViewModel = JsonConvert.DeserializeObject<UOMforCustomerAndVendorViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -312,13 +312,13 @@ namespace Rogue.Web.Controllers
         /// Requires the "DetailView" permission as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult Views(string id)
+        public async Task<IActionResult> Views(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UOMforCustomerAndVendorViewModel uOMforCustomerAndVendorViewModel = JsonConvert.DeserializeObject<UOMforCustomerAndVendorViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -349,13 +349,13 @@ namespace Rogue.Web.Controllers
         /// Requires the "Delete" permission as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("UOMforCustomerAndVendor/Delete?id=" + id, tokenValue);
+                response = await _apiHelper.DeleteAsync("UOMforCustomerAndVendor/Delete?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -389,7 +389,7 @@ namespace Rogue.Web.Controllers
         /// Requires the "Approve/Reject" permission as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult ApproveReject(Guid id, int status, string reason = "")
+        public async Task<IActionResult> ApproveReject(Guid id, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -402,7 +402,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("UOMforCustomerAndVendor/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("UOMforCustomerAndVendor/ChangeApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -427,13 +427,13 @@ namespace Rogue.Web.Controllers
         /// A JsonResult containing a list of <see cref="SelectListItem"/> objects representing the base units of measure.
         /// <br>If an exception occurs, it will log the error and return a JsonResult with the error details.
         /// </returns>
-        public IActionResult FillBaseUnitOfMeasureDdl(Guid measureTypeId)
+        public async Task<IActionResult> FillBaseUnitOfMeasureDdl(Guid measureTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BaseUnitOfMeasure/FillBaseUnitOfMeasure?measureTypeId=" + measureTypeId, tokenValue);
+                response = await _apiHelper.GetAsync("BaseUnitOfMeasure/FillBaseUnitOfMeasure?measureTypeId=" + measureTypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -458,7 +458,7 @@ namespace Rogue.Web.Controllers
         //    try
         //    {
         //        var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-        //        response = _apiHelper.GetAsync("UnitOfMeasure/GetUOMDetails?unitOfMeasureId=" + unitOfMeasureId, tokenValue);
+        //        response = await _apiHelper.GetAsync("UnitOfMeasure/GetUOMDetails?unitOfMeasureId=" + unitOfMeasureId, tokenValue);
         //        if (response.Code == (int)HttpStatusCode.OK)
         //        {
         //            UOMDetailsByUnitOfMeasureId data = JsonConvert.DeserializeObject<UOMDetailsByUnitOfMeasureId>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -485,13 +485,13 @@ namespace Rogue.Web.Controllers
         /// A JsonResult containing a list of <see cref="SelectListItem"/> objects representing the customers or vendors.
         /// <br>If an exception occurs, it will log the error and return a JsonResult with the error details.
         /// </returns>
-        public IActionResult FillCustomerIdOrVendorDdl(int priceListTypeId)
+        public async Task<IActionResult> FillCustomerIdOrVendorDdl(int priceListTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/FillCustomerOrVendor?priceListId=" + priceListTypeId, tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/FillCustomerOrVendor?priceListId=" + priceListTypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -532,13 +532,13 @@ namespace Rogue.Web.Controllers
         /// <br>If successful, the list will be populated with UOM names.
         /// <br>If an error occurs, a JsonResult with error details will be returned.
         /// </returns>
-        public IActionResult UOMNameFilter()
+        public async Task<IActionResult> UOMNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/UOMNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/UOMNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -566,13 +566,13 @@ namespace Rogue.Web.Controllers
         /// <br>If successful, the list will be populated with UOM type names.
         /// <br>If an error occurs, a JsonResult with error details will be returned.
         /// </returns>
-        public IActionResult UOMTypeNameFilter()
+        public async Task<IActionResult> UOMTypeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/UOMTypeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/UOMTypeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -600,13 +600,13 @@ namespace Rogue.Web.Controllers
         /// <br>If successful, the list will be populated with base UOM type names.
         /// <br>If an error occurs, a JsonResult with error details will be returned.
         /// </returns>
-        public IActionResult BaseUOMTypeNameFilter()
+        public async Task<IActionResult> BaseUOMTypeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/BaseUOMTypeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/BaseUOMTypeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -634,13 +634,13 @@ namespace Rogue.Web.Controllers
         /// <br/>If the operation fails, it returns an API response indicating the failure.
         /// <br/>If an exception occurs, it will log the error and return a response with an internal server error message.
         /// </returns>
-        public IActionResult UOMPriceListTypeNameFilter()
+        public async Task<IActionResult> UOMPriceListTypeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/UOMPriceListTypeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/UOMPriceListTypeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -668,13 +668,13 @@ namespace Rogue.Web.Controllers
         /// If the operation fails, it returns an API response indicating the failure.
         /// <br/>If an exception occurs, it will log the error and return a response with an internal server error message.
         /// </returns>
-        public IActionResult UOMCompanyNameFilter()
+        public async Task<IActionResult> UOMCompanyNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("UOMforCustomerAndVendor/UOMCompanyNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("UOMforCustomerAndVendor/UOMCompanyNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

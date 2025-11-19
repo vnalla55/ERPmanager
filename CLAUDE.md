@@ -4,7 +4,7 @@
 
 ## QUICK NAVIGATION
 
-**Critical:** [Deletion Protocol](docs/protocols/deletion-protocol.md) ⚠️ | [Execution Protocols](docs/protocols/execution-protocols.md) | [Verification Workflow](docs/protocols/verification-workflow.md) | [Project Agents](#project-specific-agents-use-these-first)
+**Critical:** [Database Verification](#-database-verification-protocol-mandatory---no-exceptions) 🔒 | [Agent Selection Protocol](#-agent-selection-protocol-mandatory---strict-priority-order) ⚡ | [Deletion Protocol](docs/protocols/deletion-protocol.md) ⚠️ | [Execution Protocols](docs/protocols/execution-protocols.md) | [Verification Workflow](docs/protocols/verification-workflow.md)
 
 **Guides:** [.NET 6 Migration](docs/plans/active/DOTNET6_COMPLETION_MASTER_PLAN.md) | [Before You Code](#development-guidelines) | [Testing Standards](#testing-approach) | [Troubleshooting](docs/troubleshooting.md)
 
@@ -18,7 +18,7 @@
 
 **Integrations:** [QuickBooks](#quickbooks) | [Bill.com](#bill-com) | [Azure Services](#azure-services) | [SendGrid](#sendgrid)
 
-**Agents & Specialists:** [Project Agents](#project-specific-agents-use-these-first) | [Error-Specialist Mapping](docs/specialists/error-specialist-mapping.md)
+**Agents & Specialists:** [Project Agents](#project-specific-agents-solomanager) | [Error-Specialist Mapping](docs/specialists/error-specialist-mapping.md)
 
 ---
 
@@ -84,7 +84,309 @@
 
 ---
 
-## SPECIALIST INVOCATION
+## 🔒 DATABASE VERIFICATION PROTOCOL (MANDATORY - NO EXCEPTIONS)
+
+**🛑 CRITICAL: ALWAYS verify database connection before ANY database operation.**
+
+### Mandatory Database Identity
+
+**ONLY ALLOWED DATABASE:** `SoloManager_Dev`
+
+**Connection Details:**
+- **Server**: `4.151.208.93,1433`
+- **Database**: `SoloManager_Dev`
+- **Authentication**: SQL Server authentication with dedicated service accounts
+- **Schemas**: `dbo` (368 tables), `Scheduler` (11 Hangfire tables)
+
+### Pre-Operation Verification (REQUIRED)
+
+**BEFORE any database operation, you MUST:**
+
+1. **Verify database name** using MCP tool:
+   ```
+   mssql: list_table → Confirms connection to SoloManager_Dev
+   ```
+
+2. **Check response includes expected tables**:
+   - Core tables: Users, Projects, JobTickets, Invoices, PurchaseOrders
+   - Scheduler tables: Scheduler.Job, Scheduler.JobQueue
+   - Total: 379 tables (368 dbo + 11 Scheduler)
+
+3. **If verification fails**:
+   - ❌ STOP immediately
+   - 🚨 Alert user: "Database verification failed - not connected to SoloManager_Dev"
+   - ⚠️ DO NOT proceed with any database operations
+   - 🔧 Wait for user to resolve connection issues
+
+### Automatic Verification Workflow
+
+**For EVERY database operation session:**
+
+```
+STEP 1: First database interaction
+  └─ Run: mssql: list_table (no parameters)
+
+STEP 2: Verify response
+  └─ Check: Tables include "dbo.User", "dbo.Project", "Scheduler.Job"
+  └─ Check: Total tables ≈ 379
+
+STEP 3: Proceed with operations
+  └─ If verified ✅ → Continue with database work
+  └─ If failed ❌ → STOP and alert user
+```
+
+### Session Verification Rules
+
+**When to verify:**
+- ✅ At start of EVERY new conversation/session
+- ✅ Before ANY schema modification (migrations, table changes)
+- ✅ Before ANY bulk data operations (inserts, updates, deletes)
+- ✅ After any error suggesting wrong database connection
+- ✅ When user explicitly requests verification
+
+**When verification can be skipped:**
+- ✅ Subsequent queries in SAME session after initial verification
+- ✅ Read-only queries after successful verification
+- ❌ NEVER skip for destructive operations (DROP, DELETE, TRUNCATE)
+
+### Error Detection
+
+**Signs of wrong database:**
+- Missing expected tables (Users, Projects, JobTickets)
+- Unexpected schema structure
+- Different table count (not ~379 tables)
+- Missing Scheduler schema
+- Connection errors or timeouts
+
+**Immediate actions:**
+1. 🛑 STOP all operations
+2. 🚨 Alert user with specific error details
+3. 📋 Log what was attempted
+4. ⏳ Wait for user to confirm connection fixed
+5. 🔄 Re-verify before resuming
+
+### Verification Response Format
+
+**On successful verification:**
+```markdown
+✅ **Database Verified**: Connected to SoloManager_Dev
+- Server: 4.151.208.93,1433
+- Tables: 379 (368 dbo + 11 Scheduler)
+- Core tables present: Users, Projects, JobTickets, Invoices
+- Status: Ready for operations
+```
+
+**On failed verification:**
+```markdown
+❌ **Database Verification FAILED**
+- Expected: SoloManager_Dev
+- Found: [database name or "UNKNOWN"]
+- Issue: [specific problem - missing tables, wrong count, etc.]
+- Action: ALL database operations BLOCKED until resolved
+- User: Please verify connection configuration in .mcp.json
+```
+
+### Integration with Other Protocols
+
+**Verification is FIRST step before:**
+- Deletion/Drop Protocol (docs/protocols/deletion-protocol.md)
+- Database migrations (efcore-migration-specialist)
+- Schema changes (sql-server-optimizer)
+- Bulk data operations
+- Production deployments
+
+**Why This Matters:**
+- Prevents accidental operations on wrong database
+- Protects production data from dev operations
+- Ensures MCP configuration is correct
+- Provides audit trail of database interactions
+- Maintains data integrity across environments
+
+**REMEMBER: When in doubt about database connection, VERIFY. Never assume you're connected to the right database.**
+
+---
+
+## ⚡ AGENT SELECTION PROTOCOL (MANDATORY - STRICT PRIORITY ORDER)
+
+**CRITICAL RULE: Always use specialists for review, search, analysis, and debugging tasks. NEVER use main agent for these operations.**
+
+### Selection Hierarchy (STRICT ORDER)
+
+```
+1. PROJECT-SPECIFIC AGENTS (FIRST PRIORITY)
+   ↓ If none exist for task domain
+2. GLOBAL AGENTS (SECOND PRIORITY)
+   ↓ If none exist for task domain
+3. RECOMMEND NEW SPECIALIST (CREATE GAP ANALYSIS)
+   ↓ Never proceed without specialist
+4. ASK USER FOR APPROVAL
+```
+
+### Step-by-Step Selection Process
+
+**STEP 1: Identify Task Type**
+- Review/Analysis → USE SPECIALIST (never main agent)
+- Search/Grep/Pattern Finding → USE SPECIALIST (never main agent)
+- Debugging/Root Cause → USE SPECIALIST (never main agent)
+- Code Quality Check → USE SPECIALIST (never main agent)
+- Simple read/write file → Main agent OK
+- Direct MCP tool usage → Main agent OK
+
+**STEP 2: Check Project-Specific Agents First**
+```
+Does SoloManager have a specialist for this domain?
+  ✅ YES → Use project-specific agent
+  ❌ NO  → Continue to Step 3
+```
+
+**Available Project Agents:**
+- `construction-domain-expert` - Business logic, workflows, compliance
+- `efcore-migration-specialist` - Database migrations, N+1, indexing
+- `dotnet-async-specialist` - Async/await, .Result/.Wait() fixes
+- `sql-server-optimizer` - Query performance, indexes
+- `api-resilience-specialist` - External API integrations
+- `telerik-ui-specialist` - Telerik Grid/UI optimization
+- `aspnet-mvc-specialist` - MVC patterns, routing
+- `hangfire-specialist` - Background jobs, scheduling
+- `dotnet-core-specialist` - .NET 6 patterns, DI
+
+**STEP 3: Check Global Agents (Fallback)**
+```
+Does global library have matching specialist?
+  ✅ YES → Use global agent
+  ❌ NO  → Continue to Step 4
+```
+
+**Common Global Agents:**
+- `debugging-expert` - General debugging (7-Phase Investigation)
+- `security-auditor` - OWASP, vulnerabilities
+- `performance-engineer` - Profiling, optimization
+- `test-automator` - Test generation
+- `code-reviewer` - Code quality checks
+- `tdd-specialist` - Test-Driven Development
+
+**STEP 4: No Matching Specialist (GAP IDENTIFIED)**
+```markdown
+🚨 SPECIALIST GAP IDENTIFIED
+
+**Task:** [Description of what user asked for]
+
+**Current Coverage:**
+- ✅ Available: [List existing specialists that partially cover this]
+- ❌ Missing: [Specific domain expertise needed]
+
+**Recommended New Specialist:**
+- **Name:** `[domain-name]-specialist`
+- **Purpose:** [What this specialist would handle]
+- **Example Tasks:** [3-5 example use cases]
+- **Tools Needed:** [MCP tools, skills, access required]
+
+**Temporary Solution:**
+- Use combination of: [List 2-3 existing specialists]
+- Limitations: [What won't be covered optimally]
+
+**User Decision Required:**
+1. Proceed with temporary solution (sub-optimal)
+2. Create new specialist agent first (optimal)
+3. Adjust task scope to match existing specialists
+```
+
+### Specialist Usage Rules
+
+**✅ ALWAYS USE SPECIALISTS FOR:**
+- Code review and analysis
+- Error debugging and root cause investigation
+- Pattern searching across codebase
+- Architecture validation
+- Performance analysis
+- Security audits
+- Database query optimization
+- Business logic validation
+- Test coverage analysis
+- Documentation quality review
+
+**✅ MAIN AGENT REQUIRED FOR:**
+- **Direct MCP tool calls** (mssql, filesystem, playwright, etc.)
+- **Database verification** (query tables, check columns, verify schema)
+- **File system operations** (read/write files, search patterns)
+- **Orchestrating multi-specialist workflows**
+- **Presenting consolidated reports**
+- **User interaction and approval requests**
+- **Simple read/write operations** that don't require analysis
+
+**⚠️ WORKFLOW: Main Agent → Specialists → Main Agent**
+```
+STEP 1: Main Agent uses MCP tools to gather facts
+  └─ Query database, read files, check schema
+
+STEP 2: Deploy specialists to analyze findings
+  └─ 8 project specialists review backend, frontend, API, code
+
+STEP 3: Main Agent uses MCP tools to verify specialist recommendations
+  └─ Query database to confirm, check file system, validate schema
+
+STEP 4: Main Agent presents consolidated report
+  └─ Wait for user approval before implementing changes
+```
+
+**❌ NEVER USE MAIN AGENT FOR:**
+- Reviewing code quality (use code-reviewer specialist)
+- Analyzing error patterns (use debugging-expert specialist)
+- Searching for bugs or issues (use appropriate specialist)
+- Validating architecture decisions (use architect-review specialist)
+- Optimizing performance (use performance-engineer specialist)
+- Any task requiring domain expertise (use domain specialist)
+
+### Multi-Specialist Coordination
+
+**When to use multiple specialists:**
+- Complex tasks spanning multiple domains
+- Need different perspectives (e.g., security + performance)
+- Validation requires multiple expertise areas
+
+**Parallel Execution (Independent Tasks):**
+```
+Single message with multiple Task tool calls
+Example: Database specialist + Code reviewer working simultaneously
+```
+
+**Sequential Execution (Dependent Tasks):**
+```
+Multiple messages, wait for each completion
+Example: Debugger finds root cause → Security auditor validates fix
+```
+
+### Example Workflows
+
+**❌ WRONG - Main agent doing review:**
+```
+User: "Review the login authentication code"
+Main Agent: [Reads files and attempts review directly]
+```
+
+**✅ CORRECT - Use project specialist:**
+```
+User: "Review the login authentication code"
+Main Agent: Deploying construction-domain-expert to review authentication...
+Specialist: [Comprehensive review with business logic validation]
+```
+
+**❌ WRONG - Main agent doing search:**
+```
+User: "Find all places where we query Users table"
+Main Agent: [Uses Grep to search and analyzes results directly]
+```
+
+**✅ CORRECT - Use specialist for analysis:**
+```
+User: "Find all places where we query Users table"
+Main Agent: Using efcore-migration-specialist to analyze Users table queries...
+Specialist: [Searches, analyzes patterns, identifies N+1 issues, recommends fixes]
+```
+
+---
+
+## SPECIALIST INVOCATION (ERROR-BASED)
 
 **Comprehensive error-to-specialist mapping with 25+ error types, .NET-specific scenarios, and multi-specialist coordination rules.**
 
@@ -460,57 +762,71 @@ Step 4: Only after "proceed" → Execute implementation
 
 ---
 
-## 🤖 PROJECT-SPECIFIC AGENTS (USE THESE FIRST!)
+## PROJECT-SPECIFIC AGENTS (SOLOMANAGER)
 
-**⚠️ MANDATORY: Always use SoloManager's project-specific agents before falling back to global agents.**
+**Location:** `.claude/agents/` (8 specialized agents with category: solomanager)
 
-### Agent Selection Protocol
+**Agent Selection Protocol:**
+1. **ALWAYS use project-specific agents for SoloManager domain tasks**
+2. **ONLY fallback to global agents for generic tasks** (TDD, security, refactoring)
 
-**STRICT PRIORITY ORDER:**
-1. **PROJECT AGENTS FIRST** - Use SoloManager-specific agents (in `.claude/agents/`)
-2. **GLOBAL AGENTS SECOND** - Only if project lacks specialist for the task
+### Available Agents
 
-### Available Project Agents
+| Agent | Purpose | Use When |
+|-------|---------|----------|
+| **efcore-migration-specialist** | Entity Framework Core migrations for construction domain | Creating database migrations, seeding master data, zero-downtime deployments |
+| **hangfire-specialist** | Background job scheduling for construction workflows | Daily invoice reminders, weekly payroll, QuickBooks sync, equipment maintenance alerts |
+| **sql-server-optimizer** | SQL Server performance tuning for SoloManager_Dev database | Slow queries, missing indexes, N+1 query detection, execution plan analysis |
+| **telerik-ui-specialist** | Telerik UI optimization for large construction datasets | Grid server-side paging, DropDownList vs AutoComplete, AutoMapper ProjectTo() |
+| **aspnet-mvc-specialist** | ASP.NET Core MVC patterns for construction management | Controller design, model binding, validation, authorization, Telerik integration |
+| **dotnet-core-specialist** | .NET 6 dependency injection and middleware | Service registration, Program.cs configuration, middleware pipeline |
+| **api-resilience-specialist** | QuickBooks/Bill.com integration resilience | Polly retry policies, circuit breakers, OAuth token refresh, idempotency |
+| **dotnet-async-specialist** | Async/await patterns for SoloManager | Eliminating .Result/.Wait(), async repositories, parallel processing |
 
-| Agent | Use For | Example Tasks |
-|-------|---------|---------------|
-| **construction-domain-expert** | Business logic, workflows, compliance | Validate job ticket workflow, invoice approval process, equipment rental rules |
-| **efcore-migration-specialist** | Database migrations, N+1 queries, indexing | Create migrations, fix N+1 patterns, add indexes |
-| **dotnet-async-specialist** | Async/await conversion, eliminate .Result/.Wait() | Convert sync code to async, fix deadlocks, improve concurrency |
-| **sql-server-optimizer** | Slow queries, index optimization, performance tuning | Analyze execution plans, create indexes, optimize T-SQL |
-| **api-resilience-specialist** | External API integration reliability | Add retry logic for QuickBooks/Bill.com, circuit breakers, fault tolerance |
-| **telerik-ui-specialist** | Telerik Grid/UI optimization, AutoMapper | Server-side paging, replace custom bindings, optimize dropdowns |
-| **aspnet-mvc-specialist** | MVC patterns, routing, action filters | Controller design, view composition, model binding |
-| **hangfire-specialist** | Background jobs, scheduling, monitoring | Job configuration, recurring tasks, retry policies |
-| **dotnet-core-specialist** | .NET 6 patterns, DI, middleware | Dependency injection, startup configuration, middleware pipelines |
+### Quick Examples
 
-### When to Use Project vs. Global Agents
-
-**✅ USE PROJECT AGENTS for:**
-- Construction business logic (job tickets, invoices, equipment)
-- SoloManager database schema and migrations
-- .NET 6 specific patterns in this codebase
-- Telerik UI components used in this project
-- QuickBooks/Bill.com integrations
-- SQL Server optimization for SoloManager database
-
-**✅ USE GLOBAL AGENTS for:**
-- Universal TDD patterns (no project context needed)
-- General security auditing (OWASP, not domain-specific)
-- Git workflows and PR management
-- Generic performance profiling
-- Universal refactoring patterns
-
-**❌ NEVER use global agent when project agent exists for that domain:**
-```
-❌ WRONG: Use global "debugging-expert" for job ticket bug
-✅ CORRECT: Use "construction-domain-expert" (knows workflow)
-
-❌ WRONG: Use global "database-optimizer" for slow invoice query
-✅ CORRECT: Use "sql-server-optimizer" (knows SoloManager schema)
+**Database Migration:**
+```markdown
+Use efcore-migration-specialist to:
+- Add ProjectBudgetTracking table with multi-tenant fields (IsActive, CreatedDate, ModifiedDate)
+- Apply decimal(18,2) for financial columns
+- Create filtered indexes for IsActive = 1 queries
+- Seed invoice status master data
 ```
 
-### Quick Reference
+**Performance Issue:**
+```markdown
+Use sql-server-optimizer to:
+- Diagnose slow JobTicket grid loading (>2s)
+- Create covering indexes for Telerik Grid queries
+- Eliminate N+1 queries with AutoMapper ProjectTo()
+- Analyze execution plans for table scans
+```
+
+**Background Job:**
+```markdown
+Use hangfire-specialist to:
+- Schedule daily overdue invoice reminders at 9 AM PST
+- Configure QuickBooks sync every 4 hours with retry logic
+- Set up weekly payroll preparation on Sundays
+```
+
+### Integration with Global Agents
+
+**When to Use Global Agents:**
+- **tdd-specialist** - Test-first development (not construction-specific)
+- **security-auditor** - OWASP compliance scanning (generic security)
+- **code-reviewer** - Pre-commit quality checks (language-agnostic)
+- **debugging-expert** - Multi-day bug investigation (systematic debugging)
+
+**When to Use Project Agents:**
+- ANY task involving JobTickets, Invoices, Projects, Customers, Employees, Assets
+- Database schema changes for construction domain
+- QuickBooks/Bill.com integration work
+- Telerik Grid optimization for large datasets
+- Background job scheduling for construction workflows
+
+### Agent Location
 
 **Full agent documentation:** `.claude/agents/README.md`
 

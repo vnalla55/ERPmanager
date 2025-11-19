@@ -45,13 +45,13 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
         [HttpGet]
-        public IActionResult GetGridViewColumnDynamic(string gridName)
+        public async Task<IActionResult> GetGridViewColumnDynamic(string gridName)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=" + gridName, tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=" + gridName, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<GridViewColumnDynamicViewModel> gridViewColumnDynamicViewModel = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString());
@@ -88,7 +88,7 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during the API call, it logs the error and returns the response with an internal server error status code.
         /// </remarks>
         /// <exception cref="Exception">Logs the exception if an error occurs during the API call.</exception>
-        public IActionResult SaveGridColumnDynamic(string gridName, List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(string gridName, List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -106,7 +106,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -125,13 +125,13 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetIconNotificationList()
+        public async Task<IActionResult> GetIconNotificationList()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetIconNotificationList", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetIconNotificationList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -167,14 +167,14 @@ namespace Rogue.Web.Controllers
             return Json(enumJobPayType);
         }
         [HttpPost]
-        public IActionResult SaveGridColumnWidth(AddGridColumnRequest request)
+        public async Task<IActionResult> SaveGridColumnWidth(AddGridColumnRequest request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumnWidth", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumnWidth", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -202,13 +202,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs, it returns a JSON response with an error code and message.
         /// </returns>
         [HttpGet]
-        public IActionResult GetSubCustomers(long customerId)
+        public async Task<IActionResult> GetSubCustomers(long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetSubCustomersByCustomerId?customerId=" + customerId, token);
+                response = await _apiHelper.GetAsync("Common/GetSubCustomersByCustomerId?customerId=" + customerId, token);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -230,14 +230,14 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult CustomerFilterByBranch(List<long> branchIds)
+        public async Task<IActionResult> CustomerFilterByBranch(List<long> branchIds)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string queryString = string.Join("&", branchIds.Select(id => $"branchIds={id}"));
-                response = _apiHelper.GetAsync($"Common/GetCustomersListByBranch?{queryString}", tokenValue);
+                response = await _apiHelper.GetAsync($"Common/GetCustomersListByBranch?{queryString}", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

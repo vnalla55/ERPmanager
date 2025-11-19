@@ -24,7 +24,13 @@
       "Bash(if not exist docsplansactive mkdir docsplansactive)",
       "WebFetch(domain:developer.bill.com)",
       "mcp__filesystem__list_directory",
-      "mcp__sequential-thinking__sequentialthinking"
+      "mcp__sequential-thinking__sequentialthinking",
+      "mcp__mssql__describe_table",
+      "Bash(nul)",
+      "Bash(findstr:*)",
+      "Bash(dotnet ef dbcontext scaffold:*)",
+      "Bash(dotnet list package:*)",
+      "Bash(dotnet nuget list:*)"
     ],
     "deny": [],
     "ask": []

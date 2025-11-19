@@ -27,12 +27,12 @@ namespace Rogue.Web.Controllers
         }
         #endregion
 
-        public IActionResult InvoiceSummary(Guid invoiceId)
+        public async Task<IActionResult> InvoiceSummary(Guid invoiceId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _apiHelper.GetAsync("CustomerInvoice/GetInvoiceSummaryData?invoiceId=" + invoiceId);
+                response = await _apiHelper.GetAsync("CustomerInvoice/GetInvoiceSummaryData?invoiceId=" + invoiceId);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     CustomerInvoiceSummaryViewModel customerInvoiceSummary = JsonConvert.DeserializeObject<CustomerInvoiceSummaryViewModel>(response.Data.ToString());
@@ -50,12 +50,12 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult GetSendInvoiceLink(Guid invoiceId)
+        public async Task<IActionResult> GetSendInvoiceLink(Guid invoiceId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _apiHelper.GetAsync("CustomerInvoice/GetSendInvoiceLink?invoiceId=" + invoiceId);
+                response = await _apiHelper.GetAsync("CustomerInvoice/GetSendInvoiceLink?invoiceId=" + invoiceId);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

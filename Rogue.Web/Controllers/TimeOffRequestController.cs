@@ -42,10 +42,10 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "View" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TimeOffRequest", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TimeOffRequest", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -67,7 +67,7 @@ namespace Rogue.Web.Controllers
         /// A JSON response indicating the success or failure of the operation. If no columns are provided, a response with a value of 0 is returned.
         /// <br/>If an exception occurs, it logs the error and returns an internal server error response.
         /// </returns>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -85,7 +85,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -110,13 +110,13 @@ namespace Rogue.Web.Controllers
         /// A JSON response containing the grid column configuration if successful, or a response indicating failure if not.
         /// <br/>If an exception occurs, it logs the error and returns an internal server error response.
         /// </returns>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TimeOffRequest", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TimeOffRequest", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -145,7 +145,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If an exception occurs, it logs the error and returns an internal server error response.
         /// </returns>
         [HttpPost]
-        public IActionResult GetTimeOffRequests([DataSourceRequest] DataSourceRequest request, string SearchText, string FromTime, string ToTime)
+        public async Task<IActionResult> GetTimeOffRequests([DataSourceRequest] DataSourceRequest request, string SearchText, string FromTime, string ToTime)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -161,7 +161,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("TimeOffRequest/GetTimeOffRequests", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TimeOffRequest/GetTimeOffRequests", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TimeOffRequestListViewModelData objDataResponse = JsonConvert.DeserializeObject<TimeOffRequestListViewModelData>(response.Data.ToString());
@@ -196,13 +196,13 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "View" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddTimeOffRequest()
+        public async Task<IActionResult> AddTimeOffRequest()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TimeOffRequest/Add", tokenValue);
+                response = await _apiHelper.GetAsync("TimeOffRequest/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TimeOffRequestViewModel timeOffRequestViewModel = JsonConvert.DeserializeObject<TimeOffRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -245,7 +245,7 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// Requires the user to have appropriate permissions to save or update a time off request, as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
-        public IActionResult SaveOrUpdate(TimeOffRequestViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(TimeOffRequestViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -253,7 +253,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("TimeOffRequest/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TimeOffRequest/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -285,13 +285,13 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Update" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string id)
+        public async Task<IActionResult> Edit(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TimeOffRequest/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("TimeOffRequest/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TimeOffRequestViewModel timeOffRequestViewModel = JsonConvert.DeserializeObject<TimeOffRequestViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -320,7 +320,7 @@ namespace Rogue.Web.Controllers
         //        EmployeeAssignOnboardingTaskViewModel empobViewModel = new EmployeeAssignOnboardingTaskViewModel();
 
         //        var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-        //        response = _apiHelper.GetAsync("TimeOffRequest/Edit?id=" + id, tokenValue);
+        //        response = await _apiHelper.GetAsync("TimeOffRequest/Edit?id=" + id, tokenValue);
         //        if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
         //        {
         //            empobViewModel = JsonConvert.DeserializeObject<EmployeeAssignOnboardingTaskViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -351,13 +351,13 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Delete" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("TimeOffRequest/Delete?id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("TimeOffRequest/Delete?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -390,7 +390,7 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Approve/Reject" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult TimeOffRequestApproveReject(List<Guid> tIds, int status, string reason = "")
+        public async Task<IActionResult> TimeOffRequestApproveReject(List<Guid> tIds, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -403,7 +403,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("TimeOffRequest/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TimeOffRequest/ChangeApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     string statusText = status == 2 ? "Approved" : status == 3 ? "Rejected" : "Pending";
@@ -535,13 +535,13 @@ namespace Rogue.Web.Controllers
         /// Exceptions that occur during the process are logged, and an error response is returned.
         /// </returns>
         [HttpGet]
-        public IActionResult GetReasonsByEmployeeId(Guid employeeId)
+        public async Task<IActionResult> GetReasonsByEmployeeId(Guid employeeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TimeOffRequest/GetReasonsByEmployeeId?employeeId=" + employeeId, tokenValue);
+                response = await _apiHelper.GetAsync("TimeOffRequest/GetReasonsByEmployeeId?employeeId=" + employeeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -567,13 +567,13 @@ namespace Rogue.Web.Controllers
         /// Exceptions that occur during the process are logged, and an error response is returned.
         /// </summary>
         /// <returns>A JSON response containing a list of employee names for filtering time off requests.</returns>
-        public IActionResult TimeOffRequestEmployeeNameFilter()
+        public async Task<IActionResult> TimeOffRequestEmployeeNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TimeOffRequest/TimeOffRequestEmployeeNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("TimeOffRequest/TimeOffRequestEmployeeNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -601,14 +601,14 @@ namespace Rogue.Web.Controllers
         /// <returns>
         /// A JSON response containing a list of time off types for filtering time off requests.
         /// </returns>
-        public IActionResult TimeOffRequestTimeOffTypeFilter()
+        public async Task<IActionResult> TimeOffRequestTimeOffTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TimeOffRequest/TimeOffRequestTimeOffTypeFilter", tokenValue);
+                response = await _apiHelper.GetAsync("TimeOffRequest/TimeOffRequestTimeOffTypeFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

@@ -51,9 +51,9 @@ namespace Rogue.Web.Service
 
                         foreach (var user in sessionExpirationUsers)
                         {
-                            var model = new SesstionModelViewModel
+                            var model = new SessionModelViewModel
                             {
-                                SesstionType = 1,
+                                SessionType = 1,
                                 SessionExpirationTime = (int)(DateTime.Now.AddMinutes(sessionTimeoutWarning) - DateTime.Now).TotalSeconds
                             };
                             await hubContext.Clients.Client(NotificationHub.UserConnections[user.Key]).SendAsync("ReceiveNotification", model);

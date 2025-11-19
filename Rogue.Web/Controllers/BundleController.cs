@@ -45,10 +45,10 @@ namespace Rogue.Web.Controllers
         /// In case of an issue with the API request, the method sets the ViewBag property "CloumnList" to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Bundle", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=Bundle", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -76,7 +76,7 @@ namespace Rogue.Web.Controllers
         /// The search text is trimmed and used to filter the results. In case of an exception, the method logs the error and returns a JSON response indicating the failure.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllBundle([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllBundle([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -90,7 +90,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("Bundle/GetAllBundle", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Bundle/GetAllBundle", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BundleListViewModelData objDataResponse = JsonConvert.DeserializeObject<BundleListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -170,7 +170,7 @@ namespace Rogue.Web.Controllers
         /// The method retrieves the authentication token from the current user's claims and includes it in the API request.
         /// If the API response is successful and contains data, it returns the response as JSON. Otherwise, it logs the error and returns the response with an internal server error code.
         /// </remarks>
-        public IActionResult SaveOrUpdate(BundleViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(BundleViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -178,7 +178,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("Bundle/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Bundle/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -216,7 +216,7 @@ namespace Rogue.Web.Controllers
         /// If the API response is successful and contains data, the method deserializes the data into a <see cref="FieldTicketBillingTypeViewModel"/> object and returns the "AddFieldTicketBillingTypes" view populated with this data.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(Guid id, string isListlocation)
+        public async Task<IActionResult> Edit(Guid id, string isListlocation)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -224,7 +224,7 @@ namespace Rogue.Web.Controllers
                 ViewBag.IsDetailView = false;
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Bundle/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("Bundle/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BundleViewModel model = JsonConvert.DeserializeObject<BundleViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -249,13 +249,13 @@ namespace Rogue.Web.Controllers
         /// <param name="id">The ID of the Bundle to view.</param>
         /// <returns>Returns the detail view of the specified field ticket billing type.</returns>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(Guid id)
+        public async Task<IActionResult> DetailView(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Bundle/Edit?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("Bundle/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BundleViewModel bundleViewModel = JsonConvert.DeserializeObject<BundleViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -285,13 +285,13 @@ namespace Rogue.Web.Controllers
         /// If the operation fails, an internal server error code and message will be included in the response.
         /// </returns>
         [ValidateUserPermission("Delete")]
-        public IActionResult DeleteBundle(Guid id)
+        public async Task<IActionResult> DeleteBundle(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("Bundle/Delete?id=" + id, tokenValue);
+                response = await _apiHelper.DeleteAsync("Bundle/Delete?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -320,13 +320,13 @@ namespace Rogue.Web.Controllers
         /// <returns>A JSON result containing the paginated list of items.
         /// <br>If an error occurs, exception details are logged, and an error response is returned.</br>
         /// </returns>
-        public IActionResult GetItems(string searchTerm = "", int page = 1, int pageSize = 25)
+        public async Task<IActionResult> GetItems(string searchTerm = "", int page = 1, int pageSize = 25)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Bundle/GetItems?searchTerm=" + searchTerm + "&page=" + page + "&pageSize=" + pageSize, tokenValue);
+                response = await _apiHelper.GetAsync("Bundle/GetItems?searchTerm=" + searchTerm + "&page=" + page + "&pageSize=" + pageSize, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemCodePaginationModel jobTicketInvoiceFileViewModel = JsonConvert.DeserializeObject<ItemCodePaginationModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -360,13 +360,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of bundle names from the "Bundle/BundleNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BundleNameFilter()
+        public async Task<IActionResult> BundleNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Bundle/BundleNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Bundle/BundleNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -398,13 +398,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of sku from the "Bundle/BundleSkuFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BundleSkuFilter()
+        public async Task<IActionResult> BundleSkuFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Bundle/BundleSkuFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Bundle/BundleSkuFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -443,7 +443,7 @@ namespace Rogue.Web.Controllers
         /// If successful, the JSON response will include information from the API. 
         /// In case of an error, a JSON response with an error message and status code is returned.
         /// </returns>
-        public IActionResult ChangeApprovedStatus(List<Guid> bidS, int status, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(List<Guid> bidS, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -456,7 +456,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("Bundle/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Bundle/ChangeApprovedStatus", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -512,7 +512,7 @@ namespace Rogue.Web.Controllers
 
 
         [ValidateUserPermission("Delete")]
-        public IActionResult AllDelete(List<Guid> ids)
+        public async Task<IActionResult> AllDelete(List<Guid> ids)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -520,7 +520,7 @@ namespace Rogue.Web.Controllers
 
                 string requestBody = JsonConvert.SerializeObject(ids, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("Bundle/AllDelete", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Bundle/AllDelete", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

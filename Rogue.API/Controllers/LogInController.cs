@@ -7,10 +7,12 @@ using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
 using System.Net;
+using System.Threading.Tasks;
 
 namespace Rogue.API.Controllers
 {
-    [Route("[controller]")]
+    [Route("api/login")]   // Modern standard (industry best practice)
+    [Route("Login")]       // Legacy route (backward compatibility with production)
     [ApiController]
     public class LogInController : ControllerBase
     {
@@ -40,11 +42,15 @@ namespace Rogue.API.Controllers
         /// </returns>
         [AllowAnonymous]
         [HttpPost]
-        public IActionResult Login([FromBody] SignInViewModel request)
+        public async Task<IActionResult> Login([FromBody] SignInViewModel request)
         {
+            _logger.LogInformation("[DEBUGGER:] API Login endpoint hit");
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                _logger.LogInformation("[DEBUGGER:] Request EmailId: {EmailId}, Has Password: {HasPassword}",
+                    request?.EmailId, !string.IsNullOrEmpty(request?.Password));
+
                 if (request == null || string.IsNullOrEmpty(request.Password))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
@@ -59,26 +65,40 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                var result = _userRepo.Login(request);
+
+                _logger.LogInformation("[DEBUGGER:] Calling UserRepo.LoginAsync");
+                var result = await _userRepo.LoginAsync(request);
+
+                // Fix CS1973 error: Split ternary operator to avoid dynamic type
+                string isNullText = result == null ? "NULL" : "NOT NULL";
+                bool hasData = result?.Data != null;
+                _logger.LogInformation("[DEBUGGER:] UserRepo result: {IsNull}, Has Data: {HasData}",
+                    isNullText, hasData);
+
                 if (result != null && result.Data != null)
                 {
+                    _logger.LogInformation("[DEBUGGER:] Generating JWT token");
                     var tokenString = _jwtHelper.GenerateJSONWebToken(result.Data);
                     response.Data = new LoginSuccessResponse { Token = tokenString, UserRepoApiResponseModel = result };
                     response.Message = "Login Successfully";
+                    _logger.LogInformation("[DEBUGGER:] Login successful, token generated");
                 }
                 else
                 {
+                    _logger.LogWarning("[DEBUGGER:] Login failed - Email or Password is wrong");
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = "Email or Password is Wrong.";
                 }
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "[DEBUGGER:] Login exception: {Message}", ex.Message);
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
-
-                _logger.LogError($"LogInController Login - {ex}");
             }
+
+            _logger.LogInformation("[DEBUGGER:] Returning response with Code: {Code}, Message: {Message}",
+                response.Code, response.Message);
             return StatusCode(response.Code, response);
         }
         #endregion

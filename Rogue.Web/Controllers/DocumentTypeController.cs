@@ -46,10 +46,10 @@ namespace Rogue.Web.Controllers
         /// If the API request fails or the data is not available, <see cref="ViewBag.CloumnList"/> will be set to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=DocumentType", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=DocumentType", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -82,7 +82,7 @@ namespace Rogue.Web.Controllers
         /// - If the API request is successful, it returns the API response.
         /// - If an exception occurs during the process, it logs the error and returns the API response with an internal server error code.
         /// </remarks
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -100,7 +100,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -134,13 +134,13 @@ namespace Rogue.Web.Controllers
         /// - If the request fails or no data is returned, it returns the JSON response with the failure details.
         /// - If an exception occurs during the process, it logs the error and returns the JSON response with the exception details.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=DocumentType", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=DocumentType", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -176,7 +176,7 @@ namespace Rogue.Web.Controllers
         /// - If an exception occurs during the process, it logs the error and returns a JSON response with the exception details.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllDocumentType([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllDocumentType([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -190,7 +190,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("DocumentType/GetAllDocumentType", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("DocumentType/GetAllDocumentType", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     DocumentTypeViewModelData objDataResponse = JsonConvert.DeserializeObject<DocumentTypeViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -228,13 +228,13 @@ namespace Rogue.Web.Controllers
         /// - If an exception occurs during the process, it logs the error and returns the partial view with a new, empty <see cref="DocumentTypeViewModel"/>.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddDocumentType()
+        public async Task<IActionResult> AddDocumentType()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("DocumentType/Add", tokenValue);
+                response = await _apiHelper.GetAsync("DocumentType/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     DocumentTypeViewModel documentTypeViewModel = JsonConvert.DeserializeObject<DocumentTypeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -269,7 +269,7 @@ namespace Rogue.Web.Controllers
         /// - If the request fails or no data is returned, it still returns a JSON response with the result of the operation.
         /// - If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code and the exception message.
         /// </remarks>
-        public IActionResult SaveOrUpdate(DocumentTypeViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(DocumentTypeViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -277,7 +277,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("DocumentType/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("DocumentType/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -315,13 +315,13 @@ namespace Rogue.Web.Controllers
         /// - If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code and the exception message.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string documentTypeId)
+        public async Task<IActionResult> Edit(string documentTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("DocumentType/Edit?assetLocationId=" + documentTypeId, tokenValue);
+                response = await _apiHelper.GetAsync("DocumentType/Edit?assetLocationId=" + documentTypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     DocumentTypeViewModel documentTypeViewModel = JsonConvert.DeserializeObject<DocumentTypeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -358,13 +358,13 @@ namespace Rogue.Web.Controllers
         /// - If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code and the exception message.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("DocumentType/Delete?assetLocationId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("DocumentType/Delete?assetLocationId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -400,13 +400,13 @@ namespace Rogue.Web.Controllers
         /// - If the API request fails or no data is returned, it returns a JSON response with the result of the operation.
         /// - If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code and the exception message.
         /// </remarks>
-        public IActionResult DocumentLocationFilter()
+        public async Task<IActionResult> DocumentLocationFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("DocumentType/DocumentLocationFilter", tokenValue);
+                response = await _apiHelper.GetAsync("DocumentType/DocumentLocationFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -442,13 +442,13 @@ namespace Rogue.Web.Controllers
         /// - If the API request fails or no data is returned, it returns a JSON response with the result of the operation.
         /// - If an exception occurs during the process, it logs the error and returns a JSON response with an internal server error code and the exception message.
         /// </remarks>
-        public IActionResult DocumentTypeFilter()
+        public async Task<IActionResult> DocumentTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("DocumentType/DocumentTypeFilter", tokenValue);
+                response = await _apiHelper.GetAsync("DocumentType/DocumentTypeFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

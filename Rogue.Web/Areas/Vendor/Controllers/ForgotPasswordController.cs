@@ -34,14 +34,14 @@ namespace Rogue.Web.Areas.Vendor.Controllers
             return View(resetPasswordViewModel);
         }
 
-        public IActionResult ResetPassword(ResetPasswordViewModel request)
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
                 //var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("VendorForgotPassword/ResetPassword", requestBody);
+                response = await _apiHelper.PostAsync("VendorForgotPassword/ResetPassword", requestBody);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);

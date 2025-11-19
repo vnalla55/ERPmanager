@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "mssql": {
+      "command": "node",
+      "args": ["C:\\Users\\Stephen Baltazar\\SQL-AI-samples\\MssqlMcp\\Node\\dist\\index.js"],
+      "env": {
+        "CONNECTION_STRING": "Server=4.151.208.93,1433;Database=SoloManager_Dev;User Id=solodevuser;Password=1careStar;MultipleActiveResultSets=True;TrustServerCertificate=True"
+      }
+    },
     "telerik-aspnetcorehtml-assistant": {
       "command": "npx",
       "args": [

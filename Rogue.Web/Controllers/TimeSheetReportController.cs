@@ -37,10 +37,10 @@ namespace Rogue.Web.Controllers
         /// The TimeSheetReport view populated with grid column data if successful; otherwise, the view with no column data.
         /// <br/>If an error occurs during the retrieval of grid column data, it logs the error and returns the view with null column data.
         /// </returns>
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TimeSheetReport", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TimeSheetReport", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -63,7 +63,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If the column list is empty, the response will indicate no data saved.
         /// <br/>If an exception occurs, it logs the error and returns an internal server error response.
         /// </returns>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -81,7 +81,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -111,13 +111,13 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// Requires the user to have appropriate permissions as specified by the relevant attributes.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TimeSheetReport", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TimeSheetReport", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -146,7 +146,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If an exception occurs, it logs the error and returns a response with an internal server error message.
         /// </returns>
         [HttpPost]
-        public IActionResult GetAllPayScheduleTimeSheet([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPayScheduleTimeSheet([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -160,7 +160,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("PaySchedule/GetAllPaySchedule", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PaySchedule/GetAllPaySchedule", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PayScheduleViewModelData objDataResponse = JsonConvert.DeserializeObject<PayScheduleViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -194,7 +194,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If the operation is successful, it returns the time sheet details populated with the provided information.
         /// <br/>If the data cannot be retrieved or an error occurs, it returns a view with an empty time sheet model and logs the error.
         /// </returns>
-        public IActionResult TimeSheetDetail(string PayScheduleName, Guid PayScheduleId, bool IsWithPay, Guid? PayrollPId)
+        public async Task<IActionResult> TimeSheetDetail(string PayScheduleName, Guid PayScheduleId, bool IsWithPay, Guid? PayrollPId)
         {
             try
             {
@@ -204,7 +204,7 @@ namespace Rogue.Web.Controllers
                 ViewBag.PayScheduleName = PayScheduleName;
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TimeSheetReport/Add?payScheduleId=" + PayScheduleId, tokenValue);
+                response = await _apiHelper.GetAsync("TimeSheetReport/Add?payScheduleId=" + PayScheduleId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TimeSheetViewModel timeSheetViewModel = JsonConvert.DeserializeObject<TimeSheetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -247,7 +247,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If the operation fails, it returns a response indicating the failure.
         /// </returns>
         [HttpPost]
-        public IActionResult GetAllWithPay([DataSourceRequest] DataSourceRequest request, string SearchText, Guid PayRollPeriodId, DateTime Date, int UserTypeId)
+        public async Task<IActionResult> GetAllWithPay([DataSourceRequest] DataSourceRequest request, string SearchText, Guid PayRollPeriodId, DateTime Date, int UserTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -264,7 +264,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("TimeSheetReport/GetAllWithPay", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TimeSheetReport/GetAllWithPay", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TimeSheetDetailViewModelData objDataResponse = JsonConvert.DeserializeObject<TimeSheetDetailViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -300,7 +300,7 @@ namespace Rogue.Web.Controllers
         /// <br/>If the operation fails, it returns a response indicating the failure.
         /// </returns>
         [HttpPost]
-        public IActionResult GetAllWithoutPay([DataSourceRequest] DataSourceRequest request, string SearchText, Guid PayRollPeriodId, DateTime Date, int UserTypeId)
+        public async Task<IActionResult> GetAllWithoutPay([DataSourceRequest] DataSourceRequest request, string SearchText, Guid PayRollPeriodId, DateTime Date, int UserTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -317,7 +317,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("TimeSheetReport/GetAllWithoutPay", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TimeSheetReport/GetAllWithoutPay", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TimeSheetDetailWithoutPayViewModelData objDataResponse = JsonConvert.DeserializeObject<TimeSheetDetailWithoutPayViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -365,7 +365,7 @@ namespace Rogue.Web.Controllers
         /// <returns>
         /// A view displaying the employee's timesheet details. If an error occurs, it logs the error and returns an empty timesheet view model.
         /// </returns>
-        public IActionResult EmployeeTimeSheetDetail(string EmpName, Guid EmpId, Guid PayScheduleDetailId, string PayScheduleName, Guid PayScheduleId, bool IsWithPay, DateTime timeSheetDate)
+        public async Task<IActionResult> EmployeeTimeSheetDetail(string EmpName, Guid EmpId, Guid PayScheduleDetailId, string PayScheduleName, Guid PayScheduleId, bool IsWithPay, DateTime timeSheetDate)
         {
             try
             {
@@ -385,7 +385,7 @@ namespace Rogue.Web.Controllers
                 ViewBag.IsWithPay = IsWithPay;
                 ViewBag.PayScheduleName = PayScheduleName;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TimeSheetReport/EmployeeTimesheetDetail?empId=" + EmpId + "&PayScheduleDetailId=" + PayScheduleDetailId + "&timeSheetDate=" + timeSheetDate, tokenValue);
+                response = await _apiHelper.GetAsync("TimeSheetReport/EmployeeTimesheetDetail?empId=" + EmpId + "&PayScheduleDetailId=" + PayScheduleDetailId + "&timeSheetDate=" + timeSheetDate, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EmpTimesheetList timeSheetViewModel = JsonConvert.DeserializeObject<EmpTimesheetList>(response.Data.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -414,13 +414,13 @@ namespace Rogue.Web.Controllers
         /// A JSON response containing a list of select list items with pay schedule names. 
         /// <br>If an error occurs, the response includes an error message and status code.
         /// </returns>
-        public IActionResult TimesheetReportPaySchedulerNameFilter()
+        public async Task<IActionResult> TimesheetReportPaySchedulerNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TimeSheetReport/TimesheetReportPaySchedulerNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("TimeSheetReport/TimesheetReportPaySchedulerNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

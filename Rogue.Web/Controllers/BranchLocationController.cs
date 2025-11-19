@@ -47,10 +47,10 @@ namespace Rogue.Web.Controllers
         /// <exception cref="Exception">Thrown if there is an issue with retrieving the API response or deserializing the data.</exception>
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BranchLocation", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BranchLocation", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -90,7 +90,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, logs the error message and returns the API response.
         /// </para>
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -108,7 +108,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -146,13 +146,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, logs the error message and returns the API response with the error details.
         /// </para>
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BranchLocation", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BranchLocation", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -194,7 +194,7 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllBranchLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllBranchLocation([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -208,7 +208,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("BranchLocation/GetAllBranchLocation", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BranchLocation/GetAllBranchLocation", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BranchLocationViewModelData objDataResponse = JsonConvert.DeserializeObject<BranchLocationViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -253,13 +253,13 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddBranchLocation()
+        public async Task<IActionResult> AddBranchLocation()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BranchLocation/Add", tokenValue);
+                response = await _apiHelper.GetAsync("BranchLocation/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BranchLocationViewModel branchLocationViewModel = JsonConvert.DeserializeObject<BranchLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -303,7 +303,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, logs the error message and returns the JSON response with an internal server error status code (500).
         /// </para>
         /// </remarks>
-        public IActionResult SaveOrUpdate(BranchLocationViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(BranchLocationViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -311,7 +311,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("BranchLocation/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BranchLocation/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -362,13 +362,13 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string branchid)
+        public async Task<IActionResult> Edit(string branchid)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BranchLocation/Edit?branchId=" + branchid, tokenValue);
+                response = await _apiHelper.GetAsync("BranchLocation/Edit?branchId=" + branchid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BranchLocationViewModel branchLocationViewModel = JsonConvert.DeserializeObject<BranchLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -418,13 +418,13 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(string branchid)
+        public async Task<IActionResult> DetailView(string branchid)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BranchLocation/Edit?branchId=" + branchid, tokenValue);
+                response = await _apiHelper.GetAsync("BranchLocation/Edit?branchId=" + branchid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BranchLocationViewModel branchLocationViewModel = JsonConvert.DeserializeObject<BranchLocationViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -450,7 +450,7 @@ namespace Rogue.Web.Controllers
         //    try
         //    {
         //        var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-        //        response = _apiHelper.GetAsync("BranchLocation/GetBranchAdmin?userId=" + userId, tokenValue);
+        //        response = await _apiHelper.GetAsync("BranchLocation/GetBranchAdmin?userId=" + userId, tokenValue);
         //        if (response.Code == (int)HttpStatusCode.OK)
         //        {
         //            BranchAdminViewModel data = JsonConvert.DeserializeObject<BranchAdminViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -498,13 +498,13 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(long Id)
+        public async Task<IActionResult> Delete(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("BranchLocation/Delete?branchId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("BranchLocation/Delete?branchId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -554,10 +554,10 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [ValidateUserPermission("Branch User")]
-        public IActionResult BranchUserList(long BranchID)
+        public async Task<IActionResult> BranchUserList(long BranchID)
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BranchUserList", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BranchUserList", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -603,7 +603,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, logs the error and returns a JSON response with the error information.
         /// </para>
         /// </remarks>
-        public IActionResult SaveGridColumnDynamicBranchUser(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamicBranchUser(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -621,7 +621,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -664,13 +664,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, logs the error and returns a JSON response with the error information.
         /// </para>
         /// </remarks>
-        public IActionResult GetGridColumnDynamicBranchUser()
+        public async Task<IActionResult> GetGridColumnDynamicBranchUser()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BranchUserList", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BranchUserList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -718,7 +718,7 @@ namespace Rogue.Web.Controllers
         /// </para>
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllBranchUser([DataSourceRequest] DataSourceRequest request, string SearchText, long BranchId)
+        public async Task<IActionResult> GetAllBranchUser([DataSourceRequest] DataSourceRequest request, string SearchText, long BranchId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -733,7 +733,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("BranchLocation/GetBranchUsers", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("BranchLocation/GetBranchUsers", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BranchUsersViewModelData objDataResponse = JsonConvert.DeserializeObject<BranchUsersViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -783,13 +783,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, logs the error and returns a JSON response with error information.
         /// </para>
         /// </remarks>
-        public IActionResult FillCountyDdl(long stateId)
+        public async Task<IActionResult> FillCountyDdl(long stateId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/FillCountyByStateId?stateId=" + stateId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/FillCountyByStateId?stateId=" + stateId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -835,13 +835,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, logs the error and returns a JSON response with error information.
         /// </para>
         /// </remarks>
-        public IActionResult FillCityDdl(long countyId)
+        public async Task<IActionResult> FillCityDdl(long countyId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketTaxMaster/FillCity?countyId=" + countyId, tokenValue);
+                response = await _apiHelper.GetAsync("JobTicketTaxMaster/FillCity?countyId=" + countyId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -872,13 +872,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of base unit names from the "BranchLocation/BranchLocationBrnachNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BranchLocationBrnachNameFilter()
+        public async Task<IActionResult> BranchLocationBrnachNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BranchLocation/BranchLocationBrnachNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("BranchLocation/BranchLocationBrnachNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -910,14 +910,14 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of base unit names from the "BranchLocation/BranchLocationCityFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BranchLocationCityFilter()
+        public async Task<IActionResult> BranchLocationCityFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BranchLocation/BranchLocationCityFilter", tokenValue);
+                response = await _apiHelper.GetAsync("BranchLocation/BranchLocationCityFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -950,13 +950,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of base unit names from the "BranchLocation/BranchUserNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BranchUserNameFilter(long branchLocationId)
+        public async Task<IActionResult> BranchUserNameFilter(long branchLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BranchLocation/BranchUserNameFilter?branchLocationId=" + branchLocationId, tokenValue);
+                response = await _apiHelper.GetAsync("BranchLocation/BranchUserNameFilter?branchLocationId=" + branchLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -988,13 +988,13 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of base unit names from the "BranchLocation/BranchUserDepartmentNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BranchUserDepartmentNameFilter(long branchLocationId)
+        public async Task<IActionResult> BranchUserDepartmentNameFilter(long branchLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BranchLocation/BranchUserDepartmentNameFilter?branchLocationId=" + branchLocationId, tokenValue);
+                response = await _apiHelper.GetAsync("BranchLocation/BranchUserDepartmentNameFilter?branchLocationId=" + branchLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1026,14 +1026,14 @@ namespace Rogue.Web.Controllers
         /// This method makes a GET request to fetch a list of base unit names from the "BranchLocation/BranchUserBranchNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
-        public IActionResult BranchUserBranchNameFilter(long branchLocationId)
+        public async Task<IActionResult> BranchUserBranchNameFilter(long branchLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("BranchLocation/BranchUserBranchNameFilter?branchLocationId=" + branchLocationId, tokenValue);
+                response = await _apiHelper.GetAsync("BranchLocation/BranchUserBranchNameFilter?branchLocationId=" + branchLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1064,16 +1064,16 @@ namespace Rogue.Web.Controllers
         //        EmployeeIds = employeeIds
         //    });
 
-        //    var response = _apiHelper.PostAsync("BranchLocation/AssignEmployeesToBranch", payload, tokenValue);
+        //    var response = await _apiHelper.PostAsync("BranchLocation/AssignEmployeesToBranch", payload, tokenValue);
         //    return Json(response);
         //}
         [HttpPost]
-        public IActionResult AssignEmployeesToBranch([FromBody] AssignBranchUsersRequest request)
+        public async Task<IActionResult> AssignEmployeesToBranch([FromBody] AssignBranchUsersRequest request)
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             var payload = JsonConvert.SerializeObject(request);
 
-            var response = _apiHelper.PostAsync("BranchLocation/AssignEmployeesToBranch", payload, tokenValue);
+            var response = await _apiHelper.PostAsync("BranchLocation/AssignEmployeesToBranch", payload, tokenValue);
             return Json(response);
         }
 

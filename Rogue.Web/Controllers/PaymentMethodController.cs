@@ -47,11 +47,11 @@ namespace Rogue.Web.Controllers
         /// If the response is unsuccessful, `ViewBag.CloumnList` is set to null, and the view is rendered accordingly.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index(string isListlocation)
+        public async Task<IActionResult> Index(string isListlocation)
         {
             TempData["IsListLocation"] = isListlocation;
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaymentMethod", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaymentMethod", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -82,7 +82,7 @@ namespace Rogue.Web.Controllers
         /// The response from the server is returned as JSON.
         /// In case of an exception, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -100,7 +100,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -132,13 +132,13 @@ namespace Rogue.Web.Controllers
         /// The response data is returned as JSON.
         /// In case of an exception, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaymentMethod", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaymentMethod", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -173,13 +173,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error, sets `TempData` and `ViewBag` for consistency, and returns the view with an empty `EquipmentPaymentMethodViewModel` instance.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddPaymentMethod(string isListlocation)
+        public async Task<IActionResult> AddPaymentMethod(string isListlocation)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("EquipmentPaymentMethod/Add", tokenValue);
+                response = await _apiHelper.GetAsync("EquipmentPaymentMethod/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EquipmentPaymentMethodViewModel equipmentPayment = JsonConvert.DeserializeObject<EquipmentPaymentMethodViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -220,7 +220,7 @@ namespace Rogue.Web.Controllers
         /// If an exception occurs, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllPaymentMethod([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPaymentMethod([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -234,7 +234,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("EquipmentPaymentMethod/GetAllEquipmentPaymentMethod", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("EquipmentPaymentMethod/GetAllEquipmentPaymentMethod", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EquipmentPaymentMethodViewModelData objDataResponse = JsonConvert.DeserializeObject<EquipmentPaymentMethodViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -272,7 +272,7 @@ namespace Rogue.Web.Controllers
         /// The response from the server is returned as JSON.
         /// In case of an exception, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
-        public IActionResult SaveOrUpdate(EquipmentPaymentMethodViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(EquipmentPaymentMethodViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -280,7 +280,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("EquipmentPaymentMethod/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("EquipmentPaymentMethod/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -318,14 +318,14 @@ namespace Rogue.Web.Controllers
         /// If the response is unsuccessful or if an exception occurs, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string eqPaymentid, string isListlocation)
+        public async Task<IActionResult> Edit(string eqPaymentid, string isListlocation)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("EquipmentPaymentMethod/Edit?equipmentPaymentId=" + eqPaymentid, tokenValue);
+                response = await _apiHelper.GetAsync("EquipmentPaymentMethod/Edit?equipmentPaymentId=" + eqPaymentid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EquipmentPaymentMethodViewModel equipmentGLCodeViewModel = JsonConvert.DeserializeObject<EquipmentPaymentMethodViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -360,13 +360,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("EquipmentPaymentMethod/Delete?equipmentPaymentId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("EquipmentPaymentMethod/Delete?equipmentPaymentId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -402,13 +402,13 @@ namespace Rogue.Web.Controllers
         /// If the response is unsuccessful or if an exception occurs, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and the exception message.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(Guid eqPaymentid)
+        public async Task<IActionResult> DetailView(Guid eqPaymentid)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("EquipmentPaymentMethod/Edit?equipmentPaymentId=" + eqPaymentid, tokenValue);
+                response = await _apiHelper.GetAsync("EquipmentPaymentMethod/Edit?equipmentPaymentId=" + eqPaymentid, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EquipmentPaymentMethodViewModel equipmentPaymentMethodViewModel = JsonConvert.DeserializeObject<EquipmentPaymentMethodViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -441,13 +441,13 @@ namespace Rogue.Web.Controllers
         /// If the response is unsuccessful or if an exception occurs, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and a generic error message.
         /// </remarks>
         [HttpGet]
-        public IActionResult PaymentMethodNameFilter()
+        public async Task<IActionResult> PaymentMethodNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("EquipmentPaymentMethod/PaymentMethodNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("EquipmentPaymentMethod/PaymentMethodNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -482,13 +482,13 @@ namespace Rogue.Web.Controllers
         /// If the response is unsuccessful or if an exception occurs, the method logs the error and returns a JSON response with a status code of 500 (Internal Server Error) and a generic error message.
         /// </remarks>
         [HttpGet]
-        public IActionResult PaymentLocationNameFilter()
+        public async Task<IActionResult> PaymentLocationNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("EquipmentPaymentMethod/PaymentLocationNameFilter", tokenValue);
+                response = await _apiHelper.GetAsync("EquipmentPaymentMethod/PaymentLocationNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -520,13 +520,13 @@ namespace Rogue.Web.Controllers
         /// If an error occurs, it returns a JSON response with an error code and message.
         /// </returns>
         [HttpGet]
-        public IActionResult ApproveByFilter()
+        public async Task<IActionResult> ApproveByFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("EquipmentPaymentMethod/GetApproveBy", tokenValue);
+                response = await _apiHelper.GetAsync("EquipmentPaymentMethod/GetApproveBy", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -545,7 +545,7 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
-        public IActionResult ChangeApprovedStatus(List<Guid> ids, int approvedStatus, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(List<Guid> ids, int approvedStatus, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -559,7 +559,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("EquipmentPaymentMethod/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("EquipmentPaymentMethod/ChangeApprovedStatus", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {

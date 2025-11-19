@@ -60,7 +60,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method rethrows the exception for handling by a global error handler.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index(string isListlocation)
+        public async Task<IActionResult> Index(string isListlocation)
         {
             try
             {
@@ -70,7 +70,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 //var colresponse = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ManageVender", tokenValue);
-                var colresponse = _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=ManageVender,VendorRatesGrid,VendorBillsGrid", tokenValue);
+                var colresponse = await _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=ManageVender,VendorRatesGrid,VendorBillsGrid", tokenValue);
                 if (colresponse.Code == (int)HttpStatusCode.OK && colresponse.Data != null)
                 {
                     List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(colresponse.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -89,7 +89,7 @@ namespace Rogue.Web.Controllers
                     ViewBag.VendorBillsGrid = null;
                 }
 
-                response = _apiHelper.GetAsync("Vendor/FillVendorTypes", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/FillVendorTypes", tokenValue);
                 var listOfVendor = new List<SelectListItem>();
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -126,7 +126,7 @@ namespace Rogue.Web.Controllers
         /// If the retrieval fails or an exception occurs, it logs the error and returns a JSON response indicating an internal server error.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetVendors([DataSourceRequest] DataSourceRequest request, string SearchText, long itemClassId = 0)
+        public async Task<IActionResult> GetVendors([DataSourceRequest] DataSourceRequest request, string SearchText, long itemClassId = 0)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -141,7 +141,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("Vendor/GetVendors", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Vendor/GetVendors", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorListViewModelData vendorSearchViewModel = JsonConvert.DeserializeObject<VendorListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -179,13 +179,13 @@ namespace Rogue.Web.Controllers
         /// It returns the response from the API as a JSON result. If the deletion fails or an exception occurs,
         /// it logs the error and returns a JSON response indicating an internal server error.
         /// </remarks>
-        public IActionResult DeleteVendorTaxRate(Guid Id)
+        public async Task<IActionResult> DeleteVendorTaxRate(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("Vendor/DeleteVendorTaxRate?Id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("Vendor/DeleteVendorTaxRate?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -219,7 +219,7 @@ namespace Rogue.Web.Controllers
         /// processing, an error is logged and an empty vendor view model is returned to the view.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddVendor(string isListlocation)
+        public async Task<IActionResult> AddVendor(string isListlocation)
         {
             try
             {
@@ -227,7 +227,7 @@ namespace Rogue.Web.Controllers
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                var colresponse = _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=VendorRatesGrid,VendorBillsGrid", tokenValue);
+                var colresponse = await _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=VendorRatesGrid,VendorBillsGrid", tokenValue);
                 if (colresponse.Code == (int)HttpStatusCode.OK && colresponse.Data != null)
                 {
                     List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(colresponse.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -242,7 +242,7 @@ namespace Rogue.Web.Controllers
                     ViewBag.VendorBillsGrid = null;
                 }
 
-                response = _apiHelper.GetAsync("Vendor/AddVendor", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/AddVendor", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorMasterViewModel vendorMasterViewModel = JsonConvert.DeserializeObject<VendorMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -277,7 +277,7 @@ namespace Rogue.Web.Controllers
         /// If an error occurs during processing, it logs the error and returns an internal server error response.
         /// </remarks>
         [HttpPost]
-        public IActionResult SaveOrUpdate(VendorMasterViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(VendorMasterViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -520,7 +520,7 @@ namespace Rogue.Web.Controllers
             //    var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
             //    string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-            //    response = _apiHelper.PostAsync("Vendor/Save", requestBody, tokenValue);
+            //    response = await _apiHelper.PostAsync("Vendor/Save", requestBody, tokenValue);
             //    if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             //    {
             //        return Json(response);
@@ -569,14 +569,14 @@ namespace Rogue.Web.Controllers
         /// In case of an error, it returns a JSON response indicating the error.
         /// </returns>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(long Id, string isListlocation)
+        public async Task<IActionResult> Edit(long Id, string isListlocation)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var colresponse = _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=VendorRatesGrid,VendorBillsGrid", tokenValue);
+                var colresponse = await _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=VendorRatesGrid,VendorBillsGrid", tokenValue);
                 if (colresponse.Code == (int)HttpStatusCode.OK && colresponse.Data != null)
                 {
                     List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(colresponse.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -591,7 +591,7 @@ namespace Rogue.Web.Controllers
                     ViewBag.VendorBillsGrid = null;
                 }
 
-                response = _apiHelper.GetAsync("Vendor/Edit?Id=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/Edit?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorMasterViewModel vendorMasterViewModel = JsonConvert.DeserializeObject<VendorMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -645,14 +645,14 @@ namespace Rogue.Web.Controllers
         /// It expects a successful response with data to populate a <see cref="VendorContactsViewModel"/> object, which is then 
         /// passed to a partial view for rendering. If an error occurs during the process, it logs the error and rethrows the exception.
         /// </remarks>
-        public IActionResult AddVendorContact()
+        public async Task<IActionResult> AddVendorContact()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 VendorContactsViewModel model = new VendorContactsViewModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/AddVendorContact", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/AddVendorContact", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     model = JsonConvert.DeserializeObject<VendorContactsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -685,7 +685,7 @@ namespace Rogue.Web.Controllers
         /// the error is logged and the method returns the response indicating the failure.
         /// </remarks>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult VendorApproveReject(List<long> vidS, int status, string reason = "")
+        public async Task<IActionResult> VendorApproveReject(List<long> vidS, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -698,7 +698,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("Vendor/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Vendor/ChangeApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     string statusText = status == 2 ? ApprovedStatusEnum.Approved.ToString() : status == 3 ? ApprovedStatusEnum.Rejected.ToString() : status == 1 ? ApprovedStatusEnum.Pending.ToString() : ApprovedStatusEnum.Draft.ToString();
@@ -765,13 +765,13 @@ namespace Rogue.Web.Controllers
         /// the error is logged, and the method returns the response indicating the failure.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(long Id)
+        public async Task<IActionResult> Delete(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("Vendor/Delete?Id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("Vendor/Delete?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -805,13 +805,13 @@ namespace Rogue.Web.Controllers
         /// It expects a successful response with the file path or URL and uses it to read the document's bytes and return it as a file result.
         /// If the document cannot be retrieved or an error occurs, it logs the error and returns a JSON response with the error information.
         /// </remarks>
-        public IActionResult DownloadDocument(long vendorId, Guid documentMappinigId)
+        public async Task<IActionResult> DownloadDocument(long vendorId, Guid documentMappinigId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/DownloadDocument?vendorId=" + vendorId + "&documentMappingId=" + documentMappinigId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/DownloadDocument?vendorId=" + vendorId + "&documentMappingId=" + documentMappinigId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     byte[] bytes = System.IO.File.ReadAllBytes(response.Data);
@@ -867,13 +867,13 @@ namespace Rogue.Web.Controllers
         /// The method sets the <see cref="ViewBag.ItemName"/> to the provided item name and returns the "_ItemUnitDetail" partial view with the item details.
         /// In case of an error or if no data is returned, it logs the error and returns the partial view with an empty list.
         /// </remarks>
-        public IActionResult GetVendorUnitList(long vendorId, Guid itemCodeId, string itemName)
+        public async Task<IActionResult> GetVendorUnitList(long vendorId, Guid itemCodeId, string itemName)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemCode/GetVendorUnitList?vendorId=" + vendorId + "&itemCodeId=" + itemCodeId, tokenValue);
+                response = await _apiHelper.GetAsync("ItemCode/GetVendorUnitList?vendorId=" + vendorId + "&itemCodeId=" + itemCodeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<VendorItemDetailListViewModel> vendorItemDetailListViewModels = JsonConvert.DeserializeObject<List<VendorItemDetailListViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -909,13 +909,13 @@ namespace Rogue.Web.Controllers
         /// The method sets the <see cref="ViewBag.ItemName"/> to the provided item name and returns the "_ItemTaxDetail" partial view with the item tax details.
         /// In case of an error or if no data is returned, it logs the error and returns the partial view with an empty list.
         /// </remarks>
-        public IActionResult GetVendorItemTaxesList(long vendorId, Guid itemCodeId, string itemName)
+        public async Task<IActionResult> GetVendorItemTaxesList(long vendorId, Guid itemCodeId, string itemName)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ItemCode/GetVendorItemTaxesList?vendorId=" + vendorId + "&itemCodeId=" + itemCodeId, tokenValue);
+                response = await _apiHelper.GetAsync("ItemCode/GetVendorItemTaxesList?vendorId=" + vendorId + "&itemCodeId=" + itemCodeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<VendorItemTaxDetailListViewModel> vendorItemDetailListViewModels = JsonConvert.DeserializeObject<List<VendorItemTaxDetailListViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -949,13 +949,13 @@ namespace Rogue.Web.Controllers
         /// If the request fails or no data is returned, the method returns a <see cref="NoContentResult"/>.
         /// In case of an error, it logs the error and returns a JSON response with the error details.
         /// </remarks>
-        public IActionResult ExportVendorContacts(long Id)
+        public async Task<IActionResult> ExportVendorContacts(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/ExportVendorContacts?Id=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/ExportVendorContacts?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<VendorContactsExportViewModel> vendorMasterViewModel = JsonConvert.DeserializeObject<List<VendorContactsExportViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1021,7 +1021,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is valid, it serializes the request object to JSON and sends a POST request to save the payment term. It returns the JSON response from the API.
         /// In case of an error, it logs the error and returns a JSON response with an internal server error message.
         /// </remarks>
-        public IActionResult SavePaymentTerms(PaymentTermViewModel request)
+        public async Task<IActionResult> SavePaymentTerms(PaymentTermViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1034,7 +1034,7 @@ namespace Rogue.Web.Controllers
                 }
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("PaymentTerm/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PaymentTerm/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1066,13 +1066,13 @@ namespace Rogue.Web.Controllers
         /// If the API response is unsuccessful or does not contain data, it initializes and returns a new instance of <see cref="ItemPriceCostInfoViewModel"/>.
         /// In case of an exception, it logs the error and returns a new instance of <see cref="ItemPriceCostInfoViewModel"/>.
         /// </remarks>
-        public IActionResult AddPriceCost(long? vendorId)
+        public async Task<IActionResult> AddPriceCost(long? vendorId)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/AddItemUOM?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/AddItemUOM?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemUOMFromVendorViewModel itemPriceCostInfoViewModel = JsonConvert.DeserializeObject<ItemUOMFromVendorViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1107,14 +1107,14 @@ namespace Rogue.Web.Controllers
         /// If the API response indicates an error or contains no data, it sets the response code to HTTP 500 Internal Server Error and includes a generic error message.
         /// In case of an exception, it logs the error and returns a response with HTTP 500 Internal Server Error and the exception message.
         /// </remarks>
-        public IActionResult SaveOrUpdatePriceCost(ItemUOMFromVendorViewModel request)
+        public async Task<IActionResult> SaveOrUpdatePriceCost(ItemUOMFromVendorViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("Vendor/SaveItemUOM", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Vendor/SaveItemUOM", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     NewVendorItemDetailsViewModel newVendorItemDetailsViewModel = JsonConvert.DeserializeObject<NewVendorItemDetailsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1157,13 +1157,13 @@ namespace Rogue.Web.Controllers
         /// If the API response indicates failure or contains no data, it returns a partial view with a new <see cref="ItemPriceCostInfoViewModel"/> instance.
         /// In case of an exception, it logs the error and returns a partial view with a new <see cref="ItemPriceCostInfoViewModel"/> instance.
         /// </remarks>
-        public IActionResult AddItemTax(long? vendorId)
+        public async Task<IActionResult> AddItemTax(long? vendorId)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/AddItemTax?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/AddItemTax?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorItemTaxDetailsViewModel vendorItemTaxDetailsViewModel = JsonConvert.DeserializeObject<VendorItemTaxDetailsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1199,14 +1199,14 @@ namespace Rogue.Web.Controllers
         /// If the API response indicates that the request is forbidden (HTTP 403 Forbidden), it returns a JSON result with the same status.
         /// For other types of errors or if an exception occurs, it logs the error and returns a JSON result with an internal server error message.
         /// </remarks>
-        public IActionResult SaveItemTax(VendorItemTaxDetailsViewModel request)
+        public async Task<IActionResult> SaveItemTax(VendorItemTaxDetailsViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("Vendor/SaveItemTax", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Vendor/SaveItemTax", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorItemTaxDetailsViewModel vendorItemTaxDetailsViewModel = JsonConvert.DeserializeObject<VendorItemTaxDetailsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1241,7 +1241,7 @@ namespace Rogue.Web.Controllers
         //    {
         //        ApiResponseModel response = new ApiResponseModel();
         //        var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-        //        response = _apiHelper.GetAsync("Vendor/AddItemUOM?vendorId=" + model.VendorId, tokenValue);
+        //        response = await _apiHelper.GetAsync("Vendor/AddItemUOM?vendorId=" + model.VendorId, tokenValue);
         //        if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
         //        {
         //            ItemUOMFromVendorViewModel itemPriceCostInfoViewModel = JsonConvert.DeserializeObject<ItemUOMFromVendorViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1280,13 +1280,13 @@ namespace Rogue.Web.Controllers
         /// This instance is then passed to the "_AddPriceCost" partial view for rendering.
         /// In case of an error or failure, the method logs the exception and returns the "_AddPriceCost" view with a new, empty <see cref="ItemUOMFromVendorViewModel"/> instance.
         /// </remarks>
-        public IActionResult EditPriceCost(long priceCostInfoId)
+        public async Task<IActionResult> EditPriceCost(long priceCostInfoId)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorItemPriceCostInfo?priceCostInfoId=" + priceCostInfoId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorItemPriceCostInfo?priceCostInfoId=" + priceCostInfoId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemUOMFromVendorViewModel itemPriceCostInfoViewModel = JsonConvert.DeserializeObject<ItemUOMFromVendorViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1318,13 +1318,13 @@ namespace Rogue.Web.Controllers
         /// It then updates the tax rate details in the view model with the data from the API response and the provided model.
         /// The method handles exceptions by logging the error and returning a new, empty <see cref="VendorItemTaxDetailsViewModel"/> instance in the partial view.
         /// </remarks>
-        public IActionResult EditVendorTaxRate(VendorItemTaxDetailsViewModel model)
+        public async Task<IActionResult> EditVendorTaxRate(VendorItemTaxDetailsViewModel model)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/AddItemTax", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/AddItemTax", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorItemTaxDetailsViewModel itemTaxRatesDetailViewModel = JsonConvert.DeserializeObject<VendorItemTaxDetailsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1362,13 +1362,13 @@ namespace Rogue.Web.Controllers
         /// It then updates the view model with the data from the API response. 
         /// The method handles exceptions by logging the error and returning a new, empty <see cref="BasicVendorInfoViewModel"/> instance in the view.
         /// </remarks>
-        public IActionResult VendorItemDetails(long vendorId)
+        public async Task<IActionResult> VendorItemDetails(long vendorId)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorBasicInfo?Id=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorBasicInfo?Id=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     BasicVendorInfoViewModel basicVendorInfoViewModel = JsonConvert.DeserializeObject<BasicVendorInfoViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1404,7 +1404,7 @@ namespace Rogue.Web.Controllers
         /// The response from the API is deserialized into a <see cref="NewVendorItemDetailsViewModelData"/> object, and the result is formatted as a <see cref="DataSourceResult"/>.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetVendorItemUOMs([DataSourceRequest] DataSourceRequest request, string SearchText, long vendorId)
+        public async Task<IActionResult> GetVendorItemUOMs([DataSourceRequest] DataSourceRequest request, string SearchText, long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1419,7 +1419,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("Vendor/GetVendorItemUOMs", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Vendor/GetVendorItemUOMs", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     NewVendorItemDetailsViewModelData objDataResponse = JsonConvert.DeserializeObject<NewVendorItemDetailsViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1457,7 +1457,7 @@ namespace Rogue.Web.Controllers
         /// The response from the API is returned as JSON.
         /// The method handles exceptions by logging the error and returning the API response.
         /// </remarks>
-        public IActionResult ApproveRejectItemPriceCostInfo(long id, int status, string reason = "")
+        public async Task<IActionResult> ApproveRejectItemPriceCostInfo(long id, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1470,7 +1470,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("ItemCode/ChangePriceCostInfoApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ItemCode/ChangePriceCostInfoApprovedStatus", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -1502,13 +1502,13 @@ namespace Rogue.Web.Controllers
         /// The response from the API is returned as JSON.
         /// In case of an exception, the method logs the error and returns an internal server error response.
         /// </remarks>
-        public IActionResult DeletePriceCostInfo(long Id)
+        public async Task<IActionResult> DeletePriceCostInfo(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("ItemCode/DeletePriceCostInfo?id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("ItemCode/DeletePriceCostInfo?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1543,13 +1543,13 @@ namespace Rogue.Web.Controllers
         /// The response from the API is returned as JSON.
         /// In case of an exception, the method logs the error and returns the API response as JSON, which may include error details.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic(string gridName)
+        public async Task<IActionResult> GetGridColumnDynamic(string gridName)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=" + gridName, tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=" + gridName, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1581,7 +1581,7 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns the API response as JSON, which may include error details.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1599,7 +1599,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -1631,13 +1631,13 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns the API response as JSON, which may include error details.
         /// </remarks>
-        public IActionResult GetVendorFinancialSetting(Guid paymentCycleId)
+        public async Task<IActionResult> GetVendorFinancialSetting(Guid paymentCycleId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorFinancialSetting?paymentCycleId=" + paymentCycleId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorFinancialSetting?paymentCycleId=" + paymentCycleId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1669,13 +1669,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns an empty list of comments.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetPOInvoiceComment(Guid id)
+        public async Task<IActionResult> GetPOInvoiceComment(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/GetInvoiceComments?invoiceId=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("PurchaseOrder/GetInvoiceComments?invoiceId=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<PurchaseOrderInvoiceCommentsViewModel> purchaseOrderItemListViewModels = JsonConvert.DeserializeObject<List<PurchaseOrderInvoiceCommentsViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1711,7 +1711,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetVendorPOInvoices([DataSourceRequest] DataSourceRequest request, string SearchText, long vendorId)
+        public async Task<IActionResult> GetVendorPOInvoices([DataSourceRequest] DataSourceRequest request, string SearchText, long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1726,7 +1726,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("Vendor/GetVendorPOInvoices", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Vendor/GetVendorPOInvoices", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     VendorPOInvoicesViewModelListData objDataResponse = JsonConvert.DeserializeObject<VendorPOInvoicesViewModelListData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1760,13 +1760,13 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
-        public IActionResult VendorNameFilter()
+        public async Task<IActionResult> VendorNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetAllVendorNameList", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetAllVendorNameList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1799,13 +1799,13 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
-        public IActionResult VendorIDFilter()
+        public async Task<IActionResult> VendorIDFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetAllVendorIDList", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetAllVendorIDList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1838,13 +1838,13 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
-        public IActionResult VendorClassTypeFilter()
+        public async Task<IActionResult> VendorClassTypeFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetAllVendorClassTypeList", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetAllVendorClassTypeList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1877,13 +1877,13 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
-        public IActionResult UpdateByFilter()
+        public async Task<IActionResult> UpdateByFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetAllJTOrderBy", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetAllJTOrderBy", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1917,13 +1917,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
         [HttpGet]
-        public IActionResult CityFilter()
+        public async Task<IActionResult> CityFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetAllCity", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetAllCity", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1958,13 +1958,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
         [HttpGet]
-        public IActionResult StateFilter()
+        public async Task<IActionResult> StateFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetAllState", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetAllState", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1998,13 +1998,13 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
-        public IActionResult PaymentCycleFilter()
+        public async Task<IActionResult> PaymentCycleFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetAllPaymentCycle", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetAllPaymentCycle", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2037,13 +2037,13 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
-        public IActionResult GetTerms()
+        public async Task<IActionResult> GetTerms()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetTerms", tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetTerms", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2077,13 +2077,13 @@ namespace Rogue.Web.Controllers
         /// The request includes an authentication token obtained from the user's claims.
         /// In case of an exception, the method logs the error and returns an error response with an internal server error status.
         /// </remarks>
-        public IActionResult AddUOMSetting(long vendorId)
+        public async Task<IActionResult> AddUOMSetting(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/AddUOMSetting?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/AddUOMSetting?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -2118,7 +2118,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns the API response with an internal server error status.
         /// </remarks>
         [HttpPost]
-        public IActionResult SaveVendorItemUOMGridColumn(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveVendorItemUOMGridColumn(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2136,7 +2136,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -2170,7 +2170,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception, the method logs the error and returns the API response with an internal server error status.
         /// </remarks>
         [HttpPost]
-        public IActionResult SaveVendorBillsGridColumn(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveVendorBillsGridColumn(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2188,7 +2188,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -2224,7 +2224,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is 0, it immediately returns an empty list of <see cref="SelectListItem"/>.
         /// If an error occurs during the process, the method logs the error and returns a JSON response with an internal server error status.
         /// </remarks>
-        public IActionResult GetVendorItemsItemCodeFilter(long vendorId)
+        public async Task<IActionResult> GetVendorItemsItemCodeFilter(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2236,7 +2236,7 @@ namespace Rogue.Web.Controllers
                 }
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorItemsItemCodeFilter?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorItemsItemCodeFilter?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2273,7 +2273,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is 0, it immediately returns an empty list of <see cref="SelectListItem"/>.
         /// If an error occurs during the process, the method logs the error and returns a JSON response with an internal server error status.
         /// </remarks>
-        public IActionResult GetVendorItemsItemDescriptionFilter(long vendorId)
+        public async Task<IActionResult> GetVendorItemsItemDescriptionFilter(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2285,7 +2285,7 @@ namespace Rogue.Web.Controllers
                 }
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorItemsItemDescriptionFilter?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorItemsItemDescriptionFilter?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2322,7 +2322,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is 0, it immediately returns an empty list of <see cref="SelectListItem"/>.
         /// If an error occurs during the process, the method logs the error and returns a JSON response with an internal server error status.
         /// </remarks>
-        public IActionResult GetVendorItemsItemCategoryFilter(long vendorId)
+        public async Task<IActionResult> GetVendorItemsItemCategoryFilter(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2334,7 +2334,7 @@ namespace Rogue.Web.Controllers
                 }
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorItemsItemCategoryFilter?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorItemsItemCategoryFilter?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2371,7 +2371,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is 0, it immediately returns an empty list of <see cref="SelectListItem"/>.
         /// If an error occurs during the process, the method logs the error and returns a JSON response with an internal server error status.
         /// </remarks>
-        public IActionResult GetVendorItemsItemClassFilter(long vendorId)
+        public async Task<IActionResult> GetVendorItemsItemClassFilter(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2383,7 +2383,7 @@ namespace Rogue.Web.Controllers
                 }
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorItemsItemClassFilter?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorItemsItemClassFilter?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2420,7 +2420,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is 0, it immediately returns an empty list of <see cref="SelectListItem"/>.
         /// If an error occurs during the process, the method logs the error and returns a JSON response with an internal server error status.
         /// </remarks>
-        public IActionResult GetVendorItemsUOMFilter(long vendorId)
+        public async Task<IActionResult> GetVendorItemsUOMFilter(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2432,7 +2432,7 @@ namespace Rogue.Web.Controllers
                 }
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorItemsUOMFilter?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorItemsUOMFilter?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2472,7 +2472,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is 0, it immediately returns an empty list of <see cref="SelectListItem"/>.
         /// If an error occurs during the process, the method logs the error and returns a JSON response with an internal server error status.
         /// </remarks>
-        public IActionResult GetVendorBillsPONumberFilter(long vendorId)
+        public async Task<IActionResult> GetVendorBillsPONumberFilter(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2483,7 +2483,7 @@ namespace Rogue.Web.Controllers
                     return Json(data);
                 }
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorBillsPONumberFilter?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorBillsPONumberFilter?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2520,7 +2520,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is 0, it immediately returns an empty list of <see cref="SelectListItem"/>.
         /// If an error occurs during the process, the method logs the error and returns a JSON response with an internal server error status.
         /// </remarks>
-        public IActionResult GetVendorBillsBillNoFilter(long vendorId)
+        public async Task<IActionResult> GetVendorBillsBillNoFilter(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2531,7 +2531,7 @@ namespace Rogue.Web.Controllers
                     return Json(data);
                 }
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorBillsBillNoFilter?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorBillsBillNoFilter?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2568,7 +2568,7 @@ namespace Rogue.Web.Controllers
         /// If the vendor ID is 0, it immediately returns an empty list of <see cref="SelectListItem"/>.
         /// If an error occurs during the process, the method logs the error and returns a JSON response with an internal server error status.
         /// </remarks>
-        public IActionResult GetVendorBillsPaymentMethodFilter(long vendorId)
+        public async Task<IActionResult> GetVendorBillsPaymentMethodFilter(long vendorId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2579,7 +2579,7 @@ namespace Rogue.Web.Controllers
                     return Json(data);
                 }
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Vendor/GetVendorBillsPaymentMethodFilter?vendorId=" + vendorId, tokenValue);
+                response = await _apiHelper.GetAsync("Vendor/GetVendorBillsPaymentMethodFilter?vendorId=" + vendorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2645,7 +2645,7 @@ namespace Rogue.Web.Controllers
         /// Otherwise, appropriate error messages are returned for invalid file types or missing files.
         /// </remarks>
         [HttpPost]
-        public IActionResult UploadExcel(IFormFile files)
+        public async Task<IActionResult> UploadExcel(IFormFile files)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2791,7 +2791,7 @@ namespace Rogue.Web.Controllers
                                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                                 string requestBody = JsonConvert.SerializeObject(custpriceViewModels, Formatting.Indented);
-                                response = _apiHelper.PostAsync("Vendor/ImportExcelSave", requestBody, tokenValue);
+                                response = await _apiHelper.PostAsync("Vendor/ImportExcelSave", requestBody, tokenValue);
                                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                                 {
                                     return Json(response);
@@ -2849,7 +2849,7 @@ namespace Rogue.Web.Controllers
 
         public byte[] FileContents { get; set; }
 
-        public ActionResult ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText, long itemClassId = 0)
+        public async Task<ActionResult> ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText, long itemClassId = 0)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -2866,7 +2866,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("Vendor/GetVendors", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("Vendor/GetVendors", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 VendorListViewModelData vendorSearchViewModel = JsonConvert.DeserializeObject<VendorListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2952,7 +2952,7 @@ namespace Rogue.Web.Controllers
 
 
         [ValidateUserPermission("Delete")]
-        public IActionResult AllDelete(List<long> vidS)
+        public async Task<IActionResult> AllDelete(List<long> vidS)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2960,7 +2960,7 @@ namespace Rogue.Web.Controllers
                 
                 string requestBody = JsonConvert.SerializeObject(vidS, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("Vendor/AllDelete", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Vendor/AllDelete", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

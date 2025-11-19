@@ -1,0 +1,115 @@
+version: '3.8'
+
+services:
+  # SQL Server 2022 instance for integration testing
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+
+    container_name: solomanager-test-db
+
+    # Environment configuration
+    environment:
+      # Accept SQL Server license agreement (required)
+      ACCEPT_EULA: "Y"
+
+      # SA (System Administrator) account password
+      # IMPORTANT: Must be strong (uppercase, lowercase, numbers, special chars)
+      # Minimum 8 characters
+      SA_PASSWORD: "Test@1234"
+
+      # Optional: Enable SQL Server Agent (useful for testing Hangfire scheduler)
+      # MSSQL_AGENT_ENABLED: "true"
+
+      # Optional: Set database collation to match production
+      # MSSQL_COLLATION: SQL_Latin1_General_CP1_CI_AS
+
+      # Optional: Enable TCP connections (sometimes needed for specific scenarios)
+      # MSSQL_TCP_PORT: "1433"
+
+    # Port mapping: container_port:host_port
+    # SQL Server inside container always listens on 1433
+    # Host can map to any available port (typically 1433 for local, varies for CI)
+    ports:
+      - "1433:1433"
+
+    # Optional: Volume for persistent database data
+    # Useful if you want test databases to persist between container restarts
+    # volumes:
+    #   - sqlserver_test_data:/var/opt/mssql
+
+    # Health check: ensures DB is ready before tests run
+    # This prevents tests from starting before SQL Server is fully initialized
+    healthcheck:
+      # Test command: Use sqlcmd to verify connectivity
+      test:
+        [
+          "CMD",
+          "/opt/mssql-tools/bin/sqlcmd",
+          "-S",
+          "localhost",
+          "-U",
+          "sa",
+          "-P",
+          "Test@1234",
+          "-Q",
+          "SELECT 1"
+        ]
+
+      # Check every 10 seconds
+      interval: 10s
+
+      # Wait up to 5 seconds for command to complete
+      timeout: 5s
+
+      # Fail health check after 5 failed attempts
+      retries: 5
+
+      # Wait 40 seconds before first health check (give SQL Server time to start)
+      start_period: 40s
+
+    # Resource limits (prevents container from consuming all system resources)
+    deploy:
+      resources:
+        # Hard limits
+        limits:
+          cpus: '2'        # Max 2 CPU cores
+          memory: 2G       # Max 2GB RAM
+
+        # Soft limits (preferred)
+        reservations:
+          cpus: '1'        # Normally use 1 CPU core
+          memory: 1G       # Normally use 1GB RAM
+
+    # Logging configuration (useful for debugging startup issues)
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Network (for multi-container scenarios)
+    networks:
+      - test
+
+  # Optional: Adminer for SQL Server UI access (useful for debugging)
+  # Uncomment to enable web-based SQL Server browser
+  # adminer:
+  #   image: adminer:latest
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     sqlserver:
+  #       condition: service_healthy
+  #   networks:
+  #     - test
+
+# Optional: Named volume for persistent data
+# Uncomment if you want database data to persist between container runs
+# volumes:
+#   sqlserver_test_data:
+#     driver: local
+
+# Network definition for inter-container communication
+networks:
+  test:
+    driver: bridge

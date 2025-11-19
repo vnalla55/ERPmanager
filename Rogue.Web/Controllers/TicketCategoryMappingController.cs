@@ -44,10 +44,10 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "View" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TicketCategoryMapping", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TicketCategoryMapping", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -64,7 +64,7 @@ namespace Rogue.Web.Controllers
 
         [ValidateUserPermission("View")]
         [HttpGet]
-        public IActionResult GetCustomersItemName(string itemName)
+        public async Task<IActionResult> GetCustomersItemName(string itemName)
         {
             try
             {
@@ -79,7 +79,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 // Original path-based endpoint
                 var url = $"api/v2/ticket-category-mapping/items/{System.Net.WebUtility.UrlEncode(itemName)}/customers?includeSubs=true";
-                var response = _apiHelper.GetAsync(url, tokenValue);
+                var response = await _apiHelper.GetAsync(url, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(new { success = true, customers = response.Data });
@@ -94,12 +94,12 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetCategoryCounts()
+        public async Task<IActionResult> GetCategoryCounts()
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("api/v2/ticket-category-mapping/counts", tokenValue);
+                var response = await _apiHelper.GetAsync("api/v2/ticket-category-mapping/counts", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response.Data);
@@ -127,14 +127,14 @@ namespace Rogue.Web.Controllers
         // V2 proxy endpoints (Web -> API) to ensure auth/base URL handled consistently
         // New alias endpoints without V2 prefix
         [HttpGet]
-        public IActionResult Items(int page = 1, int pageSize = 50, string search = null, string filter = null, string sortField = null, string sortDir = null)
+        public async Task<IActionResult> Items(int page = 1, int pageSize = 50, string search = null, string filter = null, string sortField = null, string sortDir = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 var url = $"api/v2/ticket-category-mapping/items?page={page}&pageSize={pageSize}&search={System.Net.WebUtility.UrlEncode(search ?? string.Empty)}&filter={System.Net.WebUtility.UrlEncode(filter ?? string.Empty)}&sortBy={System.Net.WebUtility.UrlEncode(sortField ?? string.Empty)}&sortDir={System.Net.WebUtility.UrlEncode(sortDir ?? string.Empty)}";
-                response = _apiHelper.GetAsync(url, tokenValue);
+                response = await _apiHelper.GetAsync(url, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -150,7 +150,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult Codes(string itemName)
+        public async Task<IActionResult> Codes(string itemName)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -158,7 +158,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 // Prefer query variant to avoid encoded slash and routing issues
                 var url = $"api/v2/ticket-category-mapping/items/codes?itemName={System.Net.WebUtility.UrlEncode(itemName ?? string.Empty)}";
-                response = _apiHelper.GetAsync(url, tokenValue);
+                response = await _apiHelper.GetAsync(url, tokenValue);
 
                 // Return the Data portion directly for Kendo Grid
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -178,14 +178,14 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult Counts()
+        public async Task<IActionResult> Counts()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 var url = $"api/v2/ticket-category-mapping/counts";
-                response = _apiHelper.GetAsync(url, tokenValue);
+                response = await _apiHelper.GetAsync(url, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -201,7 +201,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult Customers(string itemName, int top = 50)
+        public async Task<IActionResult> Customers(string itemName, int top = 50)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -209,7 +209,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 // Prefer query-string variant to avoid encoded-slash issues in route segments
                 var url = $"api/v2/ticket-category-mapping/items/customers?itemName={System.Net.WebUtility.UrlEncode(itemName ?? string.Empty)}&top={top}&includeSubs=true";
-                response = _apiHelper.GetAsync(url, tokenValue);
+                response = await _apiHelper.GetAsync(url, tokenValue);
 
                 // Return the Data portion directly
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -229,13 +229,13 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult Categories()
+        public async Task<IActionResult> Categories()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("api/v2/ticket-category-mapping/categories", tokenValue);
+                response = await _apiHelper.GetAsync("api/v2/ticket-category-mapping/categories", tokenValue);
 
                 // Return the Data portion directly for Kendo DropDownList
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -255,7 +255,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult Assign(string itemName, [FromBody] AssignCategoryProxy body)
+        public async Task<IActionResult> Assign(string itemName, [FromBody] AssignCategoryProxy body)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -264,7 +264,7 @@ namespace Rogue.Web.Controllers
                 // Use query-string based endpoint to avoid encoded-slash issues in route segments
                 var url = $"api/v2/ticket-category-mapping/items/assign-category?itemName={System.Net.WebUtility.UrlEncode(itemName ?? string.Empty)}";
                 string requestBody = JsonConvert.SerializeObject(new { categoryId = body?.CategoryId ?? 0 }, Formatting.Indented);
-                response = _apiHelper.PostAsync(url, requestBody, tokenValue);
+                response = await _apiHelper.PostAsync(url, requestBody, tokenValue);
                 return Json(response);
             }
             catch (Exception ex)
@@ -289,7 +289,7 @@ namespace Rogue.Web.Controllers
         /// </summary>
         /// <param name="columnList">A list of grid columns to be saved.</param>
         /// <returns>A JSON response indicating the result of the save operation.</returns>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -307,7 +307,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -334,13 +334,13 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// No specific permissions are required for this action, but proper authentication is necessary to access the API.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TicketCategoryMapping", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=TicketCategoryMapping", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -367,7 +367,7 @@ namespace Rogue.Web.Controllers
         /// <param name="SearchText">The text to search for within the price sheets. If null or whitespace, it defaults to an empty string.</param>
         /// <returns>A JSON response containing the price sheet data and total count, or a false value if the request fails.</returns>
         [HttpPost]
-        public IActionResult GetAllPriceSheet([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPriceSheet([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -381,7 +381,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("TicketCategoryMapping/GetPriceSheets", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TicketCategoryMapping/GetPriceSheets", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PriceSheetMasterViewModelData objDataResponse = JsonConvert.DeserializeObject<PriceSheetMasterViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -415,13 +415,13 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Add" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddPriceSheet()
+        public async Task<IActionResult> AddPriceSheet()
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TicketCategoryMapping/Add", tokenValue);
+                response = await _apiHelper.GetAsync("TicketCategoryMapping/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PriceSheetMasterViewModel priceSheetMasterViewModel = JsonConvert.DeserializeObject<PriceSheetMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -454,7 +454,7 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// No specific permissions are required for this action, but proper authentication is necessary to access the API.
         /// </remarks>
-        public IActionResult SaveOrUpdate(PriceSheetMasterViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(PriceSheetMasterViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -462,7 +462,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("TicketCategoryMapping/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TicketCategoryMapping/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -495,13 +495,13 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Update" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(long priceSheetId)
+        public async Task<IActionResult> Edit(long priceSheetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TicketCategoryMapping/Edit?id=" + priceSheetId, tokenValue);
+                response = await _apiHelper.GetAsync("TicketCategoryMapping/Edit?id=" + priceSheetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PriceSheetMasterViewModel priceSheetMasterViewModel = JsonConvert.DeserializeObject<PriceSheetMasterViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -521,13 +521,13 @@ namespace Rogue.Web.Controllers
         }
 
         
-        public IActionResult GetCategoryList(long categoryId)
+        public async Task<IActionResult> GetCategoryList(long categoryId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TicketCategoryMapping/GetCategoryList?categoryId=" + categoryId, tokenValue);
+                response = await _apiHelper.GetAsync("TicketCategoryMapping/GetCategoryList?categoryId=" + categoryId, tokenValue);
                 List<PriceSheetMasterViewModel> list = JsonConvert.DeserializeObject<List<PriceSheetMasterViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                 return Json(response);
             }
@@ -552,13 +552,13 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Delete" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(long Id)
+        public async Task<IActionResult> Delete(long Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("TicketCategoryMapping/Delete?Id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("TicketCategoryMapping/Delete?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -584,13 +584,13 @@ namespace Rogue.Web.Controllers
         /// Exceptions are logged, and an error response is returned in case of failure.
         /// </summary>
         /// <returns>A JSON response containing a list of item category filter options.</returns>
-        public IActionResult ItemCategoryFilter()
+        public async Task<IActionResult> ItemCategoryFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TicketCategoryMapping/ItemCategoryFilter", tokenValue);
+                response = await _apiHelper.GetAsync("TicketCategoryMapping/ItemCategoryFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -619,13 +619,13 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// No specific permissions are required for this action, but proper authentication is necessary to access the API.
         /// </remarks>
-        public IActionResult JTCategoryFilter()
+        public async Task<IActionResult> JTCategoryFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("TicketCategoryMapping/JTCategoryFilter", tokenValue);
+                response = await _apiHelper.GetAsync("TicketCategoryMapping/JTCategoryFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -647,7 +647,7 @@ namespace Rogue.Web.Controllers
 
         public byte[] FileContents { get; set; }
 
-        public ActionResult ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<ActionResult> ExportAllAssigned([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
 
@@ -663,7 +663,7 @@ namespace Rogue.Web.Controllers
             string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-            response = _apiHelper.PostAsync("TicketCategoryMapping/GetPriceSheets", requestBody, tokenValue);
+            response = await _apiHelper.PostAsync("TicketCategoryMapping/GetPriceSheets", requestBody, tokenValue);
             if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 PriceSheetMasterViewModelData objDataResponse = JsonConvert.DeserializeObject<PriceSheetMasterViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -710,7 +710,7 @@ namespace Rogue.Web.Controllers
         /// <param name="SearchText">The text to search for within the uncategorized items.</param>
         /// <returns>A JSON response containing the uncategorized items data and total count.</returns>
         [HttpPost]
-        public IActionResult GetUncategorizedItems([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetUncategorizedItems([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -724,7 +724,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("TicketCategoryMapping/GetUncategorizedItems", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TicketCategoryMapping/GetUncategorizedItems", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UncategorizedItemsData objDataResponse = JsonConvert.DeserializeObject<UncategorizedItemsData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -752,7 +752,7 @@ namespace Rogue.Web.Controllers
         /// <param name="request">The bulk assignment request containing ItemCode IDs and JobTicketCategory ID.</param>
         /// <returns>A JSON response indicating the result of the bulk assignment operation.</returns>
         [HttpPost]
-        public IActionResult BulkAssignCategory(BulkCategoryAssignmentViewModel request)
+        public async Task<IActionResult> BulkAssignCategory(BulkCategoryAssignmentViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -760,7 +760,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("TicketCategoryMapping/BulkAssignCategory", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("TicketCategoryMapping/BulkAssignCategory", requestBody, tokenValue);
 
                 return Json(response);
             }
@@ -778,7 +778,7 @@ namespace Rogue.Web.Controllers
         /// Retrieves the bulk assignment modal for assigning JobTicketCategory to uncategorized items.
         /// </summary>
         /// <returns>A partial view for the bulk assignment modal.</returns>
-        public IActionResult BulkAssignModal()
+        public async Task<IActionResult> BulkAssignModal()
         {
             try
             {
@@ -789,7 +789,7 @@ namespace Rogue.Web.Controllers
                 var viewModel = new BulkCategoryAssignmentViewModel();
 
                 // Use existing JTCategoryFilter endpoint to get job ticket categories
-                response = _apiHelper.GetAsync("TicketCategoryMapping/JTCategoryFilter", tokenValue);
+                response = await _apiHelper.GetAsync("TicketCategoryMapping/JTCategoryFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> jobTicketCategories = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

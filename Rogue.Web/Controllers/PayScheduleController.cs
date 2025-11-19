@@ -46,10 +46,10 @@ namespace Rogue.Web.Controllers
         /// If the response is unsuccessful or if no data is returned, `ViewBag.CloumnList` is set to null.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaySchedule", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaySchedule", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -79,7 +79,7 @@ namespace Rogue.Web.Controllers
         /// If the column list is empty, the response's `Data` property is set to 0 to indicate no columns to save.
         /// The method logs any exceptions that occur during the process and returns the response with appropriate status.
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -97,7 +97,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -128,13 +128,13 @@ namespace Rogue.Web.Controllers
         /// It retrieves the current dynamic column configuration for the specified grid and returns it as a JSON result.
         /// The method logs any exceptions that occur during the process and returns the response with appropriate status.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaySchedule", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaySchedule", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -168,7 +168,7 @@ namespace Rogue.Web.Controllers
         /// The method logs any exceptions that occur during the process and returns the response with appropriate status.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllPaySchedule([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPaySchedule([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -182,7 +182,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("PaySchedule/GetAllPaySchedule", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PaySchedule/GetAllPaySchedule", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PayScheduleViewModelData objDataResponse = JsonConvert.DeserializeObject<PayScheduleViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -284,7 +284,7 @@ namespace Rogue.Web.Controllers
         /// It handles both save and update operations depending on whether the provided data represents a new or existing pay schedule.
         /// In case of an error, it returns an internal server error response with the exception message.
         /// </remarks>
-        public IActionResult SaveOrUpdate(PayScheduleViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(PayScheduleViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -292,7 +292,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("PaySchedule/Save", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PaySchedule/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -325,14 +325,14 @@ namespace Rogue.Web.Controllers
         /// In case of an error or if no data is found, it returns a view with an empty <see cref="PayScheduleViewModel"/>.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(Guid Id)
+        public async Task<IActionResult> Edit(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             ViewBag.IsAddUpdateText = "Update";
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PaySchedule/Edit?payScheduleId=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("PaySchedule/Edit?payScheduleId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PayScheduleViewModel payScheduleViewModel = JsonConvert.DeserializeObject<PayScheduleViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -365,13 +365,13 @@ namespace Rogue.Web.Controllers
         /// In case of an error or if no data is found, it returns a view with an empty <see cref="PayScheduleViewModel"/>.
         /// </remarks>
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(Guid Id)
+        public async Task<IActionResult> DetailView(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PaySchedule/Edit?payScheduleId=" + Id, tokenValue);
+                response = await _apiHelper.GetAsync("PaySchedule/Edit?payScheduleId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PayScheduleViewModel payScheduleViewModel = JsonConvert.DeserializeObject<PayScheduleViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -404,13 +404,13 @@ namespace Rogue.Web.Controllers
         /// In case of an error, it logs the exception and returns a JSON response with an error code and message.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("PaySchedule/Delete?payScheduleId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("PaySchedule/Delete?payScheduleId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -443,13 +443,13 @@ namespace Rogue.Web.Controllers
         /// It returns a partial view with the data if the request is successful, otherwise, it returns an empty list.
         /// In case of an exception, it logs the error and returns an empty list in the partial view.
         /// </remarks>
-        public IActionResult GetEmployeeAssigend(Guid id)
+        public async Task<IActionResult> GetEmployeeAssigend(Guid id)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PaySchedule/GetEmployeeAssignedList?payScheduleId=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("PaySchedule/GetEmployeeAssignedList?payScheduleId=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<PayScheduleAssignedEmployeeListViewModel> purchaseOrderItemListViewModels = JsonConvert.DeserializeObject<List<PayScheduleAssignedEmployeeListViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

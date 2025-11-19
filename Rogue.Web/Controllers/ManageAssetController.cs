@@ -50,7 +50,7 @@ namespace Rogue.Web.Controllers
         /// The method also fetches grid column configurations from an API and sets them in the `ViewBag` for use in the view.
         /// </remarks>
         [ValidateUserPermission("View")]
-        public IActionResult Index(string isListlocation = "No")
+        public async Task<IActionResult> Index(string isListlocation = "No")
         {
             List<EnumModel> enumTypelist = Common.CommonHelper.GetEnumList<AssetStatusEnum>();
 
@@ -74,7 +74,7 @@ namespace Rogue.Web.Controllers
             ViewBag.AssetStatus = enumType;
 
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ManageAsset", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ManageAsset", tokenValue);
             TempData["IsListLocation"] = isListlocation;
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
@@ -104,7 +104,7 @@ namespace Rogue.Web.Controllers
         /// It handles empty lists by returning a response with data set to 0, and logs any exceptions that occur during the process.
         /// The grid name is hardcoded as "ManageAsset".
         /// </remarks>
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -122,7 +122,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -151,13 +151,13 @@ namespace Rogue.Web.Controllers
         /// This method sends a request to an API endpoint to fetch the current grid column configuration for the "ManageAsset" grid.
         /// Any exceptions encountered during the process are logged. The response from the API call is returned as JSON.
         /// </remarks>
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ManageAsset", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ManageAsset", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -189,7 +189,7 @@ namespace Rogue.Web.Controllers
         /// during the process are logged. The result is returned as JSON, either with the asset data and total count or a false value.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetAllAsset([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllAsset([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -203,7 +203,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ManageAsset/ManageAssetList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/ManageAssetList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ManageAssetListViewModelData objDataResponse = JsonConvert.DeserializeObject<ManageAssetListViewModelData>(response.Data.ToString());
@@ -243,7 +243,7 @@ namespace Rogue.Web.Controllers
         /// as JSON, either with the ticket details data and total count or a false value.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetTicketDetailsOfAsset([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
+        public async Task<IActionResult> GetTicketDetailsOfAsset([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -258,7 +258,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ManageAsset/GetTicketDetailsOfAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/GetTicketDetailsOfAsset", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     TicketDetailsOfAssetViewModelData objDataResponse = JsonConvert.DeserializeObject<TicketDetailsOfAssetViewModelData>(response.Data.ToString());
@@ -309,7 +309,7 @@ namespace Rogue.Web.Controllers
         /// with an empty view model. The view models include properties specific to the asset status and are used to display
         /// relevant forms or information to the user.
         /// </remarks>
-        public IActionResult GetEventModel(int assetStatus, List<Guid> assetIds)
+        public async Task<IActionResult> GetEventModel(int assetStatus, List<Guid> assetIds)
         {
             if ((int)AssetStatusEnum.Check_Out == assetStatus)
             {
@@ -317,7 +317,7 @@ namespace Rogue.Web.Controllers
                 {
                     ApiResponseModel response = new ApiResponseModel();
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("ManageAsset/AddCheckOutAsset?assignAssetId=" + assetIds[0], tokenValue);
+                    response = await _apiHelper.GetAsync("ManageAsset/AddCheckOutAsset?assignAssetId=" + assetIds[0], tokenValue);
                     if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                     {
                         CheckOutAssetViewModel checkOutAssetViewModel = JsonConvert.DeserializeObject<CheckOutAssetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -343,7 +343,7 @@ namespace Rogue.Web.Controllers
                 {
                     ApiResponseModel response = new ApiResponseModel();
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("ManageAsset/AddCheckInAsset?assignAssetId=" + assetIds[0], tokenValue);
+                    response = await _apiHelper.GetAsync("ManageAsset/AddCheckInAsset?assignAssetId=" + assetIds[0], tokenValue);
                     if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                     {
                         CheckInAssetViewModel checkInAssetViewModel = JsonConvert.DeserializeObject<CheckInAssetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -405,7 +405,7 @@ namespace Rogue.Web.Controllers
                 {
                     ApiResponseModel response = new ApiResponseModel();
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("ManageAsset/GetCustomerList", tokenValue);
+                    response = await _apiHelper.GetAsync("ManageAsset/GetCustomerList", tokenValue);
                     if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                     {
                         List<SelectListItem> CusSelectListItems = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -435,7 +435,7 @@ namespace Rogue.Web.Controllers
                 {
                     ApiResponseModel response = new ApiResponseModel();
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("ManageAsset/GetCustomerList", tokenValue);
+                    response = await _apiHelper.GetAsync("ManageAsset/GetCustomerList", tokenValue);
                     if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                     {
                         List<SelectListItem> CusSelectListItems = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -468,7 +468,7 @@ namespace Rogue.Web.Controllers
                 {
                     ApiResponseModel response = new ApiResponseModel();
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("ManageAsset/GetCustomerList", tokenValue);
+                    response = await _apiHelper.GetAsync("ManageAsset/GetCustomerList", tokenValue);
                     if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                     {
                         List<SelectListItem> CusSelectListItems = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -500,7 +500,7 @@ namespace Rogue.Web.Controllers
                 {
                     ApiResponseModel response = new ApiResponseModel();
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("ManageAsset/AddLeaseReturnAssetList", tokenValue);
+                    response = await _apiHelper.GetAsync("ManageAsset/AddLeaseReturnAssetList", tokenValue);
                     if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                     {
                         LeaseReturnAssetViewModel leaseReturnAssetViewModel = JsonConvert.DeserializeObject<LeaseReturnAssetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -528,7 +528,7 @@ namespace Rogue.Web.Controllers
                 {
                     ApiResponseModel response = new ApiResponseModel();
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("ManageAsset/AddLeaseTransferAsset", tokenValue);
+                    response = await _apiHelper.GetAsync("ManageAsset/AddLeaseTransferAsset", tokenValue);
                     if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                     {
                         LeaseTransferAssetViewModel leaseTransferAssetViewModel = JsonConvert.DeserializeObject<LeaseTransferAssetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -557,7 +557,7 @@ namespace Rogue.Web.Controllers
                 {
                     ApiResponseModel response = new ApiResponseModel();
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("ManageAsset/AddReserveAssetList", tokenValue);
+                    response = await _apiHelper.GetAsync("ManageAsset/AddReserveAssetList", tokenValue);
                     if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                     {
                         ReserveAssetViewModel reserveAssetViewModel = JsonConvert.DeserializeObject<ReserveAssetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -602,7 +602,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response for debugging purposes.
         /// </remarks>
-        public IActionResult SaveOrUpdateLostAsset(LostAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateLostAsset(LostAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -610,7 +610,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveLostAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveLostAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -649,7 +649,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response for debugging purposes.
         /// </remarks>
-        public IActionResult SaveOrUpdateCheckOutAsset(CheckOutAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateCheckOutAsset(CheckOutAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -657,7 +657,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveCheckOutAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveCheckOutAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -696,7 +696,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response for debugging purposes.
         /// </remarks>
-        public IActionResult SaveOrUpdateCheckInAsset(CheckInAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateCheckInAsset(CheckInAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -704,7 +704,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveCheckInAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveCheckInAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -743,7 +743,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response for debugging purposes.
         /// </remarks>
-        public IActionResult SaveOrUpdateFoundAsset(FoundAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateFoundAsset(FoundAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -751,7 +751,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveFoundAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveFoundAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -790,7 +790,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response to aid in debugging.
         /// </remarks>
-        public IActionResult SaveOrUpdateBrokenAsset(BrokenAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateBrokenAsset(BrokenAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -798,7 +798,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveBrokenAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveBrokenAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -837,7 +837,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response to aid in debugging.
         /// </remarks>
-        public IActionResult SaveOrUpdateRepairAsset(RepairAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateRepairAsset(RepairAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -845,7 +845,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveRepairAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveRepairAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -884,7 +884,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response to aid in debugging.
         /// </remarks>
-        public IActionResult SaveOrUpdateDisposeAsset(DisposeAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateDisposeAsset(DisposeAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -892,7 +892,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveDisposeAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveDisposeAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -931,7 +931,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response to aid in debugging.
         /// </remarks>
-        public IActionResult SaveOrUpdateSellAsset(SellAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateSellAsset(SellAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -939,7 +939,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveSellAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveSellAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -978,7 +978,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response to aid in debugging.
         /// </remarks>
-        public IActionResult SaveOrUpdateLeaseStartAsset(LeaseStartAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateLeaseStartAsset(LeaseStartAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -986,7 +986,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveLeaseStartAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveLeaseStartAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1025,7 +1025,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response to aid in debugging.
         /// </remarks>
-        public IActionResult SaveOrUpdateLeaseReturnAsset(LeaseReturnAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateLeaseReturnAsset(LeaseReturnAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1033,7 +1033,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveLeaseReturnAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveLeaseReturnAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1072,7 +1072,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response to aid in debugging.
         /// </remarks>
-        public IActionResult SaveOrUpdateLeaseReserveAsset(ReserveAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateLeaseReserveAsset(ReserveAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1080,7 +1080,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveReserveAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveReserveAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1119,7 +1119,7 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON result with an internal
         /// server error status. The exception message is included in the response to aid in debugging.
         /// </remarks>
-        public IActionResult SaveOrUpdateLeaseTransferAsset(LeaseTransferAssetViewModel request)
+        public async Task<IActionResult> SaveOrUpdateLeaseTransferAsset(LeaseTransferAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1127,7 +1127,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveLeaseTransferAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveLeaseTransferAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1169,13 +1169,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON response indicating
         /// the failure. The exception message is included in the response for debugging purposes.
         /// </remarks>
-        public IActionResult CustomerRepDdl(long customerId)
+        public async Task<IActionResult> CustomerRepDdl(long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomerForeman/GetCustomerRepresentativeList?CustomerId=" + customerId, tokenValue);
+                response = await _apiHelper.GetAsync("CustomerForeman/GetCustomerRepresentativeList?CustomerId=" + customerId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1214,13 +1214,13 @@ namespace Rogue.Web.Controllers
         /// In case of an exception during the process, the method logs the error and returns a JSON response indicating
         /// the failure. The exception message is included in the response for debugging purposes.
         /// </remarks>
-        public IActionResult CustomerRepAndLeaseDdl(long customerId)
+        public async Task<IActionResult> CustomerRepAndLeaseDdl(long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/AddLeaseStart?CustomerId=" + customerId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/AddLeaseStart?CustomerId=" + customerId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     FillCustomerLeaseLocationAndRepresentative data = JsonConvert.DeserializeObject<FillCustomerLeaseLocationAndRepresentative>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1272,13 +1272,13 @@ namespace Rogue.Web.Controllers
         /// to perform the update action.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(Guid assetId, string isListlocation = "No",string editFromPage="ManageAsset")
+        public async Task<IActionResult> Edit(Guid assetId, string isListlocation = "No",string editFromPage="ManageAsset")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var colresponse = _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=ManageAssetDetailGrid,ManageAssetDocumentGrid,ManageAssetReserveGrid,ManageAssetIncomeGrid,ManageAssetExpenseGrid,ManageAssetHistoryGrid", tokenValue);
+                var colresponse = await _apiHelper.GetAsync("Common/GetMultiGridViewColumnDynamic?gridNames=ManageAssetDetailGrid,ManageAssetDocumentGrid,ManageAssetReserveGrid,ManageAssetIncomeGrid,ManageAssetExpenseGrid,ManageAssetHistoryGrid", tokenValue);
                 TempData["IsListLocation"] = isListlocation;
                 TempData["EditFromPage"] = editFromPage;
                 if (colresponse.Code == (int)HttpStatusCode.OK && colresponse.Data != null)
@@ -1307,7 +1307,7 @@ namespace Rogue.Web.Controllers
                     ViewBag.ColumnAssetHistoryList = null;
                 }
 
-                response = _apiHelper.GetAsync("ManageAsset/GetEditAssetHeaderDetails?assignAssetId=" + assetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/GetEditAssetHeaderDetails?assignAssetId=" + assetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EditAssetHeaderDetailsViewModel editAssetHeaderDetailsViewModel = JsonConvert.DeserializeObject<EditAssetHeaderDetailsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1400,13 +1400,13 @@ namespace Rogue.Web.Controllers
         /// This method makes an API call to retrieve data necessary for reserving an asset and initializes the `ReserveAssetViewModel` with default values for the reserve dates.
         /// It also adds the provided asset ID to the list of asset IDs in the view model. The method handles exceptions by logging the error and returning an empty `ReserveAssetViewModel` in case of failure.
         /// </remarks>
-        public IActionResult AddReserve(Guid id)
+        public async Task<IActionResult> AddReserve(Guid id)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/AddReserveAssetList", tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/AddReserveAssetList", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ReserveAssetViewModel reserveAssetViewModel = JsonConvert.DeserializeObject<ReserveAssetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1481,13 +1481,13 @@ namespace Rogue.Web.Controllers
         /// This method fetches the necessary data for adding a document, initializes the document view model with the provided asset ID and default dates, and returns the partial view for user interaction.
         /// If the API call fails or returns no data, a new, empty document view model is provided.
         /// </remarks>
-        public IActionResult AddDocument(Guid id)
+        public async Task<IActionResult> AddDocument(Guid id)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/AddAssetDocument", tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/AddAssetDocument", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetDocumentViewModel assetDocumentViewModel = JsonConvert.DeserializeObject<AssetDocumentViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1520,13 +1520,13 @@ namespace Rogue.Web.Controllers
         /// This method fetches the necessary data for adding an expense, initializes the expense view model with the provided asset ID and default dates, and returns the partial view for user interaction.
         /// If the API call fails or returns no data, a new, empty expense view model is provided.
         /// </remarks>
-        public IActionResult AddExpense(Guid id)
+        public async Task<IActionResult> AddExpense(Guid id)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/AddAssetExpense?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/AddAssetExpense?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetExpenseViewModel assetExpenseViewModel = JsonConvert.DeserializeObject<AssetExpenseViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1564,13 +1564,13 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or returns no data, a new, empty expense view model is provided.
         /// The frequency types for expenses are also populated from the `CommonMethods` utility.
         /// </remarks>
-        public IActionResult EditExpense(Guid expenseId)
+        public async Task<IActionResult> EditExpense(Guid expenseId)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/EditAssetExpense?expenseId=" + expenseId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/EditAssetExpense?expenseId=" + expenseId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetExpenseViewModel assetExpenseViewModel = JsonConvert.DeserializeObject<AssetExpenseViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -1666,14 +1666,14 @@ namespace Rogue.Web.Controllers
         /// If the API call is successful and returns a valid response, the result is returned as JSON.
         /// Otherwise, an error is logged and the response is returned as JSON.
         /// </remarks>
-        public IActionResult SaveOrUpdateExpense(AssetExpenseViewModel request)
+        public async Task<IActionResult> SaveOrUpdateExpense(AssetExpenseViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/SaveAssetExpense", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/SaveAssetExpense", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -1709,7 +1709,7 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or returns invalid data, the method returns `false` to indicate the failure.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetEditAssetReservationList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
+        public async Task<IActionResult> GetEditAssetReservationList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1724,7 +1724,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ManageAsset/GetEditAssetReservationList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/GetEditAssetReservationList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EditAssetReservationListViewModelData objDataResponse = JsonConvert.DeserializeObject<EditAssetReservationListViewModelData>(response.Data.ToString());
@@ -1762,7 +1762,7 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or returns invalid data, the method returns `false` to indicate the failure.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetEditAssetDetailList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
+        public async Task<IActionResult> GetEditAssetDetailList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1777,7 +1777,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ManageAsset/GetEditAssetDetailList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/GetEditAssetDetailList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetDetailViewModelData objDataResponse = JsonConvert.DeserializeObject<AssetDetailViewModelData>(response.Data.ToString());
@@ -1815,7 +1815,7 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or returns invalid data, the method returns `false` to indicate the failure.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetEditAssetHistoryList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
+        public async Task<IActionResult> GetEditAssetHistoryList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1830,7 +1830,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ManageAsset/GetEditAssetHistoryList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/GetEditAssetHistoryList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetEventHistoryViewModelData objDataResponse = JsonConvert.DeserializeObject<AssetEventHistoryViewModelData>(response.Data.ToString());
@@ -1868,7 +1868,7 @@ namespace Rogue.Web.Controllers
         /// If the API call fails or returns invalid data, the method returns `false` to indicate the failure.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetEditAssetDocumentList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
+        public async Task<IActionResult> GetEditAssetDocumentList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1883,7 +1883,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ManageAsset/GetEditAssetDocumentList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/GetEditAssetDocumentList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetDocumentViewModelData objDataResponse = JsonConvert.DeserializeObject<AssetDocumentViewModelData>(response.Data.ToString());
@@ -1920,7 +1920,7 @@ namespace Rogue.Web.Controllers
         /// If the API call is successful and returns valid data, it is deserialized and returned as a `DataSourceResult` containing the asset event history data and total count.
         /// If the API call fails or returns invalid data, the method returns `false` to indicate the failure.
         /// </remarks>
-        public IActionResult GetEditAssetExpenseList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
+        public async Task<IActionResult> GetEditAssetExpenseList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1935,7 +1935,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ManageAsset/GetEditAssetExpenseList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/GetEditAssetExpenseList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     AssetExpenseViewModelData objDataResponse = JsonConvert.DeserializeObject<AssetExpenseViewModelData>(response.Data.ToString());
@@ -2067,13 +2067,13 @@ namespace Rogue.Web.Controllers
         /// to the API endpoint. If the API request is successful, the response is returned as a JSON result. If the request fails or if an error occurs,
         /// the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult DeleteFile(Guid id)
+        public async Task<IActionResult> DeleteFile(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("ManageAsset/DeleteAssetPhoto?assetPhotoId=" + id, tokenValue);
+                response = await _apiHelper.DeleteAsync("ManageAsset/DeleteAssetPhoto?assetPhotoId=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -2104,13 +2104,13 @@ namespace Rogue.Web.Controllers
         /// to the API endpoint. If the API request is successful, the response is returned as a JSON result. If the request fails or if an error occurs,
         /// the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("ManageAsset/DeleteAssetDocument?documentId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("ManageAsset/DeleteAssetDocument?documentId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -2144,13 +2144,13 @@ namespace Rogue.Web.Controllers
         /// to the API endpoint. If the API request is successful, the response is returned as a JSON result. If the request fails or if an error occurs,
         /// the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult DeleteExpense(Guid Id)
+        public async Task<IActionResult> DeleteExpense(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("ManageAsset/DeleteExpense?expenseId=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("ManageAsset/DeleteExpense?expenseId=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -2186,13 +2186,13 @@ namespace Rogue.Web.Controllers
         /// or if an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
         [ValidateUserPermission("Delete")]
-        public IActionResult AssetDelete(Guid Id)
+        public async Task<IActionResult> AssetDelete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("ManageAsset/DeleteAsset?id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("ManageAsset/DeleteAsset?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -2227,7 +2227,7 @@ namespace Rogue.Web.Controllers
         /// The response from the server is returned as a JSON result. If an error occurs during the process, it is logged, and a JSON object with the error
         /// message and status code is returned.
         /// </remarks>
-        public IActionResult MergeAssetToParentOrChild(SaveMergeAssetViewModel request)
+        public async Task<IActionResult> MergeAssetToParentOrChild(SaveMergeAssetViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2235,7 +2235,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/MergeAssetToParentOrChild", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/MergeAssetToParentOrChild", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -2274,7 +2274,7 @@ namespace Rogue.Web.Controllers
         /// and internal server error status code is returned.
         /// </remarks>
         [HttpPost]
-        public IActionResult GetEditMergedAssetList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
+        public async Task<IActionResult> GetEditMergedAssetList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2289,7 +2289,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("ManageAsset/GetEditMergedAssetList", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/GetEditMergedAssetList", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     MergeAssetViewModelData objDataResponse = JsonConvert.DeserializeObject<MergeAssetViewModelData>(response.Data.ToString());
@@ -2327,13 +2327,13 @@ namespace Rogue.Web.Controllers
         /// details of the asset in a `MergeAssetViewModel`. The response is deserialized and returned. If an error occurs during the request or
         /// while processing the response, an error message is logged, and a JSON object with the error information is returned.
         /// </remarks>
-        public IActionResult GetAsset(string Serchcode, Guid id)
+        public async Task<IActionResult> GetAsset(string Serchcode, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/AddMergeAsset?searchText=" + Serchcode + "&id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/AddMergeAsset?searchText=" + Serchcode + "&id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     MergeAssetViewModel data = JsonConvert.DeserializeObject<MergeAssetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2367,7 +2367,7 @@ namespace Rogue.Web.Controllers
         /// with the provided asset IDs and serializes it to JSON format. The request is then sent to the server, and the response is handled
         /// accordingly. If an error occurs, the error message is logged, and a JSON object with the error details is returned.
         /// </remarks>
-        public IActionResult AssetUnlink(Guid Id, Guid assetId)
+        public async Task<IActionResult> AssetUnlink(Guid Id, Guid assetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2381,7 +2381,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(unlinkAssetViewModel, Formatting.Indented);
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("ManageAsset/UnlinkMergedAsset", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/UnlinkMergedAsset", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -2418,7 +2418,7 @@ namespace Rogue.Web.Controllers
         /// The request is then sent to the server, and the response is handled accordingly. If an error occurs, the error message is logged,
         /// and a JSON object with the error details is returned.
         /// </remarks>
-        public IActionResult TransactStatus(bool status, Guid id)
+        public async Task<IActionResult> TransactStatus(bool status, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2430,7 +2430,7 @@ namespace Rogue.Web.Controllers
                 };
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(updateTransactAsAWholeViewModel, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("ManageAsset/UpdateTransactAsAWhole", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/UpdateTransactAsAWhole", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -2466,13 +2466,13 @@ namespace Rogue.Web.Controllers
         /// property of the response. The method handles any errors by logging the exception details and returning a JSON object with
         /// the error information.
         /// </remarks>
-        public IActionResult FillAsset(Guid assetId)
+        public async Task<IActionResult> FillAsset(Guid assetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/AddMergeAsset?id=" + assetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/AddMergeAsset?id=" + assetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     MergeAssetViewModel data = JsonConvert.DeserializeObject<MergeAssetViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2509,13 +2509,13 @@ namespace Rogue.Web.Controllers
         /// and the view is returned with a new `AssignAssetsViewModel` instance.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddAsset(string isListlocation = "No")
+        public async Task<IActionResult> AddAsset(string isListlocation = "No")
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/AddNewAsset", tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/AddNewAsset", tokenValue);
                 TempData["IsListLocation"] = isListlocation;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -2550,13 +2550,13 @@ namespace Rogue.Web.Controllers
         /// an `AssetCategoryByItemCodeViewModel`. If the API request is unsuccessful or returns no data, the response will still be returned
         /// as-is. Any exceptions encountered are logged, and the method returns a JSON response reflecting the exception details.
         /// </remarks>
-        public IActionResult FillItemCode(Guid assetCategoryId)
+        public async Task<IActionResult> FillItemCode(Guid assetCategoryId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/GetItemClassByAssetCategoryId?assetCategoryId=" + assetCategoryId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/GetItemClassByAssetCategoryId?assetCategoryId=" + assetCategoryId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     AssetCategoryByItemCodeViewModel data = JsonConvert.DeserializeObject<AssetCategoryByItemCodeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2590,7 +2590,7 @@ namespace Rogue.Web.Controllers
         /// the method logs the error and returns a JSON object with the error message and an internal server error status code.
         /// </remarks>
         [HttpPost]
-        public IActionResult SaveAssignAssets(AssignAssetsViewModel request)
+        public async Task<IActionResult> SaveAssignAssets(AssignAssetsViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2598,7 +2598,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 request.IsFromNewAsset = true;
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("PurchaseOrder/SaveAssignAssets", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PurchaseOrder/SaveAssignAssets", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -2633,13 +2633,13 @@ namespace Rogue.Web.Controllers
         /// the data is not null, the details are returned as a JSON result. If there is an error during the process, the method logs the error and
         /// returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetDetails(Guid assetId)
+        public async Task<IActionResult> ManageAssetDetails(Guid assetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/GetEditAssetHeaderDetails?assignAssetId=" + assetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/GetEditAssetHeaderDetails?assignAssetId=" + assetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EditAssetHeaderDetailsViewModel editAssetHeaderDetailsViewModel = JsonConvert.DeserializeObject<EditAssetHeaderDetailsViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2725,14 +2725,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If there is an error during the process, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetIdsListFilter()
+        public async Task<IActionResult> ManageAssetIdsListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetIdsListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetIdsListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2766,14 +2766,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If there is an error during the process, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAseetItemDescriptionListFilter()
+        public async Task<IActionResult> ManageAseetItemDescriptionListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAseetItemDescriptionListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAseetItemDescriptionListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2807,14 +2807,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If there is an error during the process, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetBrandListFilter()
+        public async Task<IActionResult> ManageAssetBrandListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetBrandListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetBrandListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2848,14 +2848,14 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetPurchasedFromListFilter()
+        public async Task<IActionResult> ManageAssetPurchasedFromListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetPurchasedFromListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetPurchasedFromListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2889,14 +2889,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetModelListFilter()
+        public async Task<IActionResult> ManageAssetModelListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetModelListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetModelListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2930,14 +2930,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetSerialListFilter()
+        public async Task<IActionResult> ManageAssetSerialListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetSerialListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetSerialListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2971,14 +2971,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetBranchLocationListFilter()
+        public async Task<IActionResult> ManageAssetBranchLocationListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetBranchLocationListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetBranchLocationListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3012,14 +3012,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetLocationListFilter()
+        public async Task<IActionResult> ManageAssetLocationListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetLocationListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetLocationListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3053,14 +3053,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetCategoryListFilter()
+        public async Task<IActionResult> ManageAssetCategoryListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetCategoryListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetCategoryListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3094,14 +3094,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetDepartmentListFilter()
+        public async Task<IActionResult> ManageAssetDepartmentListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetDepartmentListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetDepartmentListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3135,14 +3135,14 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetAssignedToListFilter()
+        public async Task<IActionResult> ManageAssetAssignedToListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetAssignedToListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetAssignedToListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3176,14 +3176,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetStatusListFilter()
+        public async Task<IActionResult> ManageAssetStatusListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetStatusListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetStatusListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3217,14 +3217,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetRelationListFilter()
+        public async Task<IActionResult> ManageAssetRelationListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetRelationListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetRelationListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3258,14 +3258,14 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetLeaseToListFilter()
+        public async Task<IActionResult> ManageAssetLeaseToListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetLeaseToListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetLeaseToListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3299,14 +3299,14 @@ namespace Rogue.Web.Controllers
         /// <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, the list is returned as a JSON result. 
         /// If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetCustomerLocationListFilter()
+        public async Task<IActionResult> ManageAssetCustomerLocationListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetCustomerLocationListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetCustomerLocationListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3340,14 +3340,14 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with the error message and status code.
         /// </remarks>
-        public IActionResult ManageAssetCreatedByListFilter()
+        public async Task<IActionResult> ManageAssetCreatedByListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/ManageAssetCreatedByListFilter", tokenValue);
+                response = await _apiHelper.GetAsync("Common/ManageAssetCreatedByListFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3381,13 +3381,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult GetDetailTabStatusFilter(Guid assignAssetId)
+        public async Task<IActionResult> GetDetailTabStatusFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DetailTabStatusFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DetailTabStatusFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3421,13 +3421,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult GetDetailTabCustomerFilter(Guid assignAssetId)
+        public async Task<IActionResult> GetDetailTabCustomerFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DetailTabCustomerFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DetailTabCustomerFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3461,13 +3461,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult GetDetailTabCustomerRepresenatativeFilter(Guid assignAssetId)
+        public async Task<IActionResult> GetDetailTabCustomerRepresenatativeFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DetailTabCustomerRepresenatativeFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DetailTabCustomerRepresenatativeFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3501,13 +3501,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult GetDetailTabBranchLocationFilter(Guid assignAssetId)
+        public async Task<IActionResult> GetDetailTabBranchLocationFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DetailTabBranchLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DetailTabBranchLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3541,13 +3541,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult GetDetailTabAssetLocationFilter(Guid assignAssetId)
+        public async Task<IActionResult> GetDetailTabAssetLocationFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DetailTabAssetLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DetailTabAssetLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3581,13 +3581,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult GetDetailTabAssignedToFilter(Guid assignAssetId)
+        public async Task<IActionResult> GetDetailTabAssignedToFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DetailTabAssignedToFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DetailTabAssignedToFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3621,13 +3621,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult DocumentTabFileTypeFilter(Guid assignAssetId)
+        public async Task<IActionResult> DocumentTabFileTypeFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DocumentTabFileTypeFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DocumentTabFileTypeFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3661,13 +3661,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult DocumentTabFileNameFilter(Guid assignAssetId)
+        public async Task<IActionResult> DocumentTabFileNameFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DocumentTabFileNameFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DocumentTabFileNameFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3701,13 +3701,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult DocumentTabDocumentTypeFilter(Guid assignAssetId)
+        public async Task<IActionResult> DocumentTabDocumentTypeFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DocumentTabDocumentTypeFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DocumentTabDocumentTypeFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3741,13 +3741,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult DocumentTabAddedByFilter(Guid assignAssetId)
+        public async Task<IActionResult> DocumentTabAddedByFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/DocumentTabAddedByFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/DocumentTabAddedByFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3781,13 +3781,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ReserveTabReserveTypeFilter(Guid assignAssetId)
+        public async Task<IActionResult> ReserveTabReserveTypeFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ReserveTabReserveTypeFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ReserveTabReserveTypeFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3821,13 +3821,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ReserveTabCustomerFilter(Guid assignAssetId)
+        public async Task<IActionResult> ReserveTabCustomerFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ReserveTabCustomerFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ReserveTabCustomerFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3861,13 +3861,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ReserveTabCustomerRepresentativeFilter(Guid assignAssetId)
+        public async Task<IActionResult> ReserveTabCustomerRepresentativeFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ReserveTabCustomerRepresentativeFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ReserveTabCustomerRepresentativeFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3901,13 +3901,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ReserveTabBranchLocationFilter(Guid assignAssetId)
+        public async Task<IActionResult> ReserveTabBranchLocationFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ReserveTabBranchLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ReserveTabBranchLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3941,13 +3941,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ReserveTabAssetLocationFilter(Guid assignAssetId)
+        public async Task<IActionResult> ReserveTabAssetLocationFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ReserveTabAssetLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ReserveTabAssetLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -3981,13 +3981,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ReserveTabAssignedToFilter(Guid assignAssetId)
+        public async Task<IActionResult> ReserveTabAssignedToFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ReserveTabAssignedToFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ReserveTabAssignedToFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4021,13 +4021,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ExpenseTabExpenseTypeFilter(Guid assignAssetId)
+        public async Task<IActionResult> ExpenseTabExpenseTypeFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ExpenseTabExpenseTypeFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ExpenseTabExpenseTypeFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4061,13 +4061,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ExpenseTabVendorNameFilter(Guid assignAssetId)
+        public async Task<IActionResult> ExpenseTabVendorNameFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ExpenseTabVendorNameFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ExpenseTabVendorNameFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4101,13 +4101,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult ExpenseTabSourceFilter(Guid assignAssetId)
+        public async Task<IActionResult> ExpenseTabSourceFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/ExpenseTabSourceFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/ExpenseTabSourceFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4141,13 +4141,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult HistoryTabEventFilter(Guid assignAssetId)
+        public async Task<IActionResult> HistoryTabEventFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/HistoryTabEventFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/HistoryTabEventFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4181,13 +4181,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult HistoryTabAssignedToFilter(Guid assignAssetId)
+        public async Task<IActionResult> HistoryTabAssignedToFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/HistoryTabAssignedToFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/HistoryTabAssignedToFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4221,13 +4221,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult HistoryTabAssetLocationFilter(Guid assignAssetId)
+        public async Task<IActionResult> HistoryTabAssetLocationFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/HistoryTabAssetLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/HistoryTabAssetLocationFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4261,13 +4261,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult HistoryTabStatusFilter(Guid assignAssetId)
+        public async Task<IActionResult> HistoryTabStatusFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/HistoryTabStatusFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/HistoryTabStatusFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4301,13 +4301,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult HistoryTabActionByFilter(Guid assignAssetId)
+        public async Task<IActionResult> HistoryTabActionByFilter(Guid assignAssetId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/HistoryTabActionByFilter?assignAssetId=" + assignAssetId, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/HistoryTabActionByFilter?assignAssetId=" + assignAssetId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4342,13 +4342,13 @@ namespace Rogue.Web.Controllers
         /// The response data is deserialized into a list of <see cref="SelectListItem"/> objects. If the API request is successful and the data is not null, 
         /// the list is returned as a JSON result. If an error occurs, the method logs the error and returns a JSON object with a standard error message and status code.
         /// </remarks>
-        public IActionResult IncomeTabFilter(Guid assignAssetId,string fieldName)
+        public async Task<IActionResult> IncomeTabFilter(Guid assignAssetId,string fieldName)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("ManageAsset/IncomeTabFilter?assignAssetId=" + assignAssetId+"&fieldName="+ fieldName, tokenValue);
+                response = await _apiHelper.GetAsync("ManageAsset/IncomeTabFilter?assignAssetId=" + assignAssetId+"&fieldName="+ fieldName, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -4371,7 +4371,7 @@ namespace Rogue.Web.Controllers
 
         #endregion
 
-        public IActionResult ChangeApprovedStatus(List<Guid> alIdS, int status, string reason = "")
+        public async Task<IActionResult> ChangeApprovedStatus(List<Guid> alIdS, int status, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -4385,7 +4385,7 @@ namespace Rogue.Web.Controllers
                 };
                 string requestBody = JsonConvert.SerializeObject(approveRejectViewModel, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("ManageAsset/ChangeApprovedStatus", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("ManageAsset/ChangeApprovedStatus", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {

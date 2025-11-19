@@ -32,10 +32,10 @@ namespace Rogue.Web.Controllers
 
 
         [ValidateUserPermission("View")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaymentTerms", tokenValue);
+            var response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaymentTerms", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -50,7 +50,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult GetAllPaymentTerms([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public async Task<IActionResult> GetAllPaymentTerms([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -64,7 +64,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("PaymentTerm/GetAllPaymentTerms", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PaymentTerm/GetAllPaymentTerms", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ConfigPaymentTermViewModelData objDataResponse = JsonConvert.DeserializeObject<ConfigPaymentTermViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -88,7 +88,7 @@ namespace Rogue.Web.Controllers
         }
 
 
-        public IActionResult SaveGridColumnDynamic(List<GridColumn> columnList)
+        public async Task<IActionResult> SaveGridColumnDynamic(List<GridColumn> columnList)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -106,7 +106,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 string requestBody = JsonConvert.SerializeObject(agc, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("Common/SaveGridColumn", requestBody, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
@@ -125,13 +125,13 @@ namespace Rogue.Web.Controllers
         }
 
 
-        public IActionResult GetGridColumnDynamic()
+        public async Task<IActionResult> GetGridColumnDynamic()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaymentTerms", tokenValue);
+                response = await _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=PaymentTerms", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -165,7 +165,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult SaveOrUpdate(ConfigPaymentTermViewModel request)
+        public async Task<IActionResult> SaveOrUpdate(ConfigPaymentTermViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -184,7 +184,7 @@ namespace Rogue.Web.Controllers
                     request.CreatedDate = DateTime.UtcNow;
                 }
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
-                response = _apiHelper.PostAsync("PaymentTerm/ConfigSave", requestBody, tokenValue);
+                response = await _apiHelper.PostAsync("PaymentTerm/ConfigSave", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -205,14 +205,14 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string id)
+        public async Task<IActionResult> Edit(string id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 ViewBag.IsViewOnly = false;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PaymentTerm/GetPaymentTerms?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("PaymentTerm/GetPaymentTerms?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ConfigPaymentTermViewModel equipmentGLCodeViewModel = JsonConvert.DeserializeObject<ConfigPaymentTermViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -232,13 +232,13 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("Delete")]
-        public IActionResult Delete(Guid Id)
+        public async Task<IActionResult> Delete(Guid Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("PaymentTerm/ConfigDeletePaymentTerm?id=" + Id, tokenValue);
+                response = await _apiHelper.DeleteAsync("PaymentTerm/ConfigDeletePaymentTerm?id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -259,14 +259,14 @@ namespace Rogue.Web.Controllers
         }
 
         [ValidateUserPermission("DetailView")]
-        public IActionResult DetailView(Guid id)
+        public async Task<IActionResult> DetailView(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 ViewBag.IsViewOnly = true;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PaymentTerm/GetPaymentTerms?id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("PaymentTerm/GetPaymentTerms?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ConfigPaymentTermViewModel ConfigPaymentTermViewModel = JsonConvert.DeserializeObject<ConfigPaymentTermViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -284,13 +284,13 @@ namespace Rogue.Web.Controllers
             }
         }
         [HttpGet]
-        public IActionResult IsDuplicateName(string name, Guid id)
+        public async Task<IActionResult> IsDuplicateName(string name, Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PaymentTerm/IsDuplicateName?name=" + name + "&id=" + id, tokenValue);
+                response = await _apiHelper.GetAsync("PaymentTerm/IsDuplicateName?name=" + name + "&id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     

@@ -1,6 +1,6 @@
 # File Organization Standard for SoloManager Docs/
 
-**Last Updated:** November 16, 2025
+**Last Updated:** November 18, 2025
 **Status:** Active Reference Guide
 **Applies To:** All documentation in `docs/` directory
 
@@ -250,6 +250,43 @@ docs/
 
 **Update Trigger:** At phase completion
 **Retention:** Always current (add new items as completed)
+
+### Completion Reports (Special Placement Policy)
+
+**Principle:** Completion reports stay WITH the work they document, then archive together.
+
+**Placement by Type:**
+
+1. **Plan Completion Reports**
+   - **Location:** `docs/plans/active/[PLAN_NAME]_COMPLETION.md`
+   - **Example:** `docs/plans/active/DOTNET6_PHASE_1_COMPLETION.md`
+   - **Archive Trigger:** All phases complete → `.archive/plans/YYYY-MM-DD/`
+   - **Purpose:** Document what was accomplished in each plan phase
+
+2. **Bug Fix Completion Reports**
+   - **Location:** `docs/bugs/active/[BUG_ID]_RESOLUTION.md`
+   - **Example:** `docs/bugs/active/SIGNALR_TIMEOUT_RESOLUTION.md`
+   - **Archive Trigger:** Bug verified fixed in production → `.archive/bugs/YYYY-MM-DD/`
+   - **Purpose:** Document root cause, fix, and verification
+
+3. **Audit Completion Reports**
+   - **Location:** `docs/audits/[AUDIT_NAME]_COMPLETION.md`
+   - **Example:** `docs/audits/FILE_ORGANIZATION_CLEANUP_COMPLETION.md`
+   - **Archive Trigger:** All recommendations implemented → `.archive/audits/YYYY-MM-DD/`
+   - **Purpose:** Document completion of audit recommendations
+
+4. **Sprint/Iteration Reports**
+   - **Location:** `docs/reports/sprints/SPRINT_[N]_RETROSPECTIVE.md`
+   - **Archive Trigger:** Sprint older than 90 days → `.archive/reports/YYYY-MM-DD/`
+   - **Purpose:** Retrospective summaries and lessons learned
+
+**Critical Rule:** ❌ **NO completion reports in project root EVER** (not even with `.` prefix)
+
+**Rationale:**
+- Keeps related documents together (easier to find)
+- Maintains clear lifecycle (active → archive together)
+- Prevents root directory clutter
+- Enables contextual archival (report + work it documents)
 
 ### `.archive/` (Historical Records)
 
@@ -539,11 +576,15 @@ docs/plans/active/decisions/
 | Code audit | `audits/` | `*-audit.md` | Technical analysis |
 | MCP workflows | `mcp/` | `MCP-*` | For Claude integration |
 | Implementation plan | `plans/active/` | `PLAN_NAME.md` | Reference decisions |
+| **Plan completion report** | `plans/active/` | `[PLAN]_COMPLETION.md` | **Same folder as plan** |
 | Phase decision | `plans/active/decisions/` | `DECISION_*.md` | Time-sensitive |
 | Risk analysis | `risk-assessments/` | `RISK_*.md` | Before decisions |
 | Configuration | `development/` | `*.md` | Environment setup |
 | Database migration | `migrations/` | `*-migration.md` | Schema changes |
 | Test strategy | `testing/` | `*-test-*.md` | QA/validation |
+| **Audit completion report** | `audits/` | `[AUDIT]_COMPLETION.md` | **Same folder as audit** |
+| **Bug fix completion** | `bugs/active/` | `[BUG]_RESOLUTION.md` | **Root cause + fix** |
+| **Sprint retrospective** | `reports/sprints/` | `SPRINT_[N]_RETRO.md` | **Lessons learned** |
 | Project completion | `deliverables/` | `DELIVERABLES.txt` | Final checklist |
 | System review | `meta/` | `META_*.md` | Cross-domain |
 

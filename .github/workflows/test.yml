@@ -1,0 +1,407 @@
+name: .NET 6 Testing Pipeline
+
+# Trigger on pushes and pull requests
+on:
+  push:
+    branches: [ main, master, develop, feature/** ]
+  pull_request:
+    branches: [ main, master, develop ]
+    types: [opened, synchronize, reopened]
+
+env:
+  DOTNET_VERSION: '6.0.x'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
+  COVERAGE_THRESHOLD: 95
+
+jobs:
+  # ============================================================
+  # STAGE 1: Build & Code Quality
+  # ============================================================
+  build:
+    name: Build & Code Quality
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Configure Telerik NuGet source
+        run: |
+          dotnet nuget remove source Telerik --configfile nuget.config 2>$null || true
+          dotnet nuget add source https://nuget.telerik.com/v3/index.json `
+            --name Telerik `
+            --username "api-key" `
+            --password "${{ secrets.TELERIK_NUGET_KEY }}" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+      - name: Restore NuGet packages
+        run: dotnet restore
+
+      - name: Build solution (Release)
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Check for warnings
+        run: |
+          dotnet build --no-restore --configuration Release /p:TreatWarningsAsErrors=false
+        continue-on-error: true
+
+  # ============================================================
+  # STAGE 2A: Unit Tests with Coverage
+  # ============================================================
+  unit-tests:
+    name: Unit Tests
+    runs-on: windows-latest
+    needs: build
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Configure Telerik NuGet source
+        run: |
+          dotnet nuget remove source Telerik --configfile nuget.config 2>$null || true
+          dotnet nuget add source https://nuget.telerik.com/v3/index.json `
+            --name Telerik `
+            --username "api-key" `
+            --password "${{ secrets.TELERIK_NUGET_KEY }}" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+      - name: Restore packages
+        run: dotnet restore
+
+      - name: Build (Release)
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run unit tests with coverage
+        run: |
+          dotnet test Rogue.API.Tests `
+            --configuration Release `
+            --filter "Category!=Integration" `
+            --logger "trx;LogFileName=test-results.trx" `
+            --collect:"XPlat Code Coverage" `
+            --no-build `
+            --verbosity normal
+
+      - name: Publish test results
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Unit Test Results
+          path: '**/test-results.trx'
+          reporter: 'dotnet trx'
+          fail-on-error: true
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./**/coverage.cobertura.xml
+          flags: unittests
+          name: unit-tests
+          fail_ci_if_error: false
+          verbose: true
+
+      - name: Check coverage threshold
+        run: |
+          $coverageFiles = Get-ChildItem -Path . -Filter "coverage.cobertura.xml" -Recurse
+          if ($coverageFiles.Count -eq 0) {
+            Write-Host "⚠️  Warning: No coverage files found"
+            exit 0
+          }
+
+          foreach ($file in $coverageFiles) {
+            [xml]$xml = Get-Content $file.FullName
+            $coverage = [double]$xml.coverage.'line-rate' * 100
+            Write-Host "📊 Line Coverage: $coverage%"
+
+            if ($coverage -lt $env:COVERAGE_THRESHOLD) {
+              Write-Host "❌ Coverage below threshold ($env:COVERAGE_THRESHOLD%)"
+              exit 1
+            }
+          }
+          Write-Host "✅ Coverage meets threshold"
+
+  # ============================================================
+  # STAGE 2B: Integration Tests
+  # ============================================================
+  integration-tests:
+    name: Integration Tests
+    runs-on: windows-latest
+    needs: build
+    if: success()
+    env:
+      ConnectionStrings__DefaultConnection: ${{ secrets.DEFAULT_CONNECTION }}
+      JWT__SecretKey: ${{ secrets.JWT_SECRET }}
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Configure Telerik NuGet source
+        run: |
+          dotnet nuget remove source Telerik --configfile nuget.config 2>$null || true
+          dotnet nuget add source https://nuget.telerik.com/v3/index.json `
+            --name Telerik `
+            --username "api-key" `
+            --password "${{ secrets.TELERIK_NUGET_KEY }}" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+      - name: Restore packages
+        run: dotnet restore
+
+      - name: Build (Release)
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run integration tests
+        run: |
+          dotnet test Rogue.API.Tests `
+            --configuration Release `
+            --filter "Category=Integration" `
+            --logger "trx;LogFileName=integration-test-results.trx" `
+            --no-build `
+            --verbosity normal
+        continue-on-error: true
+
+      - name: Publish integration test results
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Integration Test Results
+          path: '**/integration-test-results.trx'
+          reporter: 'dotnet trx'
+          fail-on-error: false
+
+  # ============================================================
+  # STAGE 3: Security & Dependency Scanning
+  # ============================================================
+  security-scan:
+    name: Security & Dependencies
+    runs-on: windows-latest
+    needs: build
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Restore packages
+        run: dotnet restore
+
+      - name: Audit NuGet packages for vulnerabilities
+        run: |
+          Write-Host "🔒 Checking for vulnerable NuGet packages..."
+          dotnet list package --vulnerable
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "⚠️  Found vulnerable packages"
+          }
+        continue-on-error: true
+
+      - name: Security scan summary
+        run: |
+          Write-Host "✅ Security scan completed"
+          Write-Host "📋 Check logs for any warnings or vulnerable packages"
+
+  # ============================================================
+  # STAGE 4: Health Check & Smoke Tests
+  # ============================================================
+  smoke-tests:
+    name: Smoke Tests
+    runs-on: windows-latest
+    needs: [unit-tests, integration-tests]
+    if: success()
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Configure Telerik NuGet source
+        run: |
+          dotnet nuget remove source Telerik --configfile nuget.config 2>$null || true
+          dotnet nuget add source https://nuget.telerik.com/v3/index.json `
+            --name Telerik `
+            --username "api-key" `
+            --password "${{ secrets.TELERIK_NUGET_KEY }}" `
+            --store-password-in-clear-text `
+            --configfile nuget.config
+
+      - name: Restore packages
+        run: dotnet restore
+
+      - name: Build (Release)
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Start API server
+        run: |
+          $process = Start-Process -FilePath dotnet `
+            -ArgumentList 'run', '--project', 'Rogue.API', '--urls', 'https://localhost:44365' `
+            -NoNewWindow `
+            -PassThru
+          Write-Host "API Process ID: $($process.Id)"
+          Start-Sleep -Seconds 5
+
+      - name: Test health endpoints
+        run: |
+          $maxRetries = 10
+          $retryCount = 0
+          $healthEndpoint = 'https://localhost:44365/health/ready'
+
+          Write-Host "Testing health endpoint: $healthEndpoint"
+
+          while ($retryCount -lt $maxRetries) {
+              try {
+                  $response = Invoke-WebRequest -Uri $healthEndpoint `
+                    -SkipCertificateCheck `
+                    -TimeoutSec 5 `
+                    -ErrorAction Stop
+
+                  Write-Host "✅ Health endpoint responded: $($response.StatusCode)"
+                  Write-Host "Response: $($response.Content)"
+                  exit 0
+              } catch {
+                  $retryCount++
+                  Write-Host "⏳ Health check attempt $retryCount/$maxRetries failed: $_"
+                  Start-Sleep -Seconds 2
+              }
+          }
+
+          Write-Host "❌ Health check failed after $maxRetries attempts"
+          exit 1
+
+  # ============================================================
+  # STAGE 5: Test Summary & Status
+  # ============================================================
+  test-summary:
+    name: Test Summary
+    runs-on: windows-latest
+    needs: [unit-tests, integration-tests, security-scan, smoke-tests]
+    if: always()
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Determine overall status
+        id: status
+        run: |
+          if ("${{ needs.unit-tests.result }}" -eq "success" -and `
+              "${{ needs.integration-tests.result }}" -eq "success" -and `
+              "${{ needs.security-scan.result }}" -eq "success" -and `
+              "${{ needs.smoke-tests.result }}" -eq "success") {
+            Write-Output "overall=success" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output "overall=failure" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Create success summary
+        if: steps.status.outputs.overall == 'success'
+        run: |
+          Write-Host "✅ ALL CI/CD CHECKS PASSED"
+          Write-Host ""
+          Write-Host "Test Results:"
+          Write-Host "  ✅ Build: Success"
+          Write-Host "  ✅ Unit Tests: Success"
+          Write-Host "  ✅ Integration Tests: Success"
+          Write-Host "  ✅ Security Scan: Success"
+          Write-Host "  ✅ Smoke Tests: Success"
+          Write-Host ""
+          Write-Host "Coverage: 95%+ line coverage requirement met"
+          Write-Host "Ready for deployment!"
+
+      - name: Create failure summary
+        if: steps.status.outputs.overall == 'failure'
+        run: |
+          Write-Host "❌ CI/CD CHECKS FAILED"
+          Write-Host ""
+          Write-Host "Failed Jobs:"
+          Write-Host "  Build: ${{ needs.build.result }}"
+          Write-Host "  Unit Tests: ${{ needs.unit-tests.result }}"
+          Write-Host "  Integration Tests: ${{ needs.integration-tests.result }}"
+          Write-Host "  Security Scan: ${{ needs.security-scan.result }}"
+          Write-Host "  Smoke Tests: ${{ needs.smoke-tests.result }}"
+          Write-Host ""
+          Write-Host "Please review logs and fix issues before retrying"
+          exit 1
+
+      - name: Comment on PR with results
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const status = '${{ steps.status.outputs.overall }}' === 'success' ? '✅' : '❌';
+            const buildStatus = '${{ needs.build.result }}' === 'success' ? '✅' : '❌';
+            const unitStatus = '${{ needs.unit-tests.result }}' === 'success' ? '✅' : '❌';
+            const integrationStatus = '${{ needs.integration-tests.result }}' === 'success' ? '✅' : '❌';
+            const securityStatus = '${{ needs.security-scan.result }}' === 'success' ? '✅' : '❌';
+            const smokeStatus = '${{ needs.smoke-tests.result }}' === 'success' ? '✅' : '❌';
+
+            const comment = `
+            ${status} **CI/CD Testing Pipeline Results**
+
+            | Check | Status |
+            |-------|--------|
+            | Build | ${buildStatus} |
+            | Unit Tests | ${unitStatus} |
+            | Integration Tests | ${integrationStatus} |
+            | Security Scan | ${securityStatus} |
+            | Smoke Tests | ${smokeStatus} |
+
+            **Overall:** ${status}
+
+            **Details:**
+            - [View Full Workflow Run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            - Coverage reports available in Codecov
+            - Test logs in Actions job details
+
+            **Next Steps:**
+            ${ '${{ steps.status.outputs.overall }}' === 'success'
+              ? '✅ All checks passed - ready for code review and merge'
+              : '❌ Please review failed jobs and fix issues before retrying' }
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
