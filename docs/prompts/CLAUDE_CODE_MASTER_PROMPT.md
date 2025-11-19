@@ -36,23 +36,23 @@
 
 ## SKILLS TO READ (5)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\dotnet-performance-patterns\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\api-integration-resilience\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\authentication-authorization\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\advanced-testing-patterns\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\dotnet-performance-patterns\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\api-integration-resilience\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\authentication-authorization\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\advanced-testing-patterns\README.md"
 ```
 
 ## SPECIALISTS (8)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\error-debugging-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\backend-architect.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\billcom-integration-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\api-resilience-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-performance-profiler.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\api-endpoint-testing-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-testing-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\integration-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\error-debugging-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\backend-architect.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\billcom-integration-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\api-resilience-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-performance-profiler.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\api-endpoint-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\integration-testing-specialist.md"
 ```
 
 ## BRANCH
@@ -93,19 +93,19 @@ git checkout -b developer-a/phase-1-remaining-work
 
 ## SKILLS TO READ (3)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\dotnet-performance-patterns\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\efcore-optimization\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\dotnet-performance-patterns\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\efcore-optimization\README.md"
 ```
 
 ## SPECIALISTS (6)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-core-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\backend-architect.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-async-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\efcore-migration-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\comprehensive-review:code-reviewer.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-core-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\backend-architect.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-async-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\efcore-migration-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\comprehensive-review:code-reviewer.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-testing-specialist.md"
 ```
 
 ## BRANCH
@@ -145,21 +145,21 @@ git checkout -b developer-b/phase-2-modernization
 
 ## SKILLS TO READ (3)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\sql-server-indexing\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\efcore-optimization\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\sql-server-indexing\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\efcore-optimization\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md"
 ```
 
 ## SPECIALISTS (8)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\database-design:sql-pro.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\database-migrations:database-admin.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\sql-server-optimizer.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\efcore-migration-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\backend-architect.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\sql-execution-plan-analyzer.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\integration-testing-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\construction-domain-expert.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\database-design:sql-pro.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\database-migrations:database-admin.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\sql-server-optimizer.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\efcore-migration-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\backend-architect.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\sql-execution-plan-analyzer.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\integration-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\construction-domain-expert.md"
 ```
 
 ## BRANCH
@@ -201,21 +201,21 @@ git checkout -b developer-a/phase-3-database-schema
 
 ## SKILLS TO READ (3)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\api-integration-resilience\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\dotnet-performance-patterns\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\api-integration-resilience\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\dotnet-performance-patterns\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md"
 ```
 
 ## SPECIALISTS (8)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\backend-architect.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\aspnet-mvc-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\api-documentation-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\api-endpoint-testing-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\comprehensive-review:code-reviewer.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\api-security-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-testing-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\integration-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\backend-architect.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\aspnet-mvc-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\api-documentation-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\api-endpoint-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\comprehensive-review:code-reviewer.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\api-security-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\integration-testing-specialist.md"
 ```
 
 ## BRANCH
@@ -257,18 +257,18 @@ git checkout -b developer-b/phase-4-api-standards
 
 ## SKILLS TO READ (2)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\dotnet-performance-patterns\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\dotnet-performance-patterns\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md"
 ```
 
 ## SPECIALISTS (6)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\full-stack-orchestration:deployment-engineer.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-security-scanner.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\backend-architect.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\document-management-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-testing-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\integration-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\full-stack-orchestration:deployment-engineer.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-security-scanner.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\backend-architect.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\document-management-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\integration-testing-specialist.md"
 ```
 
 ## BRANCH
@@ -308,19 +308,19 @@ git checkout -b developer-a/phase-5-dependencies
 
 ## SKILLS TO READ (2)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\dotnet-performance-patterns\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\dotnet-performance-patterns\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md"
 ```
 
 ## SPECIALISTS (7)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\error-debugging-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\comprehensive-review:architect-review.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\backend-architect.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\document-management-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\financial-reporting-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-testing-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\integration-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\error-debugging-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\comprehensive-review:architect-review.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\backend-architect.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\document-management-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\financial-reporting-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\integration-testing-specialist.md"
 ```
 
 ## BRANCH
@@ -360,23 +360,23 @@ git checkout -b developer-b/phase-6-com-refactor
 
 ## SKILLS TO READ (5)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\dotnet-performance-patterns\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\efcore-optimization\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\sql-server-indexing\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\telerik-ui-optimization\README.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\dotnet-performance-patterns\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\efcore-optimization\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\sql-server-indexing\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\telerik-ui-optimization\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md"
 ```
 
 ## SPECIALISTS (8)
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\full-stack-orchestration:performance-engineer.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-performance-profiler.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\efcore-migration-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\sql-server-optimizer.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-async-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\telerik-ui-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\performance-testing-specialist.md"
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\integration-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\full-stack-orchestration:performance-engineer.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-performance-profiler.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\efcore-migration-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\sql-server-optimizer.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\dotnet-async-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\telerik-ui-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\performance-testing-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\integration-testing-specialist.md"
 ```
 
 ## BRANCH
@@ -425,7 +425,7 @@ Use the **planner specialist** to design the optimal execution strategy for Phas
 
 ## PLANNER SPECIALIST
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\project-dependency-specialist.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\project-dependency-specialist.md"
 ```
 
 ## PLANNING TASKS
@@ -439,7 +439,7 @@ file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\
 5. Calculate critical path
 
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md"
+file_read "C:\Solo-Manager\solomanager\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md"
 ```
 
 ### Task 2: Specialist Assignment Matrix
@@ -538,10 +538,10 @@ If you want to add a 9th or 10th specialist:
 
 ```yaml
 # Find available specialists
-filesystem.list_directory("C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents")
+filesystem.list_directory("C:\Solo-Manager\solomanager\.claude\agents")
 
 # Add to specialist list
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\{NEW_SPECIALIST}.md"
+file_read "C:\Solo-Manager\solomanager\.claude\agents\{NEW_SPECIALIST}.md"
 ```
 
 ### Changing Skills
@@ -550,10 +550,10 @@ If you want to use different skills:
 
 ```yaml
 # See available skills
-filesystem.list_directory("C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills")
+filesystem.list_directory("C:\Solo-Manager\solomanager\.claude\skills")
 
 # Add skill to read list
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\{SKILL_NAME}\README.md"
+file_read "C:\Solo-Manager\solomanager\.claude\skills\{SKILL_NAME}\README.md"
 ```
 
 ### Adjusting Milestones

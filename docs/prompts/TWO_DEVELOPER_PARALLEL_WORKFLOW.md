@@ -296,7 +296,7 @@ Use this prompt for each phase. Replace `{PHASE}`, `{DEVELOPER}`, and `{TASKS}` 
 
 I am {DEVELOPER} working on Phase {PHASE} of the SoloManager .NET 6 migration.
 
-**Master Plan:** `C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md`
+**Master Plan:** `C:\Solo-Manager\solomanager\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md`
 
 **My Phase:** Phase {PHASE} - {PHASE_NAME}
 **Duration:** {DURATION} business days
@@ -314,7 +314,7 @@ I am {DEVELOPER} working on Phase {PHASE} of the SoloManager .NET 6 migration.
 ### Step 1: Read Master Plan (MANDATORY)
 
 ```bash
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md
+file_read C:\Solo-Manager\solomanager\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md
 ```
 
 **Focus on:**
@@ -348,9 +348,9 @@ git push -u origin {DEVELOPER}/phase-{PHASE}-{DESCRIPTION}
 
 ```bash
 # Read all relevant skills
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\{SKILL_1}\README.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\{SKILL_2}\README.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\{SKILL_3}\README.md
+file_read C:\Solo-Manager\solomanager\.claude\skills\{SKILL_1}\README.md
+file_read C:\Solo-Manager\solomanager\.claude\skills\{SKILL_2}\README.md
+file_read C:\Solo-Manager\solomanager\.claude\skills\{SKILL_3}\README.md
 ```
 
 **Skills for Phase {PHASE}:**
@@ -386,11 +386,11 @@ Execution Strategy:
 
 ```bash
 # Load specialist files
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\{SPECIALIST_1}.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\{SPECIALIST_2}.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\{SPECIALIST_3}.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\{SPECIALIST_4}.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\{SPECIALIST_5}.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\{SPECIALIST_1}.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\{SPECIALIST_2}.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\{SPECIALIST_3}.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\{SPECIALIST_4}.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\{SPECIALIST_5}.md
 ```
 
 ---
@@ -505,7 +505,7 @@ file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\{
 
 3. **Create Verification Report:**
    ```bash
-   file_create C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\verification\phase-{PHASE}-verification-report.md
+   file_create C:\Solo-Manager\solomanager\docs\verification\phase-{PHASE}-verification-report.md
    ```
 
 **Report Structure:**
@@ -711,7 +711,7 @@ Phase {PHASE} is complete when:
 
 I am Developer A working on Phase 1 of the SoloManager .NET 6 migration.
 
-**Master Plan:** `C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md`
+**Master Plan:** `C:\Solo-Manager\solomanager\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md`
 
 **My Phase:** Phase 1 - Foundation Cleanup + Testing
 **Duration:** 20.8 business days
@@ -740,7 +740,7 @@ I am Developer A working on Phase 1 of the SoloManager .NET 6 migration.
 ### Step 1: Read Master Plan (MANDATORY)
 
 ```bash
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md
+file_read C:\Solo-Manager\solomanager\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md
 ```
 
 Focus on Phase 1.3-1.7 (remaining work).
@@ -762,13 +762,13 @@ git push -u origin developer-a/phase-1-system-drawing-replacement
 
 ```bash
 # Read System.Drawing replacement skill
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\dotnet-performance-patterns\README.md
+file_read C:\Solo-Manager\solomanager\.claude\skills\dotnet-performance-patterns\README.md
 
 # Read testing infrastructure skill
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md
+file_read C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md
 
 # Read API resilience skill (for Bill.com work)
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\api-integration-resilience\README.md
+file_read C:\Solo-Manager\solomanager\.claude\skills\api-integration-resilience\README.md
 ```
 
 ---
@@ -813,14 +813,14 @@ Execution Strategy:
 Load specialists:
 
 ```bash
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\error-debugging-specialist.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\backend-architect.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-performance-profiler.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\billcom-integration-specialist.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\api-resilience-specialist.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-testing-specialist.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\integration-testing-specialist.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\api-endpoint-testing-specialist.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\error-debugging-specialist.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\backend-architect.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\dotnet-performance-profiler.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\billcom-integration-specialist.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\api-resilience-specialist.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\dotnet-testing-specialist.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\integration-testing-specialist.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\api-endpoint-testing-specialist.md
 ```
 
 ---
@@ -889,7 +889,7 @@ file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\a
 
 I am Developer B working on Phase 2 of the SoloManager .NET 6 migration.
 
-**Master Plan:** `C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md`
+**Master Plan:** `C:\Solo-Manager\solomanager\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md`
 
 **My Phase:** Phase 2 - .NET 6 Pattern Modernization
 **Duration:** 6-8 business days
@@ -907,7 +907,7 @@ I am Developer B working on Phase 2 of the SoloManager .NET 6 migration.
 ### Step 1: Read Master Plan (MANDATORY)
 
 ```bash
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md
+file_read C:\Solo-Manager\solomanager\docs\plans\active\DOTNET6_COMPLETION_MASTER_PLAN.md
 ```
 
 Focus on Phase 2.1-2.5 (all tasks).
@@ -929,10 +929,10 @@ git push -u origin developer-b/phase-2-modernization
 
 ```bash
 # Read .NET 6 patterns skill
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\dotnet-performance-patterns\README.md
+file_read C:\Solo-Manager\solomanager\.claude\skills\dotnet-performance-patterns\README.md
 
 # Read testing skill (for nullable reference types)
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\testing-strategies\README.md
+file_read C:\Solo-Manager\solomanager\.claude\skills\testing-strategies\README.md
 ```
 
 ---
@@ -974,9 +974,9 @@ Execution Strategy:
 Load specialists:
 
 ```bash
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\dotnet-core-specialist.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\code-reviewer.md
-file_read C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\backend-architect.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\dotnet-core-specialist.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\code-reviewer.md
+file_read C:\Solo-Manager\solomanager\.claude\agents\backend-architect.md
 ```
 
 ---

@@ -22,7 +22,7 @@ You now have **4 comprehensive documents** ready to use:
 ### Step 1: Read Summary (2 minutes)
 
 ```bash
-file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\docs\prompts\EXECUTION_STRATEGY_SUMMARY.md"
+file_read "C:\Solo-Manager\solomanager\docs\prompts\EXECUTION_STRATEGY_SUMMARY.md"
 ```
 
 **Key takeaways:**

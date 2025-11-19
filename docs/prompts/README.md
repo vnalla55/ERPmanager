@@ -279,12 +279,12 @@ If you want to use additional specialists beyond the 8 assigned:
 
 1. Check available specialists:
    ```bash
-   list_directory "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents"
+   list_directory "C:\Solo-Manager\solomanager\.claude\agents"
    ```
 
 2. Add to prompt:
    ```bash
-   file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\agents\{NEW_SPECIALIST}.md"
+   file_read "C:\Solo-Manager\solomanager\.claude\agents\{NEW_SPECIALIST}.md"
    ```
 
 3. Document in execution log
@@ -296,12 +296,12 @@ If you want to use different skills:
 
 1. Check available skills:
    ```bash
-   list_directory "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills"
+   list_directory "C:\Solo-Manager\solomanager\.claude\skills"
    ```
 
 2. Add to prompt:
    ```bash
-   file_read "C:\Users\Stephen Baltazar\Apps\Solomanager-dev-master\.claude\skills\{SKILL_NAME}\README.md"
+   file_read "C:\Solo-Manager\solomanager\.claude\skills\{SKILL_NAME}\README.md"
    ```
 
 3. Document in execution log
